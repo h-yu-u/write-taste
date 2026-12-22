@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { normalizePublicUrl } from '../scripts/hot-articles/identity.mjs';
+import { nativeIdFromUrl, normalizePublicUrl } from '../scripts/hot-articles/identity.mjs';
 import { normalizeObservationBatch, planArticleFetches } from '../scripts/prepare-hot-observations.mjs';
 import { buildHotArticles } from '../scripts/build-hot-articles.mjs';
 
@@ -31,6 +31,60 @@ test('one detail fetch per publication preserves both discovery and observation 
   assert.equal(job.fetchDetails, true);
   assert.deepEqual(job.discoverySourceIds, ['board','search']);
   assert.deepEqual(job.observeSourceIds, ['board','search']);
+});
+
+const NOTE = '65f0c1a2000000001203abcd', LONG = 'https://mp.weixin.qq.com/s?__biz=MzA==&mid=7&idx=1&sn=ab';
+test('real share links of one publication merge without a supplied native ID', () => {
+  const same = [
+    ['juejin','https://juejin.cn/post/42','https://juejin.cn/post/42/','https://juejin.cn/post/42?searchId=9','https://juejin.cn/post/42#heading-3'],
+    ['zhihu','https://zhuanlan.zhihu.com/p/42','http://zhuanlan.zhihu.com/p/42?share_code=9'],
+    ['zhihu','https://www.zhihu.com/question/9/answer/42','https://www.zhihu.com/answer/42','https://www.zhihu.com/question/9/answer/42?utm_psn=1&share_code=9'],
+    ['x','https://x.com/someone/status/42','https://twitter.com/someone/status/42','https://x.com/someone/status/42?s=20&t=9',
+      'https://x.com/i/web/status/42','https://x.com/someone/status/42/photo/1'],
+    ['wechat-official',LONG,LONG+'&chksm=c&scene=21#wechat_redirect','https://mp.weixin.qq.com/s?idx=1&mid=7&sn=ab&__biz=MzA%3D%3D'],
+    ['xiaohongshu',`https://www.xiaohongshu.com/explore/${NOTE}?xsec_token=1`,`https://www.xiaohongshu.com/explore/${NOTE}?xsec_token=2`,
+      `https://www.xiaohongshu.com/discovery/item/${NOTE}`]
+  ];
+  for (const [platform, ...urls] of same) {
+    const jobs = planArticleFetches({candidates:urls.map(url => ({platform,url,sourceId:'search'}))});
+    assert.equal(jobs.length, 1, platform + ': ' + jobs.map(j => j.id).join(' | '));
+    assert.equal(jobs[0].id, platform + ':native:' + encodeURIComponent(jobs[0].nativeId));
+  }
+});
+
+test('a WeChat short link merges once the article page supplies its long link', () => {
+  const short = {platform:'wechat-official',url:'https://mp.weixin.qq.com/s/AbC_1',sourceId:'share'};
+  const long = {...short,url:LONG};
+  assert.equal(planArticleFetches({candidates:[short,long]}).length, 2);
+  assert.equal(planArticleFetches({candidates:[{...short,urlAliases:[LONG]},long]}).length, 1);
+  assert.equal(planArticleFetches({candidates:[{...short,nativeId:'MzA==:7:1'},long]}).length, 1);
+});
+
+test('Zhihu IDs keep their type; an untyped declared ID adopts the type in its link', () => {
+  const zhihu = (path, nativeId) => ({platform:'zhihu',url:'https://www.zhihu.com'+path,sourceId:'search',...(nativeId && {nativeId})});
+  const jobs = planArticleFetches({candidates:[zhihu('/question/42','42'),zhihu('/question/9/answer/42','42')]});
+  assert.deepEqual(jobs.map(j => j.nativeId), ['answer:42','question:42']);
+});
+
+test('links that contradict the declared ID or an alias fail closed', () => {
+  const post = candidate({url:'https://juejin.cn/post/42'});
+  assert.throws(() => planArticleFetches({candidates:[{...post,nativeId:'43'}]}), /Conflicting native IDs.*42, 43/);
+  assert.throws(() => planArticleFetches({candidates:[{...post,urlAliases:['https://juejin.cn/post/43']}]}), /Conflicting native IDs/);
+});
+
+test('unknown hosts, other platforms and non-article pages never yield an ID', () => {
+  for (const [platform, url] of [['juejin','https://juejin.cn.example.invalid/post/42'],['juejin','https://juejin.cn/user/42/posts'],
+    ['x','https://juejin.cn/post/42'],['x','https://x.com/search?q=42'],['zhihu','https://www.zhihu.com/'],
+    ['zhihu','https://www.zhihu.com/question/42/log'],['wechat-official','https://mp.weixin.qq.com/s?__biz=MzA==&mid=7'],
+    ['xiaohongshu','https://www.xiaohongshu.com/user/profile/'+NOTE]]) assert.equal(nativeIdFromUrl(platform, url), null, url);
+});
+
+test('observations saved under a link variant move to the shared publication', () => {
+  const n = normalizeObservationBatch(data([article('a',{url:'https://juejin.cn/post/42?searchId=1'}),article('b',{url:'https://juejin.cn/post/42/'})],
+    [snapshot('a',{observedAt:'2026-12-22T07:00:00+08:00'}),snapshot('b',{value:8})]));
+  assert.deepEqual(n.articles.map(a => a.id), ['juejin:native:42']);
+  assert.deepEqual(n.snapshots.map(p => p.articleId), ['juejin:native:42','juejin:native:42']);
+  assert.deepEqual(normalizeObservationBatch(n), n);
 });
 
 test('existing articles can skip detail refetch without skipping metric refresh', () => {
