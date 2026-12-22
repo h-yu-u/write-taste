@@ -162,6 +162,49 @@ test('absolute floor keeps a relative leader with trivial growth off the daily b
   assert.equal(result.reason, 'below_minimum_delta');
 });
 
+const HOUR = 3_600_000, NOW = Date.parse('2026-12-22T19:00:00+08:00');
+const sampled = (offsets, { publishedAt = '2026-12-01T09:00:00+08:00', count = 60, jitter = () => 0 } = {}) => {
+  const articles = Array.from({length:count}, (_, i) => ({id:'d'+String(i).padStart(2,'0'),platform:'juejin',title:'t'+i,
+    url:'https://example.invalid/'+i,topic:'AI',format:'复盘',publishedAt}));
+  const snapshots = articles.flatMap((a, i) => offsets.map((hours, run) => {
+    const at = NOW - hours*HOUR - jitter(i, run);
+    return {articleId:a.id,sourceId:'s',observedAt:new Date(at).toISOString(),value:Math.round(10_000 + (i+1)*20*(at-NOW+72*HOUR)/HOUR)};
+  }));
+  return {asOf:new Date(NOW).toISOString(),articles,snapshots,sources:[{platform:'juejin',id:'s',metric:'views',minDelta:{day:1}}]};
+};
+const daily = input => buildHotArticles(input).byPlatform.juejin.day;
+
+test('a daily board works at the cadence of the collection run, despite crawl time and jitter', () => {
+  const jitter = (i, run) => ((i*7 + run*13) % 20) * 60_000;
+  for (const every of [24,12,6,4]) {
+    const offsets = Array.from({length:Math.floor(48/every)+1}, (_, i) => i*every).reverse();
+    const view = daily(sampled(offsets, {jitter}));
+    assert.deepEqual(view.metricCohorts.map(c => c.sampleSize), [60], every+'h');
+    assert.deepEqual(view.hotArticleIds, ['d54','d55','d56','d57','d58','d59'], every+'h');
+  }
+});
+
+test('the daily baseline is the nearest real snapshot, at most six hours outside the window', () => {
+  const coverage = offsets => daily(sampled(offsets)).metricCohorts[0]?.hot[0].coverage;
+  assert.equal(coverage([26,0]).hours, 26);
+  assert.equal(coverage([30,0]).hours, 30);
+  assert.equal(coverage([26,23,0]).hours, 23);
+  assert.equal(coverage([25,20,0]).hours, 25);
+  assert.equal(coverage([40,25,0]).snapshots, 2);
+  assert.equal(daily(sampled([30.1,0])).watch[0].reason, 'insufficient_snapshots');
+  assert.equal(daily(sampled([24.5,7])).watch[0].reason, 'insufficient_coverage');
+});
+
+test('looking back applies to the daily board only', () => {
+  const a = sampled([24*2+2, 24, 0]);
+  a.asOf = '2026-12-22T19:00:00+08:00';
+  a.sources[0].minDelta.week = 1;
+  const monday = Date.parse('2026-12-21T00:00:00+08:00');
+  const w = week(a);
+  for (const item of [...w.watch, ...w.metricCohorts.flatMap(c => c.hot)])
+    if (item.coverage) assert.ok(Date.parse(item.coverage.from) >= monday);
+});
+
 test('unconfigured floor does not promote; equal to the configured floor passes', () => {
   const a = fresh();
   delete a.sources[0].minDelta.week;

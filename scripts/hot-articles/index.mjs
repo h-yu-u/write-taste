@@ -72,13 +72,16 @@ function assess(series, window) {
     reasonText: '平台榜位单独记录，不凭榜位晋级增量榜。' };
   const base = { articleId: a.id, sourceId: source.id, metric: source.metric ?? null };
   const measured = inWindow.filter(p => p.value != null);
+  const baseline = policy.baselineLookback && points.findLast(p => p.value != null && p.at < start);
+  if (baseline && start - baseline.at <= policy.baselineLookback &&
+      (!measured.length || start - baseline.at < measured[0].at - start)) measured.unshift(baseline);
   if (!source.metric) return { board };
   const watch = (reason, extra = {}) => ({ board, watch: { ...base, reason, reasonText: WATCH_TEXT[reason], checks: { coverage: 'fail' }, ...extra } });
   if (measured.length < 2) return watch('insufficient_snapshots');
   const first = measured[0], last = measured.at(-1);
   const span = last.at - first.at;
   const coverage = { from: iso(first.at), to: iso(last.at), hours: span / HOUR, snapshots: measured.length };
-  if (first.at - effectiveStart > policy.boundarySlack || watermark - last.at > policy.boundarySlack || span < policy.minSpan)
+  if (Math.abs(first.at - effectiveStart) > policy.boundarySlack || watermark - last.at > policy.boundarySlack || span < policy.minSpan)
     return watch('insufficient_coverage', { coverage });
   const positive = new Set();
   for (let i = 1; i < measured.length; i++) {
@@ -88,7 +91,7 @@ function assess(series, window) {
       positive.add(activityBucket(policy.cadence, point.at));
   }
   const age = ageBucket(watermark - a.published);
-  const durationBand = Math.floor(span / policy.durationBucket);
+  const durationBand = Math.floor((span + (policy.bandOffset ?? 0)) / policy.durationBucket);
   return { board, measured: { ...base, delta: last.value - first.value, coverage, positiveBuckets: positive.size,
     ageBucket: age, durationBand, topic: a.topic, format: a.format, minimumDelta: source.minDelta[grain] ?? null,
     edition: a.published >= start ? 'new' : 'resurfaced' } };
