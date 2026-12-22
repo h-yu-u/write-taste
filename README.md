@@ -79,6 +79,7 @@ node studio/server.mjs --profile "$HOME/WriteTaste/profile"
 ├── tests/           # 评分和热榜工具测试
 ├── docs/            # 产品、Agent 手册、示例与展示图
 ├── CONTRIBUTING.md  # 贡献流程
+├── wrangler.jsonc   # 官网部署配置
 └── LICENSE          # MIT 许可证
 ```
 

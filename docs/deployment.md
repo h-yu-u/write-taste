@@ -1,10 +1,13 @@
 # 官网发布检查
 
-Cloudflare Workers Builds 从 `main` 发布。构建根目录是仓库根目录，静态资源目录是 `public/`。原有 Deploy command：
+Cloudflare Workers Builds 从 `main` 发布。构建根目录是仓库根目录；Worker 名称、兼容日期和静态资源目录写在根目录的 [`wrangler.jsonc`](../wrangler.jsonc)，不要在命令里重复。
 
-```sh
-npx wrangler deploy --name write-taste --compatibility-date 2026-12-17 --assets ./public/
-```
+| Cloudflare 设置 | 命令 | 作用 |
+| --- | --- | --- |
+| Deploy command | `npx wrangler deploy` | `main` 更新后发布到线上 |
+| Preview command | `npx wrangler versions upload` | 其他分支只上传预览版本，不影响线上 |
+
+这两条命令在 Cloudflare 的 **Settings → Build** 里设置，不随仓库改变。
 
 `public/_redirects` 中 Google 验证路径的 200 是内部改写，不是域名跳转。不要把仓库根目录或作者档案当作静态资源发布。
 

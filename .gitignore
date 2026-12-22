@@ -2,3 +2,6 @@
 /.agents/skills/writetaste-*/
 /.writetaste/
 /studio/local-profile/
+
+# Wrangler local state
+/.wrangler/
