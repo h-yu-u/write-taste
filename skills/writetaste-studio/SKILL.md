@@ -21,7 +21,7 @@ Skill 整理档案，浏览器工作台只读展示。项目根目录需有 `stu
 
 先读项目的 `studio/README.md` 获取字段。只写用户明确要求登记的记录。
 
-- **改稿**（`writetaste-edit`）：读作者允许使用的 `soul.md`。不要把改写建议反写为作者偏好，也不必为了改一篇稿先建档。
+- **改稿**（`writetaste-edit`）：读作者允许使用的 `soul.md`。不要把改写建议反写为作者偏好，也不必为了改一篇稿先建档。用户说「记住这次取舍」时，把原句、改法、定稿和他说的理由追加到 `decisions.jsonl`，用 `node studio/decisions.mjs add <档案目录> <取舍.json>` 校验并写入。
 - **审稿**（`writetaste-review`）：稿件用 `publication_id` 绑定平台版本（已有独立稿件 ID 时显式登记 `score_article_id`）。用户要求归档时，让评分 `article.id` 默认等于 `publication_id`，平台一致，并将评分用的完整正文原样存入 `article-evidence.jsonl`，把完整报告写入 `reviews.jsonl`，不要把审稿通过标成已发布。
 - **登记发布**（`writetaste-studio`）：更新同一个平台版本的条目，不重复新建；同一作品跨平台使用共同的 `work_id`，每个平台分别建 `publication_id`。原文或摘录写入 `article-evidence.jsonl`；只给链接就只存链接，不猜文风。有来源和观察时间的互动量可另写 `metrics.jsonl`；访问失败不自动标成删除。
 - **找参考**（`writetaste-collect`）：外部文章继续留在案例库，不进作者档案、不参与作者画像。

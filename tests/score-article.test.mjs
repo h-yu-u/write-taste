@@ -37,6 +37,11 @@ test('scores and reference coverage split as intended', () => {
   assert.equal(r.quality.groups.reference.earned, 7.5);
   assert.equal(r.publication, 'needs_review');
 });
+test('reports state that verdicts come from the caller', () => {
+  const r = score(fresh());
+  assert.equal(r.assessment.judgedBy, 'caller');
+  assert.match(r.assessment.note, /does not verify that a verdict is correct/);
+});
 test('omitting reference removes only the reference denominator', () => {
   const a = fresh();
   delete a.reference;

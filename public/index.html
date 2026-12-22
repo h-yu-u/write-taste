@@ -5,15 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f5ee">
   <title>如何去 AI 味？让文章更像你自己 | WriteTaste</title>
-  <meta name="description" content="如何去 AI 味？用 WriteTaste Skills 让 Agent 按你的口吻改稿，把风格、文章链接和创作进度留在本地 Studio。">
+  <meta name="description" content="如何去 AI 味？用 WriteTaste Skills 让 Agent 按你的口吻改稿，把风格、改稿取舍和创作进度留在本机。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="如何去 AI 味？| WriteTaste">
   <meta property="og:description" content="让 Agent 按你的口吻改稿。写作档案留在本机，写得越来越像自己。">
   <meta property="og:url" content="https://writetaste.com/">
+  <meta property="og:site_name" content="WriteTaste">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://writetaste.com/assets/brand/writetaste-share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="WriteTaste：如何去 AI 味？去掉套话，留下自己的判断。">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WriteTaste","url":"https://writetaste.com/","inLanguage":"zh-CN","description":"用 WriteTaste Skills 让 Agent 按你的口吻改稿，把风格、改稿取舍和创作进度留在本机。"}</script>
   <link rel="canonical" href="https://writetaste.com/">
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="icon" href="./assets/brand/writetaste-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./home.css">
+  <script type="module" src="./home.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#content">跳到正文</a>
@@ -32,16 +41,27 @@
         <h1 id="headline">如何去 AI 味？</h1>
         <p class="hero-deck">去掉套话，留下自己的判断。</p>
         <p class="hero-summary">先删掉换个主题也能用的句子，再补上真实细节，最后写清你为什么这么想。<strong>去 AI 味不是换词，是把你真正想说的写出来。</strong></p>
+        <div class="install">
+          <p class="install-label" id="install-label">在项目目录运行，装进你已有的 Agent</p>
+          <div class="command" role="group" aria-labelledby="install-label">
+            <code id="install-command">npx skills add h-yu-u/write-taste</code>
+            <button type="button" data-copy="install-command" aria-label="复制安装命令" hidden>复制</button>
+          </div>
+          <p class="install-note">需要 Node.js 22.20+。<a href="https://github.com/h-yu-u/write-taste/tree/main/skills#readme">不用命令行也能装</a></p>
+          <span class="visually-hidden" id="copy-status" role="status"></span>
+        </div>
       </div>
       <figure class="notebook">
-        <figcaption><span>编辑手记</span><span class="example-label">改稿示例</span></figcaption>
+        <figcaption><span>编辑手记</span><span class="example-label">虚构示例</span></figcaption>
         <div class="notebook-body">
-          <p class="edit-tag">删掉抽象评价</p>
+          <p class="edit-tag">原句太抽象</p>
           <p class="old-line"><del>父亲老了，渐渐需要我照顾。</del></p>
-          <p class="edit-tag">留下一个动作</p>
+          <p class="edit-tag">作者补充一件真事</p>
+          <p class="author-line">「过马路他以前都走靠车那边，今年回家换成我了。」</p>
+          <p class="edit-tag">改后，只用作者给的细节</p>
           <blockquote>以前过马路，他总走在靠车的那一侧。今年回家，<mark>我走到了那一侧。</mark></blockquote>
         </div>
-        <p class="notebook-note">不用替读者总结感受。让他看见发生了什么。</p>
+        <p class="notebook-note">细节由你来给。没有素材，Agent 只标「待补」。</p>
       </figure>
     </section>
 
@@ -65,7 +85,7 @@
         <article class="product-card">
           <p class="product-label">本地私有创作空间</p>
           <h3>你的档案，不跟着工具走。</h3>
-          <p>用本机的 <code>soul.md</code> 写下自己的风格。Studio 从本地档案显示写作习惯、发布链接和创作进度，不替你发文，也不上传档案。</p>
+          <p>用本机的 <code>soul.md</code> 写下自己的风格。Studio 从本地档案显示写作习惯、改稿取舍、发布链接和创作进度，不替你发文，也不上传档案。</p>
           <figure class="sample-style">
             <figcaption><strong>写作习惯</strong><span>示例 · 2 篇作品</span></figcaption>
             <div><span>场景开头</span><meter min="0" max="2" value="2" aria-label="场景开头">2 / 2</meter><span>2 / 2</span></div>
@@ -86,7 +106,7 @@
       <dl class="taste-list">
         <div><dt>收藏喜欢的写法</dt><dd>记下喜欢的是观点、细节还是节奏。<strong>喜欢读，不等于想这样写。</strong></dd></div>
         <div><dt>对照不同的改法</dt><dd>从一篇合适的案例借一个做法，不照搬措辞。平台能影响表达方式，不能代替你做判断。</dd></div>
-        <div><dt>保留你的取舍</dt><dd>把选中的版本、删掉的句子和理由留给下一次写作。品味是在一次次选择里形成的。</dd></div>
+        <div><dt>保留你的取舍</dt><dd>改完对 Agent 说<strong>「记住这次取舍」</strong>。留下的版本、删掉的句子和你说的理由会存在本机，下次改稿先读。你没说理由，它不替你猜。</dd></div>
       </dl>
     </section>
 

@@ -79,8 +79,8 @@ footer span{margin-left:.85rem}
  .progress-strip div{padding:.45rem .28rem}.progress-strip .muted{font-size:.78rem}}
 @media(max-width:365px){.rail{flex-wrap:wrap}.rail nav{min-width:100%;justify-content:space-between}.filterbar{gap:.55rem}.evidence-top{display:block}}
 
-body[data-view="library"] #library,body[data-view="progress"] #progress{margin-top:1.35rem}
-body[data-view="library"] #library .section-head,body[data-view="progress"] #progress .section-head{display:none}
+body[data-view="decisions"] #decisions,body[data-view="library"] #library,body[data-view="progress"] #progress{margin-top:1.35rem}
+body[data-view="decisions"] #decisions .section-head,body[data-view="library"] #library .section-head,body[data-view="progress"] #progress .section-head{display:none}
 #author:focus{outline:none}
 
 .filterbar{padding:.8rem .95rem}
@@ -144,3 +144,17 @@ body[data-view="portrait"] #portrait{margin-top:1.7rem}
 .style-caption{color:var(--soft);font-size:.875rem;margin:.7rem .65rem .9rem}
 .style-soul{font-size:.875rem;margin-top:.45rem;padding-inline:.65rem}
 @media (max-width:430px){.style-line{grid-template-columns:4.25em minmax(0,1fr) 3.2em;padding-inline:.35rem}.style-caption{margin-inline:.35rem}}
+
+/* Editing choices: the kept text leads, the dropped text stays readable. */
+#decisions{max-width:52rem}
+.decision-row{padding:1rem 1.1rem}
+.decision-row+.decision-row{border-top:1px solid var(--line)}
+.decision-row .chip{flex:none;white-space:nowrap}
+.decision-row>p{margin:.45rem 0 0}
+.decision-line{display:grid;grid-template-columns:3.4rem minmax(0,1fr);align-items:baseline}
+.decision-line .small-label{font-size:.83rem}
+.decision-text{overflow-wrap:anywhere;white-space:pre-wrap}
+.is-final .decision-text{font:650 1.08rem/1.6 var(--serif)}
+.is-dropped .decision-text{color:var(--soft);text-decoration:line-through;text-decoration-color:#bc8b72}
+.chip.accepted,.chip.rewritten{color:var(--green);background:var(--green-bg)}
+@media(max-width:450px){.rail{flex-wrap:wrap}.rail nav{min-width:100%;justify-content:space-between}}
