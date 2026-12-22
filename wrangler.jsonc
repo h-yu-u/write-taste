@@ -1,0 +1,6 @@
+{
+  // 官网是纯静态站点，只发布 public/。
+  "name": "write-taste",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./public/" }
+}
