@@ -30,8 +30,11 @@ test('the system and manual dark themes use the same colours, matching the brows
   const bar = scheme => html.match(new RegExp(`name="theme-color" media="\\(prefers-color-scheme: ${scheme}\\)" content="([^"]+)"`))[1];
   assert.deepEqual([bar('light'), bar('dark')], [paper(css), paper(blocks[0])]);
 });
-test('the appearance menu offers system, light and dark', () => {
+test('appearance has a menu for wide screens and a cycle button for phones', () => {
   assert.deepEqual([...html.matchAll(/data-theme-set="(\w+)"/g)].map(x => x[1]), ['system', 'light', 'dark']);
+  assert.equal([...html.matchAll(/<button[^>]* data-theme-cycle[ >]/g)].length, 1);
+  assert.match(css, /@media\(min-width:671px\)\{\.theme-cycle\{display:none\}\}/);
+  assert.match(css, /@media\(max-width:670px\)\{\.appearance\{display:none\}\}/);
 });
 test('the deploy config publishes only the public folder and keeps branch previews enabled', () => {
   const config = JSON.parse(readFileSync(file('wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
