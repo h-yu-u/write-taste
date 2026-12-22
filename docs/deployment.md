@@ -5,9 +5,9 @@ Cloudflare Workers Builds 从 `main` 发布。构建根目录是仓库根目录�
 | Cloudflare 设置 | 命令 | 作用 |
 | --- | --- | --- |
 | Deploy command | `npx wrangler deploy` | `main` 更新后发布到线上 |
-| Preview command | `npx wrangler versions upload` | 其他分支只上传预览版本，不影响线上 |
+| Preview command | `npx wrangler preview` | 其他分支生成预览，不影响线上 |
 
-这两条命令在 Cloudflare 的 **Settings → Build** 里设置，不随仓库改变。
+这两条命令在 Cloudflare 的 **Settings → Build** 里设置，不随仓库改变。Preview command 不要换成 `wrangler versions upload`：这个项目使用 [Worker Previews](https://developers.cloudflare.com/workers/previews/)，换掉后会报 Worker 名称不匹配。`wrangler.jsonc` 里的 `previews` 块可以为空，但不能删。
 
 `public/_redirects` 中 Google 验证路径的 200 是内部改写，不是域名跳转。不要把仓库根目录或作者档案当作静态资源发布。
 

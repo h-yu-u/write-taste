@@ -20,8 +20,9 @@ test('homepage and README show the same install command', () => {
   const command = html.match(/<code id="install-command">([^<]+)<\/code>/)[1];
   assert(readFileSync(file('README.md'), 'utf8').includes('\n' + command + '\n'));
 });
-test('the deploy config publishes only the public folder', () => {
+test('the deploy config publishes only the public folder and keeps branch previews enabled', () => {
   const config = JSON.parse(readFileSync(file('wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
   assert.equal(config.name, 'write-taste');
   assert.equal(config.assets.directory, './public/');
+  assert.deepEqual(config.previews, {});
 });
