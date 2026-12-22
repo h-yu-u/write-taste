@@ -3,72 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf7f0">
-  <meta name="description" content="WriteTaste 从你划过线、选中的版本和删掉的句子里，积累属于你的写作品味。">
-  <title>WriteTaste · 写得越来越像自己</title>
+  <meta name="theme-color" content="#f8f5ee">
+  <title>如何去 AI 味？让文章更像你自己 | WriteTaste</title>
+  <meta name="description" content="如何去 AI 味？用 WriteTaste Skills 让 Agent 按你的口吻改稿，把风格、文章链接和创作进度留在本地 Studio。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="如何去 AI 味？| WriteTaste">
+  <meta property="og:description" content="让 Agent 按你的口吻改稿。写作档案留在本机，写得越来越像自己。">
+  <meta property="og:url" content="https://writetaste.com/">
+  <link rel="canonical" href="https://writetaste.com/">
   <link rel="icon" href="./favicon.ico" sizes="any">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <style>
-    :root{color-scheme:light;--paper:#faf7f0;--ink:#231f1b;--muted:#615950;--accent:#a43b23;--line:#d9d1c2;--serif:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,Georgia,serif}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
-    a{color:var(--accent);text-underline-offset:.3em}
-    a:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:3px}
-    .shell{width:min(calc(100% - 72px),1080px);margin-inline:auto}
-    header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.3rem;border-bottom:1px solid var(--line)}
-    header a{display:inline-flex}
-    .logo{width:168px;height:auto;display:block}
-    .quiet{color:var(--muted);font-size:.82rem;letter-spacing:.12em}
-    .hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(2rem,7vw,6rem);padding-block:clamp(4.5rem,9vw,8rem)}
-    .label{font-size:.83rem;font-weight:650;letter-spacing:.15em;color:var(--accent);margin:0 0 1.3rem}
-    h1,h2,blockquote{font-family:var(--serif)}
-    h1{font-size:clamp(2.65rem,5.85vw,5.4rem);line-height:1.12;letter-spacing:-.065em;margin:0;font-weight:750}
-    h1 span{display:block;color:var(--accent)}
-    .lead{max-width:30rem;color:var(--muted);margin:1.4rem 0 1.7rem;line-height:1.9}
-    .jump{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
-    figure{min-width:0;margin:0;padding:clamp(1.15rem,3.2vw,2.2rem);background:#fffcf6;border:1px solid var(--line);box-shadow:7px 8px 0 #eee7da}
-    figcaption{display:flex;justify-content:space-between;gap:.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;letter-spacing:.08em}
-    blockquote{margin:0;padding-block:1.3rem;font-size:clamp(1.03rem,1.65vw,1.35rem);line-height:1.85}
-    blockquote p{margin:0 0 .75rem}
-    del{color:#6b6256;text-decoration-color:var(--accent)}
-    ins{text-decoration-color:#bc5438;text-decoration-thickness:2px;text-underline-offset:.31em}
-    .margin-note{margin:0;padding-top:.8rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--accent)}
-    .idea{border-top:1px solid var(--line);padding-block:clamp(2rem,5vw,3.7rem);scroll-margin-top:1rem}
-    h2{font-size:clamp(1.65rem,3vw,2.45rem);margin:0 0 .6rem;line-height:1.35}
-    .idea p{max-width:43rem;line-height:1.9;color:var(--muted);margin:.5rem 0 0}
-    footer{border-bottom:0;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
-    @media(max-width:700px){.shell{width:calc(100% - 36px)}.hero{grid-template-columns:1fr;gap:2rem;padding-block:3rem}.logo{width:140px}h1{letter-spacing:-.045em}.quiet{letter-spacing:.06em}}
-  </style>
+  <link rel="icon" href="./assets/brand/writetaste-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./home.css">
 </head>
-<body>
-<div class="shell">
-  <header>
-    <a href="./" aria-label="WriteTaste 首页"><img class="logo" src="./assets/brand/writetaste-logo.svg" width="168" height="30" alt="WriteTaste"></a>
-    <span class="quiet">写作品味 · 项目初版</span>
+<body id="top">
+  <a class="skip" href="#content">跳到正文</a>
+  <header class="masthead shell">
+    <a class="identity" href="./" aria-label="WriteTaste 首页"><img src="./assets/brand/writetaste-logo.svg" width="172" height="30" alt="WriteTaste"></a>
+    <nav aria-label="首页导航">
+      <a href="#workspace">Skills 与工作台</a>
+      <a href="#taste">写作品味</a>
+    </nav>
   </header>
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <p class="label">留什么，删什么</p>
-        <h1 id="hero-title">写得越来越<span>像自己。</span></h1>
-        <p class="lead">你划过线的句子、选中的开头、亲手删掉的段落，都记录着你的判断。WriteTaste 想把这些取舍留下来，带进你的下一次写作。</p>
-        <a class="jump" href="#idea">了解项目</a>
+
+  <main id="content">
+    <section class="hero shell" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="kicker"><span lang="en">WRITING FIELD NOTES</span><span class="divider">/</span>给写作者的改稿指南</p>
+        <h1 id="headline">如何去 AI 味？</h1>
+        <p class="hero-deck">去掉套话，留下自己的判断。</p>
+        <p class="hero-summary">先删掉换个主题也能用的句子，再补上真实细节，最后写清你为什么这么想。<strong>去 AI 味不是换词，是把你真正想说的写出来。</strong></p>
       </div>
-      <figure>
-        <figcaption><span>编辑手记</span><span>一次取舍</span></figcaption>
-        <blockquote>
-          <p><del>父亲老了，渐渐需要我照顾。</del></p>
-          <p>以前过马路，他总走在靠车的那一侧。今年回家，<ins>我走到了那一侧。</ins></p>
-        </blockquote>
-        <p class="margin-note">留下那个动作。读者会懂。</p>
+      <figure class="notebook">
+        <figcaption><span>编辑手记</span><span class="example-label">改稿示例</span></figcaption>
+        <div class="notebook-body">
+          <p class="edit-tag">删掉抽象评价</p>
+          <p class="old-line"><del>父亲老了，渐渐需要我照顾。</del></p>
+          <p class="edit-tag">留下一个动作</p>
+          <blockquote>以前过马路，他总走在靠车的那一侧。今年回家，<mark>我走到了那一侧。</mark></blockquote>
+        </div>
+        <p class="notebook-note">不用替读者总结感受。让他看见发生了什么。</p>
       </figure>
     </section>
-    <section class="idea" id="idea" aria-labelledby="idea-title">
-      <h2 id="idea-title">喜欢读，未必想这样写。</h2>
-      <p>你可能欣赏一段华丽的文字，却更愿意用一句朴素的话收尾。WriteTaste 想分别记下这两种选择，让 AI 理解你的品味，而不是把每篇文章改成同一种声音。</p>
+
+    <section class="section shell product" id="workspace" aria-labelledby="workspace-title">
+      <div class="section-intro">
+        <p class="kicker section-tag">WriteTaste · 创作工作台</p>
+        <h2 id="workspace-title">Agent 帮你改，<br>写作档案归你。</h2>
+        <p>如果只要润色一段，通用改写工具就够了。WriteTaste 想解决的是下一篇：怎么让 Agent 接着你的口吻写，而不是每次从零解释你是谁。</p>
+      </div>
+      <div class="product-grid">
+        <article class="product-card">
+          <p class="product-label">接入你已有的 Agent</p>
+          <h3>装上 Skills，就在原来的地方写。</h3>
+          <p>让 Codex 等支持 Skills 的 Agent 安装 WriteTaste。改稿保留口吻，审稿按平台核规则；找参考时，只选一篇借写法，不照搬措辞。</p>
+          <div class="agent-example">
+            <span>试着对 Agent 说</span>
+            <p>「用 <code>writetaste-edit</code> 改这段。<br>保留我的口吻，别替我编细节。」</p>
+          </div>
+          <a class="text-link" href="https://github.com/h-yu-u/write-taste/tree/main/skills#readme">查看 Skills 安装说明</a>
+        </article>
+        <article class="product-card">
+          <p class="product-label">本地私有创作空间</p>
+          <h3>你的档案，不跟着工具走。</h3>
+          <p>用本机的 <code>soul.md</code> 写下自己的风格。Studio 从本地档案显示写作习惯、发布链接和创作进度，不替你发文，也不上传档案。</p>
+          <figure class="sample-style">
+            <figcaption><strong>写作习惯</strong><span>示例 · 2 篇作品</span></figcaption>
+            <div><span>场景开头</span><meter min="0" max="2" value="2" aria-label="场景开头">2 / 2</meter><span>2 / 2</span></div>
+            <div><span>说明取舍</span><meter min="0" max="2" value="1" aria-label="说明取舍">1 / 2</meter><span>1 / 2</span></div>
+          </figure>
+          <a class="text-link" href="https://github.com/h-yu-u/write-taste/tree/main/studio#readme">在本机启动 Studio</a>
+        </article>
+      </div>
+      <p class="fine product-privacy">Studio 仅在本机运行；如果你另外把原稿交给云端 Agent，原稿仍由该服务处理。</p>
+    </section>
+
+    <section class="section shell taste" id="taste" aria-labelledby="taste-title">
+      <div class="section-intro">
+        <p class="kicker section-tag">WriteTaste 的理念</p>
+        <h2 id="taste-title">这次去 AI 味。<br>下次，更像你自己。</h2>
+        <p>同一句话，有人想留锋芒，有人想留余地。WriteTaste 想留下的不是一份「AI 禁用词」，而是你为什么改、为什么不改。</p>
+      </div>
+      <dl class="taste-list">
+        <div><dt>收藏喜欢的写法</dt><dd>记下喜欢的是观点、细节还是节奏。<strong>喜欢读，不等于想这样写。</strong></dd></div>
+        <div><dt>对照不同的改法</dt><dd>从一篇合适的案例借一个做法，不照搬措辞。平台能影响表达方式，不能代替你做判断。</dd></div>
+        <div><dt>保留你的取舍</dt><dd>把选中的版本、删掉的句子和理由留给下一次写作。品味是在一次次选择里形成的。</dd></div>
+      </dl>
+    </section>
+
+    <section class="section shell faq" aria-labelledby="faq-title">
+      <div class="section-intro"><p class="kicker section-tag">常见问题</p><h2 id="faq-title">去 AI 味之前，你可能在想</h2></div>
+      <div>
+        <details><summary>文章有 AI 味，通常表现在哪里？</summary><p>句子看似完整却没提供新信息；结论比证据大；全文每一段都一样平整，看不出作者的取舍。先找这三类，不必见到「首先」「此外」就删。</p></details>
+        <details><summary>只有一段 AI 写的初稿，怎么开始改？</summary><p>圈出最想保留的一条判断，删掉没为它提供信息的句子，再用你确实知道的一个细节支撑它。如果找不到可核对的细节，就先缩小结论。</p></details>
+        <details><summary>去 AI 味等于绕过 AI 检测吗？</summary><p>不等于。这里处理的是事实、表达和作者选择，不承诺任何检测结果。需要披露 AI 使用时，按实际使用情况和场景要求说明。</p></details>
+      </div>
     </section>
   </main>
-  <footer><span>WriteTaste</span><a href="https://github.com/h-yu-u/write-taste">GitHub 仓库</a></footer>
-</div>
+  <footer class="footer shell"><span>© 2026 WriteTaste · 网站内容及品牌标识保留相关权利。</span><div><a href="#workspace">Skills 与工作台</a><a href="https://github.com/h-yu-u/write-taste">GitHub</a><a href="#top">回到顶部</a></div></footer>
 </body>
 </html>
