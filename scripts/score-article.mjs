@@ -6,7 +6,7 @@ import { articleTextDigest } from '../studio/lib/article-version.mjs';
 import {
   VERSION, VERDICTS, REVIEW_STATES, GATE_STATES, RUBRIC, REQUIRED_GATES, PLATFORMS,
   GROUPS, REFERENCE_POINTS, REFERENCE_FEATURE_LIMIT, HINT_LIMIT, NEEDS_WORK_LIMIT,
-  RULE_SOURCE_STATUSES, CODE_POINT_MEASUREMENT, AGENT_INSTRUCTIONS
+  RULE_SOURCE_STATUSES, CODE_POINT_MEASUREMENT, ASSESSMENT, AGENT_INSTRUCTIONS
 } from './scoring/policy.mjs';
 import { need, safeId, own, nonempty, isObject, isPublicSource, dateString, checkEvidence, readGate } from './scoring/validation.mjs';
 import { paragraphs, countCodePoints } from './scoring/text.mjs';
@@ -118,6 +118,7 @@ export function score(input) {
   const publication = states.includes('fail') ? 'blocked' :
     (!scoredApplicableRules || states.includes('unknown')) ? 'needs_review' : 'passes_checked_rules';
   return { version: VERSION, articleId: job.article.id, platform: job.article.platform, articleTextSha256: articleTextDigest(input.article.text), referenceId: job.reference?.id ?? null,
+    assessment: { ...ASSESSMENT },
     quality: { status: unresolvedMax ? 'provisional' : 'scored', earned, max, unresolvedMax, groups: groupTotals },
     publication, blockers, platformRules: ruleResults, items,
     styleReview: job.soul ? readGate('soul', input.styleReview, REVIEW_STATES, job.article.blocks) : null,

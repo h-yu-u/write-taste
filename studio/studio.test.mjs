@@ -28,6 +28,17 @@ test('demo produces independent works, article states and evidence-backed compar
   assert.equal(r.publications.find(p=>p.publication_id==='demo-wp03').lastValid.metrics.views,210);
   assert.equal(r.publications.find(p=>p.publication_id==='demo-wp05').review.status,'provisional');
   assert.deepEqual(r.warnings,[]);
+  assert.deepEqual(r.decisions.map(d=>d.outcome),['rewritten','deleted','kept']);
+  assert.equal(r.decisions[2].title,r.publications.find(p=>p.publication_id==='demo-wp01').title);
+});
+
+test('bad or orphaned editing choices warn without breaking the profile',()=>{
+  const choice=(x={})=>({decided_at:when,before:'原句',suggested:null,final:'定稿',reason:null,...x});
+  const r=makeStudio({input:{publications:[post()]},now,decisions:[choice({publication_id:'p'}),
+    choice({before:'另一句',publication_id:'missing'}),choice({before:'未来',decided_at:'2026-12-23T00:00:00+08:00'}),{before:'缺字段'}]});
+  assert.deepEqual(r.decisions.map(d=>[d.title,d.platform]),[['样例','juejin'],[null,null]]);
+  assert.equal(r.decisionCount,2);
+  assert.equal(r.warnings.length,2);
 });
 
 test('a link, title and likes alone do not establish a writing style',()=>{

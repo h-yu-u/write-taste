@@ -19,7 +19,8 @@ node studio/server.mjs --profile "$HOME/WriteTaste/profile"
 
 | 想做什么 | 由谁处理 | 工作台看到什么 |
 | --- | --- | --- |
-| 改稿 | `writetaste-edit` 按作者提供的 `soul.md` 修改正文 | 不自动生成记录 |
+| 改稿 | `writetaste-edit` 按作者提供的 `soul.md` 和以前的取舍修改正文 | 不自动生成记录 |
+| 记住取舍 | 作者说「记住这次取舍」后，`writetaste-edit` 追加到 `decisions.jsonl` | 改稿取舍 |
 | 给稿件打分 | `writetaste-review` 输出完整报告；授权后归档到 `reviews.jsonl` | 创作进度 |
 | 登记已发布文章 | `writetaste-studio` 记录平台链接；有原文或热度观测再补 | 文章状态、写作习惯 |
 | 找爆款参考 | `writetaste-collect` 写入独立案例库 | 不参与作者画像 |
@@ -36,8 +37,21 @@ node studio/server.mjs --profile "$HOME/WriteTaste/profile"
 | `article-evidence.jsonl` | 每行 `publication_id/source_url/captured_at/text`。`text` 是你允许使用的原文或摘录。已发布稿必须能通过 `source_url` 对到发布链接；仅有 URL 不推断风格 |
 | `style-observations.jsonl` | 每行 `publication_id/checked_at/dimension/result/quote/soul_quote/note`。四维是 `scene/evidence/tradeoff/boundary`；结论 `supports/tension`。两段引用分别来自当前本地原文及 `soul.md`；修改后引用不匹配就不会采信 |
 | `reviews.jsonl` | 每行 `{publication_id, checked_at, report}`；`report` 是整份 `score-article.mjs score` 输出。文章、平台和正文版本核对后，才显示当前稿的发布条件 |
+| `decisions.jsonl` | 每行一次改稿取舍：`decided_at/before/suggested/final/reason`，可选 `platform/publication_id`。采纳、保留、删掉或重写由三段文字推导，不另填。字段见[取舍记录](../skills/writetaste-edit/references/decisions.md) |
 
 起步最少只需 `soul.md` 和 `publications.json`；其余没有就显示缺口。用初始化命令创建空白档案，不要把虚构演示拷进真实档案。不要把个人目录放进公开仓库或 `studio/web/`。
+
+### 记录和读取改稿取舍
+
+```sh
+# 追加一条；用 - 可从标准输入读
+node studio/decisions.mjs add "$HOME/WriteTaste/profile" decision.json
+
+# 取出下次改稿要参考的几条：同平台优先，其次是写了理由的，再按时间
+node studio/decisions.mjs recent "$HOME/WriteTaste/profile" --platform juejin --limit 8
+```
+
+`add` 只追加，不改旧记录；网页服务仍然只读。想撤回一条，直接在 `decisions.jsonl` 里删掉那一行。取舍不会自动变成 `soul.md` 里的偏好，没写理由的记录也不会被当成规则。
 
 ### 归档评分时绑定稿件版本
 

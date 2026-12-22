@@ -101,3 +101,17 @@ h3{font-size:1.55rem;margin:.3rem 0 .55rem;line-height:1.45}
 .product-privacy{max-width:55rem}
 @media(max-width:670px){.product-grid{grid-template-columns:1fr}}
 @media(max-width:430px){.masthead{flex-wrap:wrap;gap:0;padding-top:.25rem}.masthead nav{min-width:100%;gap:1rem}}
+
+/* Install command: readable and selectable without JavaScript. */
+.install{margin-top:1.7rem;max-width:32rem}
+.install-label{margin:0 0 .45rem;font-size:.875rem;font-weight:650}
+.command{display:flex;align-items:stretch;border:1px solid #b39983;border-radius:4px;background:var(--panel);overflow:hidden}
+.command code{flex:1;min-width:0;align-self:center;padding:.65rem .9rem;font:.94rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.command button{flex:none;min-width:5.2rem;min-height:48px;border:0;background:var(--accent);color:#fffaf2;font:650 .94rem/1 var(--sans);cursor:pointer}
+.command button:hover{background:var(--accent-dark)}
+.command button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.install-note{margin:.45rem 0 0;color:var(--muted);font-size:.875rem}
+.install-note a{display:inline-block;padding-block:.35rem;color:var(--accent)}
+.author-line{margin:0 0 1.25rem;color:var(--ink)}
+@media(max-width:430px){.command{flex-direction:column}.command code{align-self:stretch;font-size:.86rem}}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

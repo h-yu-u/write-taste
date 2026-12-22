@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { articleTextDigest } from './lib/article-version.mjs';
+import { collectDecisions } from './lib/decisions.mjs';
+import { PLATFORMS } from './lib/platforms.mjs';
 import { parseTimestamp as time } from './lib/timestamps.mjs';
 
-export const PLATFORMS = Object.freeze({ juejin:'掘金',zhihu:'知乎',x:'X','wechat-official':'微信公众号',xiaohongshu:'小红书' });
+export { PLATFORMS };
 export const STAGES = Object.freeze({ draft:'草稿', in_review:'审核中', scheduled:'已排期', published:'已发布', deleted:'被删除', withdrawn:'已撤回' });
 export const TRAITS = [
   { id:'scene', label:'从具体场景开场', hint:/具体场景|反常|开场|开头/, lead:true, cue:/周[一二三四五六日天]|凌晨|昨天|第一次|点开|打开|上线前|发版前|复盘时|那天/ },
@@ -15,6 +17,7 @@ const DIMENSIONS = new Set(TRAITS.map(t=>t.id));
 const STAGE_KEYS = new Set(Object.keys(STAGES));
 const ACCESS = new Set(['public','login_required','not_found','check_failed']);
 const DIGEST = /^[a-f0-9]{64}$/;
+const DECISION_LIMIT = 50;
 const PUBLICATION_STATES = new Set(['blocked','needs_review','passes_checked_rules']);
 const nonempty = v => typeof v === 'string' && v.trim().length > 0;
 const need = (v, message) => { if (!v) throw new Error(message); };
@@ -31,24 +34,25 @@ const sentenceList = text => text.match(/[^。！？；\n]+[。！？；]?/g) ??
 const soulLines = soul => soul.split(/\r?\n/).map(t=>t.replace(/^\s*(?:#+|[-*])\s*/,'').trim())
   .filter(t=>t && !t.startsWith('作者 ID') && !t.startsWith('资料性质'));
 
-async function readOptional(folder, file) {
+export async function readOptional(folder, file) {
   try { return await readFile(join(folder,file),'utf8'); } catch (e) { if (e.code === 'ENOENT') return ''; throw e; }
 }
 const json = (raw, file, fallback) => {
   if (!raw.trim()) return fallback;
   try { return JSON.parse(raw); } catch { throw new Error(file+' JSON 格式错误'); }
 };
-const jsonl = (raw,file) => raw.split(/\r?\n/).flatMap((line,i)=>line.trim() ? [json(line,file+' 第 '+(i+1)+' 行')] : []);
+export const jsonl = (raw,file) => raw.split(/\r?\n/).flatMap((line,i)=>line.trim() ? [json(line,file+' 第 '+(i+1)+' 行')] : []);
 
 export async function loadStudio(folder, now = Date.now()) {
-  const list = ['soul.md','publications.json','metrics.jsonl','article-evidence.jsonl','style-observations.jsonl','reviews.jsonl'];
-  const [soul, publicText, rawMetrics, rawEvidence, rawStyle, rawReviews] = await Promise.all(list.map(name=>readOptional(folder,name)));
+  const list = ['soul.md','publications.json','metrics.jsonl','article-evidence.jsonl','style-observations.jsonl','reviews.jsonl','decisions.jsonl'];
+  const [soul, publicText, rawMetrics, rawEvidence, rawStyle, rawReviews, rawDecisions] = await Promise.all(list.map(name=>readOptional(folder,name)));
   const input = json(publicText,'publications.json',{publications:[]});
   return makeStudio({soul, input, metrics:jsonl(rawMetrics,'metrics.jsonl'), evidence:jsonl(rawEvidence,'article-evidence.jsonl'),
-    style:jsonl(rawStyle,'style-observations.jsonl'), reviews:jsonl(rawReviews,'reviews.jsonl'), now});
+    style:jsonl(rawStyle,'style-observations.jsonl'), reviews:jsonl(rawReviews,'reviews.jsonl'),
+    decisions:jsonl(rawDecisions,'decisions.jsonl'), now});
 }
 
-export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=[],style=[],reviews=[],now=Date.now()}) {
+export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=[],style=[],reviews=[],decisions=[],now=Date.now()}) {
   need(input && Array.isArray(input.publications) && Number.isFinite(now),'无效的作者档案或时间');
   const warnings = [];
   const pub = new Map();
@@ -190,10 +194,20 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
       lastValid,current,deltas,stale:ageHours!==null&&ageHours>48,
       review:review?{...visibleReview,versionState,stale:versionState!=='current'}:null};
   }).sort((a,b)=>(time(b.published_at??b.scheduled_for)||0)-(time(a.published_at??a.scheduled_for)||0)||a.title.localeCompare(b.title,'zh-CN'));
+  const recorded = collectDecisions(decisions,now);
+  warnings.push(...recorded.warnings);
+  const choices = recorded.decisions.map(({publication_id,...x})=>{
+    const p = publication_id===null ? null : pub.get(publication_id);
+    if (publication_id!==null && !p) warnings.push('取舍记录关联了未知的发布 ID：'+publication_id);
+    const short = text => text===null ? null : trim(text,400);
+    return {...x,before:short(x.before),suggested:short(x.suggested),final:short(x.final),reason:short(x.reason),
+      platform:x.platform??p?.platform??null,title:p?.title??null};
+  });
   const counts=Object.fromEntries(Object.keys(STAGES).map(stage=>[stage,publications.filter(p=>p.status===stage).length]));
   const author=nonempty(input.display_name)?trim(input.display_name,45):
     (soul.match(/^#\s+(.+)$/m)?.[1]?.replace(/^作者画像[:：]\s*/,'')||'我的写作画像');
   return {demo:input.is_demo===true,author,now:new Date(now).toISOString(),soul,traits,publications,counts,
+    decisions:choices.slice(0,DECISION_LIMIT),decisionCount:choices.length,
     works:new Set(publications.map(p=>p.work_id)).size,evidenceArticles:publishedEvidence.length,
     evidenceWorks:new Set(publishedEvidence.map(([id])=>pub.get(id).work_id)).size,warnings:[...new Set(warnings)]};
 }

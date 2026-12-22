@@ -5,6 +5,7 @@
 | Skill | 什么时候用 | 一句示例 |
 | --- | --- | --- |
 | [writetaste-edit](writetaste-edit/SKILL.md) | 找出 AI 味、保留语气改稿 | “用 `writetaste-edit` 改下这段，保留口吻，不替我编细节。” |
+| ↳ 记住取舍 | 改完后留下选择和理由，下次改稿先读 | “记住这次取舍：第二句我保留原文，因为数字比形容词有用。” |
 | [writetaste-review](writetaste-review/SKILL.md) | 按平台写作、打分、判断能不能发 | “用 `writetaste-review` 审这篇掘金文章，先核事实和规则，再出分数。” |
 | [writetaste-collect](writetaste-collect/SKILL.md) | 发现候选、复查热度、准备文章数据贡献 | “用 `writetaste-collect` 整理本周我提供的公开文章，先给候选和 PR 草稿，不推送。” |
 | [writetaste-studio](writetaste-studio/SKILL.md) | 打开本地工作台、登记自己的发布、归档审稿报告 | “用 `writetaste-studio` 登记我的掘金链接，不抓正文。” |
@@ -19,7 +20,7 @@ npx skills add h-yu-u/write-taste
 
 - **不安装也能用**：把对应 `SKILL.md` 的文件或链接交给 Agent，连同稿件、目标平台或允许采集的来源一起发，请它按该文件工作。
 - **已有 Skills 功能**：把对应目录按客户端支持的方式安装或挂载，再在对话中按名称调用。文件夹名与 `name` 一致；客户端是否支持自动发现、快捷输入或目录安装，以该客户端说明为准。
-- **要程序打分或生成榜单**：让 Agent 打开完整 [WriteTaste 仓库](https://github.com/h-yu-u/write-taste) 并在根目录执行脚本；单独安装 Skill 不包括代码、实时榜单、API、账号或定时任务。仅做文字去 AI 味不需要仓库。
+- **要程序打分或生成榜单**：让 Agent 打开完整 [WriteTaste 仓库](https://github.com/h-yu-u/write-taste) 并在根目录执行脚本；单独安装 Skill 不包括代码、实时榜单、API、账号或定时任务。文字去 AI 味和记录取舍不需要仓库；没有仓库时，审稿按 Skill 自带的评分标准给人工意见，不出程序分。
 
 ## 在本机 Agent 中安装
 

@@ -5,6 +5,7 @@ const isUnfinished=p=>unfinished.has(p.status);
 const access={public:'公开可访问',login_required:'需要登录',not_found:'本次未找到',check_failed:'本次核查失败',conflict:'本次快照冲突'};
 const rules={passes_checked_rules:'已核规则通过',needs_review:'发布条件待核',blocked:'发布阻断'};
 const facets={base:'表达基础',fit:'平台适配',reference:'参考写法'};
+const outcomes={accepted:'采纳改法',kept:'保留原句',deleted:'删掉',rewritten:'自己重写'};
 const needs={'base.intent':'收紧立意','base.evidence':'补齐证据','base.structure':'整理结构','base.language':'清理表述','fit.format':'调整平台形式','fit.audience':'补足读者背景'};
 const labels={views:'阅读',likes:'点赞',favorites:'收藏',upvotes:'赞同',comments:'评论',shares:'转发',reposts:'转发',bookmarks:'书签'};
 const times=new Intl.DateTimeFormat('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
@@ -12,6 +13,7 @@ const num=new Intl.NumberFormat('zh-CN');
 const $=id=>document.getElementById(id);
 const views={
   portrait:{title:null,subtitle:''},
+  decisions:{title:'改稿取舍',subtitle:'你留下了什么、删了什么。下次改稿时，Agent 先读这里。'},
   library:{title:'文章状态',subtitle:'按平台查看已发布和被删除的文章。历史数据不当现值。'},
   progress:{title:'创作进度',subtitle:'只看还没发布的稿件，以及离发布还差哪一步。'}
 };
@@ -103,6 +105,27 @@ function portrait(data){
   if(data.soul.trim()){
     target.append(add(n('details','full-soul style-soul'),n('summary','','作者自述'),n('pre','',data.soul)));
   }
+}
+
+function decisionLog(data){
+  const target=$('decisions-body');target.replaceChildren();
+  if(!data.decisions.length){
+    target.append(n('p','empty','还没有取舍记录。改完稿后，对 Agent 说「记住这次取舍」。'));
+    return;
+  }
+  const list=n('div','article-list');
+  for(const d of data.decisions){
+    const context=[d.platform&&platforms[d.platform],d.title,date(d.decided_at)].filter(Boolean).join(' · ');
+    const line=(label,value,cls='')=>add(n('p','decision-line '+cls),n('span','small-label',label),n('span','decision-text',value));
+    list.append(add(n('article','decision-row'),
+      add(n('div','evidence-top'),chip(outcomes[d.outcome],d.outcome),n('span','muted small',context)),
+      line('原句',d.before,d.outcome==='kept'?'is-final':'is-dropped'),
+      d.suggested!==null&&d.suggested!==d.final?line('没采用',d.suggested||'（建议删掉）','is-dropped'):null,
+      d.final&&d.outcome!=='kept'?line('定稿',d.final,'is-final'):null,
+      n('p','muted small',d.reason?'理由：'+d.reason:'没有记录理由，不代表长期偏好。')));
+  }
+  target.append(list);
+  if(data.decisionCount>data.decisions.length)target.append(n('p','style-caption','显示最近 '+data.decisions.length+' 条，共 '+fmt(data.decisionCount)+' 条。'));
 }
 
 function makeSelect(id, label, items, initial, onChange){
@@ -266,7 +289,7 @@ function progress(data){
       if(group.childElementCount)card.append(group);
       card.append(r.stale ? chip('当前稿未确认') : chip(rules[r.publication],r.publication));
       if(r.gaps.length)card.append(n('p','next','审稿建议：'+r.gaps.map(x=>needs[x]??x).join('、')));
-      card.append(n('p','muted small',date(r.checked_at)+' · 评分记录'));
+      card.append(n('p','muted small',date(r.checked_at)+' · 由 Agent 或人工判定，脚本只核引文和算分'));
     }else card.append(n('p','muted','还没导入评分。'),n('p','next',a.status==='draft'?'下一步：补完正文，再跑审稿。':'下一步：导入评分报告，记录要改的地方。'));
     cards.append(card);
   }
@@ -279,7 +302,7 @@ function render(data){
   $('snapshot').textContent='档案视图 '+date(data.now)+' · 北京时间';
   $('portrait-note').textContent=data.evidenceWorks ? fmt(data.evidenceWorks)+' 篇有原文的作品' : '';
   if(first){initFilters();first=false;}
-  portrait(data);posts();progress(data);
+  portrait(data);decisionLog(data);posts();progress(data);
   applyView();
   const notice=$('notice');notice.hidden=!data.warnings.length;notice.replaceChildren(...data.warnings.map(x=>n('p','',x)));
 }
