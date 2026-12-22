@@ -11,7 +11,7 @@ const evidenceByGroup = view.metricCohorts.filter(group => group.hot.length);
 ```
 
 - `schemaVersion` 是输出契约版本；`asOf` 是数据查询时点，不是各来源最后一次采样时间。`dataKind` 区分 `observed`、`synthetic`、`unspecified`，由输入声明，不是来源认证。
-- 固定平台键：`zhihu`、`wechat-official`、`xiaohongshu`、`juejin`、`x`；每个平台都返回 `day/week/month/year`，哪怕没有符合条件的文章。顶层 `articles[id]` 保存元数据，`sources[platform][sourceId]` 给出采集口径和分周期增量门槛。
+- 固定平台键：`zhihu`、`wechat-official`、`xiaohongshu`、`juejin`、`x`；每个平台都返回 `day/week/month/year`，哪怕没有符合条件的文章。顶层 `articles[id]` 保存发布元数据，`works[workId]` 只关联已确认同源的各平台发布，不加总互动数；`sources[platform][sourceId]` 给出采集口径和分周期增量门槛。
 - 每个周期：`window`（开始、结束、最多观察到何时、状态）、`hotArticleIds`（去重的便捷入口，按 ID 稳定排列，不是总排名）、`metricCohorts[].hot`（同组热文，携带实际覆盖、增量、组内排名、样本量）、`boardSignals`（平台榜位观测，不自动入增长榜）、`watch`（未晋级和原因）。`week.trends` 是独立的主题趋势，不参与晋级。热文和待观察记录带 `reason`、`reasonText`、`checks`，页面可以直接解释入榜或未入榜原因；仅原榜位不算增长证据。
 - `new` 是本周期发布；`resurfaced` 是周期开始前已发布。同一组的排名以 `metricCohorts[].hot` 为准，用 `articles[id]` 取标题和链接。不同来源、主题、指标、周期都不合并排名。
 
@@ -29,6 +29,20 @@ node --test tests/hot-articles.test.mjs
 3. `snapshots[]` 提供 `articleId/sourceId/observedAt`，加 `value`、`rank` 或两者。计数是累计非负整数；榜位从 1 开始。完全重复的观测折叠，同一时点的冲突值拒绝。所有时间需要显式时区。缺测不要补 0。
 4. 日窗口是截至 `asOf` 的近 24 小时；自然周从北京时间周一开始，月、年按北京时间自然周期。可用 `anchors.{day,week,month,year}` 指定历史窗口。`open` 仍会变动；`closed` 仅指窗口结束。正式封榜请把当时输入版本、输出和策略版本归档：补录旧数据后重跑会得到修订结果，不自动覆盖历史发布版。
 
+## 抓取前去重与落库归并
+
+```sh
+node scripts/prepare-hot-observations.mjs plan discoveries.json > fetch-plan.json
+node scripts/prepare-hot-observations.mjs normalize observations.json > normalized.json
+node scripts/build-hot-articles.mjs normalized.json > hot-articles.json
+```
+
+- `plan` 接收 `{candidates, knownPublications}`。候选至少有 `platform/url/sourceId`；已知记录是已缓存的详情。可补平台确认过的 `nativeId/canonicalUrl/urlAliases`。输出每组的 `fetchDetails`、所有发现来源和仍需取样的 `observeSourceIds`；已知文章默认不重复抓详情，但会继续计划取样。可按需传 `refreshDetails:true` 或对已观测来源传 `observe:false`。计划不执行网络请求，也不替调度器判断采样时刻。
+- `normalize` 接收评分前的观测包。按平台分开，原生 ID 优先；无原生 ID 才以规范 URL 做临时标识。仅移除 `utm_*` 追踪参数，不擅自丢掉可能有意义的查询或片段。已确认旧链接应传 `urlAliases`，让带旧 ID 和新 ID 的记录一起归并。把要合并的旧记录和新记录一起传入，旧快照、周样本引用会重映射；不会改写仓库中的原始快照。
+- 按规范发布 ID、来源、观测时间将快照去重；一致的重复值折叠，能合并同一观测的计数和榜位，冲突值拒绝。原生 ID 冲突、关键分类冲突要人工核对，不靠标题或最大值猜结果。
+- 有明确同源证据时，发布记录可带 `work:{id,relation,evidenceUrl}`。支持原创、同步、转载、改写、翻译和节选（`original/syndication/reprint/adaptation/translation/excerpt`）。审核人或采集端提供已确认的关联，脚本不自动判重、判原创或抓取证据页。跨平台合并互动数永远不允许；每个平台照常入自己的榜。
+- 已经保证发布 ID 唯一的观测包可直接调用评榜脚本；新采集或多批合并建议先走 `normalize`。旧数据不需要强制重写。
+
 ## 晋级口径
 
 - 只计算同一累计指标的有效端点差，按周期容许有限的缺口（6 小时、1 天、4 天、35 天）。从周期开始或发布时间中的较晚者起找第一条，不凭空补发布时的值。覆盖过短、端点离边界太远、计数回落保留为待观察。代码中的起步参数需要根据真实采样密度调校。
@@ -36,4 +50,4 @@ node --test tests/hot-articles.test.mjs
 - 周榜要求两个不同北京时间日的可信正增长区间；月榜要求两个不同自然周。过稀的快照不能用来证明持续性。日、年不额外要求持续桶，年度没有足够的观测则不出增量榜。日榜、周榜名次不会加总进更长周期，也无需先登日榜才晋升周榜。
 - `discoveryWeeks[]` 可选：按平台提交同一 `scopeId` 下连续五个完整自然周的去重发现名单（`platform/scopeId/weekStart/complete/articleIds`）。`scopeId` 要覆盖来源、主题筛选和采样口径；变化时换 ID。每周至少 20 篇且作者已知。主题在目标周的样本占比和不同作者数都高于前四周平均、且至少两位作者，才标 `rising`。这是样本趋势，不等于全站趋势。
 
-维护按职责拆分：`scripts/hot-articles/policy.mjs` 放参数、`windows.mjs` 处理时间窗口、`decision.mjs` 负责晋级门槛和理由、`trends.mjs` 算主题趋势、`index.mjs` 评榜并生成索引。当前只有快照输入、计算和输出；真实平台采集器、周期调度、数据归档和对外 API 尚未接入。
+维护按职责拆分：`scripts/hot-articles/policy.mjs` 放参数、`windows.mjs` 处理时间窗口、`decision.mjs` 负责晋级门槛和理由、`trends.mjs` 算主题趋势、`index.mjs` 评榜并生成索引。当前提供候选去重计划、快照归并、评榜和索引；真实平台采集器、周期调度、数据归档和对外 API 尚未接入。

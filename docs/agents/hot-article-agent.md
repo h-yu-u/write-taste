@@ -5,15 +5,20 @@
 ## 每日运行
 
 1. **固定来源和采样口径。** 从已确认可用的公开榜单、平台公开搜索或订阅入口发现文章；也接收人工提交链接。按关注主题补样，不只依赖榜单推荐。当前五个平台没有统一接入承诺；来源不可访问、权限不足或禁止采集时，暂停该来源并记录原因，不绕过限制。每个来源固定计数指标或榜单；不要给个别文章临时换指标。
-2. **去重并入候选池。** 归一链接、按平台文章 ID 去重；跨平台转载保留不同记录，不合并互动数。记录标题、链接、平台、可信发布时间、主题、文体；作者可核对时记录 `authorId`。发布时间未知时先留采集日志，不用抓取时间代替。作者正文、图和评论不是评榜必需，不归档全文。
+2. **轻抓候选后先去重，再抓详情。** 把候选和已知发布记录传给 `prepare-hot-observations.mjs plan`。同一平台原生 ID 优先；未取得 ID 时先用规范链接去重。每组只安排一个可复用的详情任务，但保留所有发现来源。已有详情不必每轮重抓，仍按来源追加新快照。记录标题、链接、平台、可信发布时间、主题、文体；作者可核对时记录 `authorId`。发布时间未知时先留日志，不用抓取时间代替。作者正文、图和评论不是评榜必需，不归档全文。
 3. **复抓旧候选并追加快照。** 优先核对刚发现、尚缺第二次观测或正在增长的文章，不只抓新文。快照保留实际观测时间、来源、累计指标或原榜位。无法读到就不写计数；缺失不等于零；指标回落或同一时点冲突交给人工复核。每天只有一次观测时不要外推，时段覆盖不够就待观察。
-4. **跑脚本并交付。** 按[数据契约](../hot-articles.md)给出 `asOf`、`articles`、`sources` 和 `snapshots`，将输出作为查询视图，不覆盖原始观测。
+4. **落库前再去重，然后评榜。** 拿到真实 `nativeId` 后，用 `normalize` 归并临时链接 ID，并把旧观测和周样本名单映射到同一发布。冲突（同一规范链接指向不同原生 ID、同来源同一时点数值不一致）要复核，不取更大数。准备好[数据契约](../hot-articles.md)里的 `asOf`、`articles`、`sources` 和 `snapshots` 后，再计算查询视图，不覆盖原始观测。
 
 ```sh
-node scripts/build-hot-articles.mjs observations.json > hot-articles.json
+node scripts/prepare-hot-observations.mjs plan discoveries.json > fetch-plan.json
+# 采集器执行 fetch-plan.json 并输出 observations.json 后：
+node scripts/prepare-hot-observations.mjs normalize observations.json > normalized.json
+node scripts/build-hot-articles.mjs normalized.json > hot-articles.json
 ```
 
 `feed.byPlatform[platform][day|week|month|year]` 中，`hotArticleIds` 便于查列表，`metricCohorts` 保留同组证据，`boardSignals` 仅是原榜位，`watch` 给出未晋级原因。用 `reasonText` 展示，用 `reason` / `checks` 做后续筛选。空榜不补凑。
+
+**跨平台关联不阻塞评榜。** 只有作者同步发布声明、明确转载来源或其他可复核证据才填写 `work`。每个平台始终保留自己的发布和计数；对案例库统计时可以用 `works[workId]` 汇总各发布版本。相同标题不算同源，早发现的链接也不自动算首发。
 
 ## 晋级规则
 

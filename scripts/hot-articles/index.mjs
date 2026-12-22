@@ -4,6 +4,7 @@ import { activityBucket, describeWindow, iso, period, toTime } from './windows.m
 
 import { weeklyTrends } from './trends.mjs';
 import { assessPromotion, readMinimums, WATCH_TEXT } from './decision.mjs';
+import { readWorkLink } from './identity.mjs';
 
 const nonempty = v => typeof v === 'string' && v.trim() !== '';
 const natural = v => Number.isSafeInteger(v) && v >= 0;
@@ -23,7 +24,7 @@ function readInput(input) {
       throw new Error('Invalid article or duplicate article id');
     const published = toTime(a.publishedAt, a.id + '.publishedAt');
     articlesById.set(a.id, { id: a.id, title: a.title, url: a.url, platform: a.platform, topic: a.topic,
-      format: a.format, authorId: nonempty(a.authorId) ? a.authorId : null, publishedAt: iso(published), published });
+      format: a.format, authorId: nonempty(a.authorId) ? a.authorId : null, publishedAt: iso(published), published, ...(a.work != null && { work: readWorkLink(a.work) }) });
   }
   const sourcesByKey = new Map();
   for (const s of sources) {
@@ -164,5 +165,12 @@ export function buildHotArticles(input) {
     [...data.sourcesByKey.values()].filter(s => s.platform === platform).sort((a,b) => cmp(a.id,b.id))
       .map(s => [s.id, { metric: s.metric ?? null, board: s.board ?? null, url: s.url ?? null, minDelta: s.minDelta }])
   )]));
-  return { schemaVersion: '1.1.0', dataKind, asOf: iso(data.asOf), timezone: 'Asia/Shanghai', sources, articles, byPlatform: latest };
+  const works = new Map();
+  for (const { id, platform, work } of Object.values(articles)) {
+    if (!work) continue;
+    const members = works.get(work.id) ?? [];
+    members.push({ articleId: id, platform, relation: work.relation, evidenceUrl: work.evidenceUrl });
+    works.set(work.id, members);
+  }
+  return { schemaVersion: '1.2.0', dataKind, asOf: iso(data.asOf), timezone: 'Asia/Shanghai', sources, articles, works: Object.fromEntries(works), byPlatform: latest };
 }

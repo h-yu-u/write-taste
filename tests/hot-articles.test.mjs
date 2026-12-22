@@ -179,7 +179,7 @@ test('unconfigured floor does not promote; equal to the configured floor passes'
 test('daily evidence may pass without weekly persistence; ordinal explanations do not mix feeds', () => {
   const out = buildHotArticles(fresh());
   const v = out.byPlatform.juejin;
-  assert.equal(out.schemaVersion, '1.1.0');
+  assert.equal(out.schemaVersion, '1.2.0');
   assert.equal(out.sources.juejin.demo.minDelta.day, 3);
   assert.ok(v.day.hotArticleIds.includes('j2'));
   assert.ok(!v.week.hotArticleIds.includes('j2'));
