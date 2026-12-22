@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="WriteTaste 从你划过线、选中的版本和删掉的句子里，积累属于你的写作品味。">
+  <title>WriteTaste · 写得越来越像自己</title>
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:light;--paper:#faf7f0;--ink:#231f1b;--muted:#615950;--accent:#a43b23;--line:#d9d1c2;--serif:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,Georgia,serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+    a{color:var(--accent);text-underline-offset:.3em}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:3px}
+    .shell{width:min(calc(100% - 72px),1080px);margin-inline:auto}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.3rem;border-bottom:1px solid var(--line)}
+    header a{display:inline-flex}
+    .logo{width:168px;height:auto;display:block}
+    .quiet{color:var(--muted);font-size:.82rem;letter-spacing:.12em}
+    .hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(2rem,7vw,6rem);padding-block:clamp(4.5rem,9vw,8rem)}
+    .label{font-size:.83rem;font-weight:650;letter-spacing:.15em;color:var(--accent);margin:0 0 1.3rem}
+    h1,h2,blockquote{font-family:var(--serif)}
+    h1{font-size:clamp(2.65rem,5.85vw,5.4rem);line-height:1.12;letter-spacing:-.065em;margin:0;font-weight:750}
+    h1 span{display:block;color:var(--accent)}
+    .lead{max-width:30rem;color:var(--muted);margin:1.4rem 0 1.7rem;line-height:1.9}
+    .jump{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+    figure{min-width:0;margin:0;padding:clamp(1.15rem,3.2vw,2.2rem);background:#fffcf6;border:1px solid var(--line);box-shadow:7px 8px 0 #eee7da}
+    figcaption{display:flex;justify-content:space-between;gap:.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;letter-spacing:.08em}
+    blockquote{margin:0;padding-block:1.3rem;font-size:clamp(1.03rem,1.65vw,1.35rem);line-height:1.85}
+    blockquote p{margin:0 0 .75rem}
+    del{color:#6b6256;text-decoration-color:var(--accent)}
+    ins{text-decoration-color:#bc5438;text-decoration-thickness:2px;text-underline-offset:.31em}
+    .margin-note{margin:0;padding-top:.8rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--accent)}
+    .idea{border-top:1px solid var(--line);padding-block:clamp(2rem,5vw,3.7rem);scroll-margin-top:1rem}
+    h2{font-size:clamp(1.65rem,3vw,2.45rem);margin:0 0 .6rem;line-height:1.35}
+    .idea p{max-width:43rem;line-height:1.9;color:var(--muted);margin:.5rem 0 0}
+    footer{border-bottom:0;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+    @media(max-width:700px){.shell{width:calc(100% - 36px)}.hero{grid-template-columns:1fr;gap:2rem;padding-block:3rem}.logo{width:140px}h1{letter-spacing:-.045em}.quiet{letter-spacing:.06em}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a href="./" aria-label="WriteTaste 首页"><img class="logo" src="./assets/brand/writetaste-logo.svg" width="168" height="30" alt="WriteTaste"></a>
+    <span class="quiet">写作品味 · 项目初版</span>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="label">留什么，删什么</p>
+        <h1 id="hero-title">写得越来越<span>像自己。</span></h1>
+        <p class="lead">你划过线的句子、选中的开头、亲手删掉的段落，都记录着你的判断。WriteTaste 想把这些取舍留下来，带进你的下一次写作。</p>
+        <a class="jump" href="#idea">了解项目</a>
+      </div>
+      <figure>
+        <figcaption><span>编辑手记</span><span>一次取舍</span></figcaption>
+        <blockquote>
+          <p><del>父亲老了，渐渐需要我照顾。</del></p>
+          <p>以前过马路，他总走在靠车的那一侧。今年回家，<ins>我走到了那一侧。</ins></p>
+        </blockquote>
+        <p class="margin-note">留下那个动作。读者会懂。</p>
+      </figure>
+    </section>
+    <section class="idea" id="idea" aria-labelledby="idea-title">
+      <h2 id="idea-title">喜欢读，未必想这样写。</h2>
+      <p>你可能欣赏一段华丽的文字，却更愿意用一句朴素的话收尾。WriteTaste 想分别记下这两种选择，让 AI 理解你的品味，而不是把每篇文章改成同一种声音。</p>
+    </section>
+  </main>
+  <footer><span>WriteTaste</span><a href="https://github.com/h-yu-u/write-taste">GitHub 仓库</a></footer>
+</div>
+</body>
+</html>
