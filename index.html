@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="WriteTaste 从你划过线、选中的版本和删掉的句子里，积累属于你的写作品味。">
+  <title>WriteTaste · 写得越来越像自己</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDI1NiAyNTYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iV3JpdGVUYXN0ZSI+PHRpdGxlPldyaXRlVGFzdGU8L3RpdGxlPjxnIGZpbGw9IiNFRjRDMjciPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0IDI2KSBzY2FsZSgwLjIxNjE5MSAwLjI5MTc4OSkiIGQ9Ik0wIDY4MiBDMzUgNTY2IDk4IDQyNiAxMjggMzIyIEMxNTcgMjI4IDEzMiAyMDMgNDggMjE0IEM5NSAxNDEgMjQ4IDEwMiAzNTUgMTUwIEMzMjYgMTg2IDI5NSAyNDUgMjY5IDMwNyBDMjIxIDQyOSAyMDEgNTA3IDIzMSA1MDcgQzI4NSA1MDcgMzYxIDM4NiAzODkgMzAyIEM0MDYgMjQwIDM5MSAyMTYgMzMzIDIzNSBDMzgzIDE0OSA1MjQgMTIzIDYxNyAxNjAgQzU3OSAxOTEgNTQ4IDI0NCA1MjMgMzEyIEM0ODMgNDI0IDQ2MiA0OTQgNDkzIDQ5NCBDNTM4IDQ5NCA2MzIgMzY1IDY3OSAyNDAgQzY5NSAxOTYgNjc2IDE4MiA2MzcgMTg5IEM3MDQgMTE2IDg4NSAyNiAxMDg3IDAgQzkxMiAxMDEgODM5IDE5NSA3NTAgMzc2IEM2ODggNTAxIDY1NSA1ODAgNjEyIDY3NSBDNTQyIDYxMSAzOTUgNjA5IDMxMiA2ODIgQzI0NiA2MDQgMTExIDYwMyAwIDY4MiBaIi8+PC9nPjwvc3ZnPgo=" type="image/svg+xml">
+  <style>
+    :root{color-scheme:light;--paper:#faf7f0;--ink:#231f1b;--muted:#615950;--accent:#a43b23;--line:#d9d1c2;--serif:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,Georgia,serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}
+    a{color:var(--accent);text-underline-offset:.3em}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:3px}
+    .shell{width:min(calc(100% - 72px),1080px);margin-inline:auto}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.3rem;border-bottom:1px solid var(--line)}
+    header a{display:inline-flex}
+    .logo{width:168px;height:auto;display:block}
+    .quiet{color:var(--muted);font-size:.82rem;letter-spacing:.12em}
+    .hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(2rem,7vw,6rem);padding-block:clamp(4.5rem,9vw,8rem)}
+    .label{font-size:.83rem;font-weight:650;letter-spacing:.15em;color:var(--accent);margin:0 0 1.3rem}
+    h1,h2,blockquote{font-family:var(--serif)}
+    h1{font-size:clamp(2.65rem,5.85vw,5.4rem);line-height:1.12;letter-spacing:-.065em;margin:0;font-weight:750}
+    h1 span{display:block;color:var(--accent)}
+    .lead{max-width:30rem;color:var(--muted);margin:1.4rem 0 1.7rem;line-height:1.9}
+    .jump{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+    figure{min-width:0;margin:0;padding:clamp(1.15rem,3.2vw,2.2rem);background:#fffcf6;border:1px solid var(--line);box-shadow:7px 8px 0 #eee7da}
+    figcaption{display:flex;justify-content:space-between;gap:.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;letter-spacing:.08em}
+    blockquote{margin:0;padding-block:1.3rem;font-size:clamp(1.03rem,1.65vw,1.35rem);line-height:1.85}
+    blockquote p{margin:0 0 .75rem}
+    del{color:#6b6256;text-decoration-color:var(--accent)}
+    ins{text-decoration-color:#bc5438;text-decoration-thickness:2px;text-underline-offset:.31em}
+    .margin-note{margin:0;padding-top:.8rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--accent)}
+    .idea{border-top:1px solid var(--line);padding-block:clamp(2rem,5vw,3.7rem);scroll-margin-top:1rem}
+    h2{font-size:clamp(1.65rem,3vw,2.45rem);margin:0 0 .6rem;line-height:1.35}
+    .idea p{max-width:43rem;line-height:1.9;color:var(--muted);margin:.5rem 0 0}
+    footer{border-bottom:0;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+    @media(max-width:700px){.shell{width:calc(100% - 36px)}.hero{grid-template-columns:1fr;gap:2rem;padding-block:3rem}.logo{width:140px}h1{letter-spacing:-.045em}.quiet{letter-spacing:.06em}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a href="./" aria-label="WriteTaste 首页"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MzIiIGhlaWdodD0iNzciIHZpZXdCb3g9IjAgMCAyMTYwIDM4NSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJXcml0ZVRhc3RlIj48dGl0bGU+V3JpdGVUYXN0ZTwvdGl0bGU+PGcgZmlsbD0iI0VGNEMyNyI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTUgMTApIHNjYWxlKDAuNDExMjI0IDAuNTM1MTkxKSIgZD0iTSAwIDY4MiBDIDM4IDU3MSA5MyA0NDggMTI3IDMzNyBDIDE1NiAyNDUgMTQ3IDE5MyA1MyAyMTEgQyA5MSAxNDYgMjQ3IDEwNiAzMzQgMTM5IFEgMzUwIDE0NSAzNTYgMTUyIEMgMzE5IDE4OCAzMDIgMjMxIDI3NiAzMDEgQyAyMjkgNDI3IDIwOCA1MTAgMjM0IDUxMCBDIDI4NCA1MTAgMzYxIDM5NCAzODMgMzA5IEMgMzk4IDI0NyAzODYgMjIwIDMzMyAyMzcgQyAzNjIgMTY2IDUzMyAxMjggNjA0IDE2NiBDIDU2NiAxOTQgNTQ1IDI0NyA1MjIgMzE3IEMgNDgzIDQzMyA0NjYgNDk4IDQ5MyA0OTggQyA1MzMgNDk4IDYzMyAzNzYgNjcxIDI1MiBDIDY4NSAyMDMgNjgxIDE4NSA2MzMgMTk1IEMgNjY2IDEzOSA4ODcgMjkgMTA4NyAwIEMgOTI0IDU0IDgyMCAxMjQgNzM2IDI3NCBDIDY3MyAzODcgNjAyIDU1NCA1NjAgNjcxIEMgNDkzIDYwMCAzNzIgNTg4IDI5MSA2ODIgTCAzNDkgNDczIEMgMzEzIDUyOCAyNTMgNjEyIDI2OCA2NjUgQyAyMDEgNjExIDkyIDU5NyAwIDY4MiBaIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyMiA4NCkgc2NhbGUoMSkgdHJhbnNsYXRlKC01MTEgLTI0NSkiPjxnIGZpbGw9IiMyMTFFMUMiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTUxNiAyNTIgSDYyNiBRNjMxIDI1MiA2MzEgMjU4IFYyNjAgQzYzMSAyNzAgNjAwIDI2MSA2MTAgMjk0IEw2NTIgNDMxIEw2OTAgMzI4IEw2NzggMjkyIEM2NjkgMjY0IDY1NSAyNzEgNjU1IDI2MCBWMjU4IFE2NTUgMjUyIDY2MSAyNTIgSDc2MyBRNzY5IDI1MiA3NjkgMjU4IFYyNjAgQzc2OSAyNzAgNzM5IDI2MiA3NDggMjk0IEw3OTAgNDMxIEw4MjkgMzA3IEM4NDMgMjYyIDgwOCAyNzIgODA4IDI2MCBWMjU4IFE4MDggMjUyIDgxNCAyNTIgSDg4NCBRODkwIDI1MiA4OTAgMjU4IFYyNjAgQzg5MCAyNzEgODc4IDI2MCA4NjMgMzAwIEw3ODggNDk1IFE3ODYgNTAxIDc4MSA1MDEgSDc1MCBRNzQ1IDUwMSA3NDMgNDk1IEw3MDIgMzc0IEw2NTEgNDk1IFE2NDkgNTAxIDY0NCA1MDEgSDYxMSBRNjA2IDUwMSA2MDQgNDk1IEw1MzYgMjkzIEM1MjcgMjY1IDUxMSAyNzEgNTExIDI2MCBWMjU4IFE1MTEgMjUyIDUxNiAyNTIgWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIgMCkiIGQ9Ik04NTIgNTAwIFE4NDYgNTAwIDg0NiA0OTQgVjQ5MiBDODQ2IDQ4MSA4NzIgNDkxIDg3MiA0NjEgVjM3OCBDODcyIDM0NCA4NTggMzYwIDg1OCAzNDYgVjM0NCBDODU4IDMzNSA5MTEgMzIyIDkyMiAzMjIgUTkzMSAzMjIgOTMxIDMzMiBWMzU5IEM5NDIgMzMzIDk1NyAzMjEgOTc2IDMyMSBDOTk2IDMyMSAxMDA4IDMzNSAxMDA4IDM1NCBDMTAwOCAzNzIgOTk2IDM4NSA5NzkgMzg1IEM5NTggMzg1IDk1OCAzNjUgOTQ3IDM2NSBDOTM2IDM2NSA5MzEgMzgwIDkzMSAzOTYgVjQ2MSBDOTMxIDQ5MSA5NjcgNDgwIDk2NyA0OTIgVjQ5NCBROTY3IDUwMCA5NjEgNTAwIFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiAwKSIgZD0iTTEwMjIgMjc1IEMxMDIyIDI1OCAxMDM1IDI0NSAxMDUyIDI0NSBDMTA3MCAyNDUgMTA4MyAyNTggMTA4MyAyNzUgQzEwODMgMjkzIDEwNzAgMzA2IDEwNTIgMzA2IEMxMDM1IDMwNiAxMDIyIDI5MyAxMDIyIDI3NSBaIE0xMDEwIDUwMCBRMTAwNCA1MDAgMTAwNCA0OTQgVjQ5MiBDMTAwNCA0ODEgMTAyNCA0OTAgMTAyNCA0NjEgVjM3OCBDMTAyNCAzNDQgMTAwOSAzNjAgMTAwOSAzNDYgVjM0NCBDMTAwOSAzMzUgMTA2MiAzMjIgMTA3MyAzMjIgUTEwODIgMzIyIDEwODIgMzMyIFY0NjEgQzEwODIgNDkwIDExMDMgNDgxIDExMDMgNDkyIFY0OTQgUTExMDMgNTAwIDEwOTcgNTAwIFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOSAwKSIgZD0iTTExMTAgMzUwIEgxMDk2IFExMDkwIDM1MCAxMDkwIDM0NCBWMzQxIFExMDkwIDMzOCAxMDk1IDMzMyBMMTE0OCAyODEgUTExNTQgMjc1IDExNjAgMjc1IEgxMTYyIFExMTY4IDI3NSAxMTY4IDI4MSBWMzI2IEgxMjA3IFExMjEzIDMyNiAxMjEyIDMzMiBMMTIxMCAzNDUgUTEyMDkgMzUwIDEyMDQgMzUwIEgxMTY4IFY0NDUgQzExNjggNDY5IDExNzYgNDc0IDExODggNDc0IEMxMTk1IDQ3NCAxMjAwIDQ3MSAxMjA2IDQ2NyBRMTIxMCA0NjQgMTIxNCA0NjkgUTEyMTcgNDcyIDEyMTQgNDc4IEMxMjAzIDQ5NiAxMTgzIDUwNyAxMTU4IDUwNyBDMTEyOCA1MDcgMTExMCA0ODkgMTExMCA0NTYgWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2IDApIiBkPSJNMTI2NSA0MDggQzEyNjggNDQ4IDEyODYgNDY3IDEzMTYgNDY3IEMxMzM0IDQ2NyAxMzQ5IDQ2MSAxMzYyIDQ0NiBRMTM2NiA0NDEgMTM3MCA0NDQgUTEzNzUgNDQ2IDEzNzIgNDU0IEMxMzYwIDQ4OSAxMzMxIDUwNyAxMjkzIDUwNyBDMTI0MiA1MDcgMTIwNiA0NzMgMTIwNiA0MTggQzEyMDYgMzYyIDEyNDUgMzIxIDEyOTUgMzIxIEMxMzQ0IDMyMSAxMzczIDM1MyAxMzczIDM5OSBRMTM3MyA0MDggMTM2MyA0MDggWiBNMTI2NSAzOTEgSDEzMDIgQzEzMTEgMzkxIDEzMTMgMzg2IDEzMTMgMzc2IEMxMzEzIDM1NCAxMzA2IDM0MCAxMjkyIDM0MCBDMTI3NiAzNDAgMTI2NyAzNjEgMTI2NSAzOTEgWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUzIDApIiBkPSJNMTM1MiAyNTggUTEzNTMgMjUyIDEzNTkgMjUyIEgxNTUzIFExNTU5IDI1MiAxNTYwIDI1OCBMMTU2OSAzMjAgUTE1NzAgMzI1IDE1NjQgMzI2IEwxNTU5IDMyNyBRMTU1MyAzMjkgMTU1MCAzMjMgQzE1MzQgMjkwIDE1MTYgMjc0IDE0ODkgMjc0IFY0NDYgQzE0ODkgNDk1IDE1MjEgNDc0IDE1MjEgNDkzIFY0OTUgUTE1MjEgNTAwIDE1MTUgNTAwIEgxMzk4IFExMzkyIDUwMCAxMzkyIDQ5NSBWNDkzIEMxMzkyIDQ3NCAxNDI0IDQ5NSAxNDI0IDQ0NiBWMjc0IEMxMzk2IDI3NCAxMzc4IDI5MCAxMzYyIDMyMyBRMTM1OSAzMjkgMTM1MyAzMjcgTDEzNDggMzI2IFExMzQyIDMyNSAxMzQzIDMyMCBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjUgMCkiIGQ9Ik0xNjI2IDQ4MCBDMTYxNCA0OTcgMTU5NiA1MDcgMTU3MyA1MDcgQzE1NDcgNTA3IDE1MzAgNDkxIDE1MzAgNDY2IEMxNTMwIDQyOCAxNTY0IDQxNCAxNjE4IDM5NiBMMTYyNiAzOTMgVjM3MSBDMTYyNiAzNTEgMTYxOSAzNDEgMTYwNCAzNDEgQzE1OTMgMzQxIDE1ODcgMzQ5IDE1ODYgMzY2IEMxNTg1IDM4NyAxNTc1IDM5NyAxNTU3IDM5NyBDMTU0MyAzOTcgMTUzNSAzODcgMTUzNSAzNzMgQzE1MzUgMzQ0IDE1NzcgMzIyIDE2MTYgMzIyIEMxNjY1IDMyMiAxNjg0IDM0MSAxNjg0IDM4MiBWNDU3IEMxNjg0IDQ3NCAxNjkwIDQ3NiAxNjk4IDQ3MyBRMTcwNCA0NzAgMTcwNyA0NzYgQzE3MTEgNDg0IDE2ODkgNTA2IDE2NjEgNTA2IEMxNjQzIDUwNiAxNjMxIDQ5NyAxNjI2IDQ4MCBaIE0xNjI2IDQxMiBDMTYwMiA0MjAgMTU4OCA0MzIgMTU4OCA0NTQgQzE1ODggNDY4IDE1OTQgNDc1IDE2MDUgNDc1IEMxNjE2IDQ3NSAxNjI2IDQ2NSAxNjI2IDQ1MSBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzQgMCkiIGQ9Ik0xNzE0IDQ5MyBMMTcwOSA0NTEgUTE3MDggNDQ1IDE3MTQgNDQzIEwxNzE3IDQ0MiBRMTcyMiA0NDEgMTcyNSA0NDcgQzE3MzcgNDcxIDE3NTQgNDg3IDE3NzMgNDg3IEMxNzg4IDQ4NyAxNzk1IDQ3OCAxNzk1IDQ2NyBDMTc5NSA0NTEgMTc4MiA0NDYgMTc1OSA0MzYgQzE3MjYgNDIyIDE3MDggNDA4IDE3MDggMzc3IEMxNzA4IDM0NCAxNzM5IDMyMiAxNzgwIDMyMiBDMTc5OSAzMjIgMTgxOSAzMjcgMTgzMSAzMzQgUTE4MzYgMzM2IDE4MzYgMzQyIEwxODM3IDM4MCBRMTgzNyAzODYgMTgzMiAzODcgTDE4MjkgMzg4IFExODI0IDM4OSAxODIxIDM4MyBDMTgxMiAzNTkgMTc5NiAzNDIgMTc3NyAzNDIgQzE3NjQgMzQyIDE3NTcgMzQ5IDE3NTcgMzYxIEMxNzU3IDM3MyAxNzY3IDM4MSAxNzkyIDM5MSBDMTgyNyA0MDUgMTg0NSA0MTkgMTg0NSA0NTAgQzE4NDUgNDg1IDE4MTcgNTA3IDE3NzAgNTA3IEMxNzUwIDUwNyAxNzMwIDUwNCAxNzE5IDUwMCBRMTcxNSA0OTggMTcxNCA0OTMgWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgzNiAwKSIgZD0iTTExMTAgMzUwIEgxMDk2IFExMDkwIDM1MCAxMDkwIDM0NCBWMzQxIFExMDkwIDMzOCAxMDk1IDMzMyBMMTE0OCAyODEgUTExNTQgMjc1IDExNjAgMjc1IEgxMTYyIFExMTY4IDI3NSAxMTY4IDI4MSBWMzI2IEgxMjA3IFExMjEzIDMyNiAxMjEyIDMzMiBMMTIxMCAzNDUgUTEyMDkgMzUwIDEyMDQgMzUwIEgxMTY4IFY0NDUgQzExNjggNDY5IDExNzYgNDc0IDExODggNDc0IEMxMTk1IDQ3NCAxMjAwIDQ3MSAxMjA2IDQ2NyBRMTIxMCA0NjQgMTIxNCA0NjkgUTEyMTcgNDcyIDEyMTQgNDc4IEMxMjAzIDQ5NiAxMTgzIDUwNyAxMTU4IDUwNyBDMTEyOCA1MDcgMTExMCA0ODkgMTExMCA0NTYgWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg1MyAwKSIgZD0iTTEyNjUgNDA4IEMxMjY4IDQ0OCAxMjg2IDQ2NyAxMzE2IDQ2NyBDMTMzNCA0NjcgMTM0OSA0NjEgMTM2MiA0NDYgUTEzNjYgNDQxIDEzNzAgNDQ0IFExMzc1IDQ0NiAxMzcyIDQ1NCBDMTM2MCA0ODkgMTMzMSA1MDcgMTI5MyA1MDcgQzEyNDIgNTA3IDEyMDYgNDczIDEyMDYgNDE4IEMxMjA2IDM2MiAxMjQ1IDMyMSAxMjk1IDMyMSBDMTM0NCAzMjEgMTM3MyAzNTMgMTM3MyAzOTkgUTEzNzMgNDA4IDEzNjMgNDA4IFogTTEyNjUgMzkxIEgxMzAyIEMxMzExIDM5MSAxMzEzIDM4NiAxMzEzIDM3NiBDMTMxMyAzNTQgMTMwNiAzNDAgMTI5MiAzNDAgQzEyNzYgMzQwIDEyNjcgMzYxIDEyNjUgMzkxIFoiLz48L2c+PC9nPjwvc3ZnPgo=" width="168" height="30" alt="WriteTaste"></a>
+    <span class="quiet">写作品味 · 项目初版</span>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="label">留什么，删什么</p>
+        <h1 id="hero-title">写得越来越<span>像自己。</span></h1>
+        <p class="lead">你划过线的句子、选中的开头、亲手删掉的段落，都记录着你的判断。WriteTaste 想把这些取舍留下来，带进你的下一次写作。</p>
+        <a class="jump" href="#idea">了解项目</a>
+      </div>
+      <figure>
+        <figcaption><span>编辑手记</span><span>一次取舍</span></figcaption>
+        <blockquote>
+          <p><del>父亲老了，渐渐需要我照顾。</del></p>
+          <p>以前过马路，他总走在靠车的那一侧。今年回家，<ins>我走到了那一侧。</ins></p>
+        </blockquote>
+        <p class="margin-note">留下那个动作。读者会懂。</p>
+      </figure>
+    </section>
+    <section class="idea" id="idea" aria-labelledby="idea-title">
+      <h2 id="idea-title">喜欢读，未必想这样写。</h2>
+      <p>你可能欣赏一段华丽的文字，却更愿意用一句朴素的话收尾。WriteTaste 想分别记下这两种选择，让 AI 理解你的品味，而不是把每篇文章改成同一种声音。</p>
+    </section>
+  </main>
+  <footer><span>WriteTaste</span><a href="https://github.com/h-yu-u/write-taste">GitHub 仓库</a></footer>
+</div>
+</body>
+</html>
