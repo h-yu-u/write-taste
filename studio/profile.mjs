@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { articleTextDigest } from './lib/article-version.mjs';
+import { parseTimestamp as time } from './lib/timestamps.mjs';
 
 export const PLATFORMS = Object.freeze({ juejin:'掘金',zhihu:'知乎',x:'X','wechat-official':'微信公众号',xiaohongshu:'小红书' });
 export const STAGES = Object.freeze({ draft:'草稿', in_review:'审核中', scheduled:'已排期', published:'已发布', deleted:'被删除', withdrawn:'已撤回' });
@@ -12,10 +14,10 @@ export const TRAITS = [
 const DIMENSIONS = new Set(TRAITS.map(t=>t.id));
 const STAGE_KEYS = new Set(Object.keys(STAGES));
 const ACCESS = new Set(['public','login_required','not_found','check_failed']);
+const DIGEST = /^[a-f0-9]{64}$/;
 const PUBLICATION_STATES = new Set(['blocked','needs_review','passes_checked_rules']);
 const nonempty = v => typeof v === 'string' && v.trim().length > 0;
 const need = (v, message) => { if (!v) throw new Error(message); };
-const time = value => typeof value === 'string' && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? Date.parse(value) : NaN;
 const sorted = (a,b) => time(b.checked_at ?? b.captured_at) - time(a.checked_at ?? a.captured_at);
 const trim = (v, max) => [...v].slice(0,max).join('');
 const absoluteHttp = value => {
@@ -58,6 +60,7 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
     if (row.url != null && !url) warnings.push('已隐藏无效链接：'+row.publication_id);
     if (row.status==='published' && !url) warnings.push('已发布但缺少可用链接：'+row.publication_id);
     pub.set(row.publication_id,{ publication_id:row.publication_id, work_id:row.work_id, platform:row.platform,
+      scoreArticleId: nonempty(row.score_article_id) ? row.score_article_id : row.publication_id,
       title:row.title, format:nonempty(row.format)?row.format:'未分类', status:row.status, url,
       published_at:Number.isFinite(time(row.published_at))?row.published_at:null,
       deleted_at:row.status==='deleted'&&Number.isFinite(time(row.deleted_at))?row.deleted_at:null,
@@ -70,7 +73,6 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
     // Do not treat future observations as current.
     return time(row[field]) <= now;
   };
-  const metricKeys = new Set();
   const byPubMetrics = new Map();
   for (const row of metrics) {
     if (!ready(row,'checked_at','metrics.jsonl')) continue;
@@ -79,20 +81,16 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
           Object.values(row.metrics).some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0))))) {
       warnings.push('metrics.jsonl 有无效观测，未计入。'); continue;
     }
-    const key = JSON.stringify([row.publication_id,time(row.checked_at)]);
-    if (metricKeys.has(key)) {
-      const list = byPubMetrics.get(row.publication_id);
-      const old = list.find(x=>time(x.checked_at)===time(row.checked_at));
-      if (old && (old.access!==row.access || old.source!==row.source ||
-          JSON.stringify(Object.entries(old.metrics??{}).sort())!==JSON.stringify(Object.entries(row.metrics??{}).sort()))) {
-        list.splice(list.indexOf(old),1); warnings.push('同一时点的热度快照冲突，未显示。');
-      }
-      continue;
+    const at = time(row.checked_at), points = byPubMetrics.get(row.publication_id) ?? new Map();
+    const old = points.get(at);
+    const entry = {checked_at:new Date(at).toISOString(),access:row.access,source:row.source,metrics:row.access==='public'?row.metrics??null:null};
+    if (!old) points.set(at,entry);
+    else if (old.access!=='conflict' && (old.access!==entry.access || old.source!==entry.source ||
+        JSON.stringify(Object.entries(old.metrics??{}).sort())!==JSON.stringify(Object.entries(entry.metrics??{}).sort()))) {
+      points.set(at,{checked_at:entry.checked_at,access:'conflict',source:null,metrics:null});
+      warnings.push('同一时点的热度快照冲突，该时点没有可用数字。');
     }
-    metricKeys.add(key);
-    const list = byPubMetrics.get(row.publication_id)??[];
-    list.push({checked_at:row.checked_at,access:row.access,source:row.source,metrics:row.access==='public'?row.metrics:null});
-    byPubMetrics.set(row.publication_id,list);
+    byPubMetrics.set(row.publication_id,points);
   }
   const byEvidence = new Map();
   for (const row of evidence) {
@@ -122,7 +120,11 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
   const newestReview = new Map();
   for (const row of reviews) {
     if (!ready(row,'checked_at','reviews.jsonl')) continue;
-    const r=row.report, q=r?.quality;
+    const r=row.report, q=r?.quality, p=pub.get(row.publication_id);
+    if ((r?.articleId != null && r.articleId!==p.scoreArticleId) ||
+        (r?.platform != null && r.platform!==p.platform)) {
+      warnings.push('reviews.jsonl 有与发布条目不匹配的文章或平台，未计入。'); continue;
+    }
     if (!q || !['scored','provisional'].includes(q.status) || ![85,100].includes(q.max) ||
         !Number.isFinite(q.earned)||q.earned<0||q.earned>q.max||
         !Number.isFinite(q.unresolvedMax)||q.unresolvedMax<0||q.earned+q.unresolvedMax>q.max||
@@ -136,7 +138,9 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
       return group && Number.isFinite(group.earned)&&Number.isFinite(group.max)&&group.max>0&&group.earned>=0&&group.earned<=group.max
         ? [[key,{earned:group.earned,max:group.max}]] : [];
     }));
-    newestReview.set(row.publication_id,{checked_at:row.checked_at,status:q.status,earned:q.earned,max:q.max,
+    const contentDigest = r.articleId===p.scoreArticleId && r.platform===p.platform &&
+      typeof r.articleTextSha256==='string' && DIGEST.test(r.articleTextSha256) ? r.articleTextSha256 : null;
+    newestReview.set(row.publication_id,{contentDigest,checked_at:row.checked_at,status:q.status,earned:q.earned,max:q.max,
       unresolvedMax:q.unresolvedMax,publication:r.publication,groups,gaps});
   }
 
@@ -167,17 +171,24 @@ export function makeStudio({soul='',input={publications:[]},metrics=[],evidence=
   });
 
   const publications=[...pub.values()].map(p=>{
-    const observations=(byPubMetrics.get(p.publication_id)??[]).sort(sorted), latest=observations[0]??null;
+    const observations=[...(byPubMetrics.get(p.publication_id)?.values()??[])].sort(sorted), latest=observations[0]??null;
     const lastValid=observations.find(x=>x.access==='public'&&x.metrics&&Object.values(x.metrics).some(Number.isFinite))??null;
     const current=p.status==='published'&&latest===lastValid&&Boolean(latest);
     const prior=lastValid?observations.find(x=>x!==lastValid&&x.source===lastValid.source&&x.access==='public'&&x.metrics&&time(x.checked_at)<time(lastValid.checked_at)):null;
     const deltas=Object.fromEntries(Object.entries(current?lastValid.metrics:{}).flatMap(([k,v])=>
       Number.isFinite(v)&&Number.isFinite(prior?.metrics[k])&&v>=prior.metrics[k]?[[k,v-prior.metrics[k]]]:[]));
     const ageHours=lastValid?(now-time(lastValid.checked_at))/3_600_000:null;
-    const review=newestReview.get(p.publication_id)??null;
-    const staleReview=Boolean(review&&latestEvidence.has(p.publication_id)&&time(latestEvidence.get(p.publication_id).captured_at)>time(review.checked_at));
-    return {...p,hasEvidence:latestEvidence.has(p.publication_id),observation:latest?{checked_at:latest.checked_at,access:latest.access}:null,
-      lastValid,current,deltas,stale:ageHours!==null&&ageHours>48,review:review?{...review,stale:staleReview}:null};
+    const {scoreArticleId, ...publication}=p;
+    const review=newestReview.get(p.publication_id);
+    const {contentDigest, ...visibleReview}=review??{};
+    const captured=latestEvidence.get(p.publication_id);
+    const competingCapture=captured && byEvidence.get(p.publication_id).some(row=>
+      time(row.captured_at)===time(captured.captured_at) && row.text!==captured.text);
+    const versionState=!contentDigest || !captured || competingCapture ? 'unverified' :
+      contentDigest===articleTextDigest(captured.text) ? 'current' : 'outdated';
+    return {...publication,hasEvidence:Boolean(captured),observation:latest?{checked_at:latest.checked_at,access:latest.access}:null,
+      lastValid,current,deltas,stale:ageHours!==null&&ageHours>48,
+      review:review?{...visibleReview,versionState,stale:versionState!=='current'}:null};
   }).sort((a,b)=>(time(b.published_at??b.scheduled_for)||0)-(time(a.published_at??a.scheduled_for)||0)||a.title.localeCompare(b.title,'zh-CN'));
   const counts=Object.fromEntries(Object.keys(STAGES).map(stage=>[stage,publications.filter(p=>p.status===stage).length]));
   const author=nonempty(input.display_name)?trim(input.display_name,45):

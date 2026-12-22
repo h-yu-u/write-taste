@@ -2,7 +2,7 @@ const platforms={juejin:'掘金',zhihu:'知乎',x:'X','wechat-official':'微信�
 const publicationStates={published:'已发布',deleted:'被删除'};
 const unfinished=new Set(['draft','in_review','scheduled']);
 const isUnfinished=p=>unfinished.has(p.status);
-const access={public:'公开可访问',login_required:'需要登录',not_found:'本次未找到',check_failed:'本次核查失败'};
+const access={public:'公开可访问',login_required:'需要登录',not_found:'本次未找到',check_failed:'本次核查失败',conflict:'本次快照冲突'};
 const rules={passes_checked_rules:'已核规则通过',needs_review:'发布条件待核',blocked:'发布阻断'};
 const facets={base:'表达基础',fit:'平台适配',reference:'参考写法'};
 const needs={'base.intent':'收紧立意','base.evidence':'补齐证据','base.structure':'整理结构','base.language':'清理表述','fit.format':'调整平台形式','fit.audience':'补足读者背景'};
@@ -259,12 +259,12 @@ function progress(data){
     const card=add(n('article','review-card'),add(n('div','review-head'),n('span','muted small',platforms[a.platform]),chip(!r?'未评分':reviewed(a)?'已核规则':'待复核')),
       add(n('h3',''),anchor(a.title,a.url)));
     if(r){
-      const status = r.stale ? '稿件已有更新 · 待重评' : r.status==='provisional' ? '暂定分 · '+r.unresolvedMax+' 分待确认' : '已审稿';
+      const status = r.versionState==='unverified' ? '未核对稿件版本 · 待复核' : r.stale ? '正文与评分版本不一致 · 待重评' : r.status==='provisional' ? '暂定分 · '+r.unresolvedMax+' 分待确认' : '已审稿';
       card.append(add(n('div','score-row'),n('strong','score',fmt(r.earned)+'/'+r.max),n('p','muted small',status)));
       const group=n('div','score-groups');
       for(const [k,v] of Object.entries(r.groups))group.append(n('span','',facets[k]+' '+fmt(v.earned)+'/'+v.max));
       if(group.childElementCount)card.append(group);
-      card.append(chip(r.stale?'旧稿 · '+rules[r.publication]:rules[r.publication],r.publication));
+      card.append(r.stale ? chip('当前稿未确认') : chip(rules[r.publication],r.publication));
       if(r.gaps.length)card.append(n('p','next','审稿建议：'+r.gaps.map(x=>needs[x]??x).join('、')));
       card.append(n('p','muted small',date(r.checked_at)+' · 评分记录'));
     }else card.append(n('p','muted','还没导入评分。'),n('p','next',a.status==='draft'?'下一步：补完正文，再跑审稿。':'下一步：导入评分报告，记录要改的地方。'));

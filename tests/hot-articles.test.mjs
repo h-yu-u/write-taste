@@ -197,3 +197,15 @@ test('minimums are positive whole counts keyed by supported period, only for cou
   a.sources.push({platform:'juejin',id:'rank-only',board:'board',minDelta:{week:9}});
   assert.throws(() => week(a), /minDelta/);
 });
+
+test('strict timestamps reject impossible dates and offsets without shifting Beijing periods',()=>{
+  for (const asOf of ['2026-02-30T10:00:00+08:00','2100-02-29T10:00:00+08:00',
+    '2026-12-31T24:00:00+08:00','2026-12-31T16:00:00+24:00','2026-12-31T16:00:00']) {
+    assert.throws(()=>buildHotArticles({...fresh(),asOf}), /ISO date-time/);
+  }
+  assert.doesNotThrow(()=>buildHotArticles({...fresh(),asOf:'2028-02-29T10:00:00+08:00'}));
+  const before=buildHotArticles({...fresh(),asOf:'2026-12-31T15:59:59.999Z'}).byPlatform.juejin.year;
+  const after=buildHotArticles({...fresh(),asOf:'2026-12-31T16:00:00.000Z'}).byPlatform.juejin.year;
+  assert.equal(before.window.startAt,'2025-12-31T16:00:00.000Z');
+  assert.equal(after.window.startAt,'2026-12-31T16:00:00.000Z');
+});

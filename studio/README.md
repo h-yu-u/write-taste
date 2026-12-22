@@ -35,14 +35,20 @@ node studio/server.mjs --profile "$HOME/WriteTaste/profile"
 | `metrics.jsonl` | 每行 `publication_id/checked_at/access/source/metrics`。没有可见数字就 `null`；已公开后查不到不等于撤回 |
 | `article-evidence.jsonl` | 每行 `publication_id/source_url/captured_at/text`。`text` 是你允许使用的原文或摘录。已发布稿必须能通过 `source_url` 对到发布链接；仅有 URL 不推断风格 |
 | `style-observations.jsonl` | 每行 `publication_id/checked_at/dimension/result/quote/soul_quote/note`。四维是 `scene/evidence/tradeoff/boundary`；结论 `supports/tension`。两段引用分别来自当前本地原文及 `soul.md`；修改后引用不匹配就不会采信 |
-| `reviews.jsonl` | 每行 `{publication_id, checked_at, report}`；`report` 是整份 `score-article.mjs score` 输出。评分版本比原文旧会标待重评，不代表当前稿通过 |
+| `reviews.jsonl` | 每行 `{publication_id, checked_at, report}`；`report` 是整份 `score-article.mjs score` 输出。文章、平台和正文版本核对后，才显示当前稿的发布条件 |
 
 起步最少只需 `soul.md` 和 `publications.json`；其余没有就显示缺口。用初始化命令创建空白档案，不要把虚构演示拷进真实档案。不要把个人目录放进公开仓库或 `studio/web/`。
+
+### 归档评分时绑定稿件版本
+
+1. 默认让评分输入的 `article.id` 等于 `publication_id`，`article.platform` 与发布条目一致。若评分系统已有独立的稿件 ID，可以在对应发布条目显式设置 `score_article_id`；跨平台的 `work_id` 不能代替稿件 ID。
+2. 把评分用的**完整正文**原样追加到 `article-evidence.jsonl`，同时归档整份报告。报告里的 `articleTextSha256` 由评分脚本生成，只做本地正文版本核对；摘录、删改或空白变化都不能证明是同版。
+3. 旧报告缺版本证明、只有链接或同一时点存入不同正文，均保留历史分数、显示待复核；如果原文已变，重新运行评分。文章或平台明确不匹配的报告不计入。
 
 ## 如何从链接形成画像
 
 1. 用链接确认哪一篇发布，记录作者可用的原文或摘录。从公开平台获取内容只走允许的入口；拿不到就只登记链接，不能依据链接或点赞猜文风。配套 Skill 可帮你整理证据。
 2. 风格图显示四类写法各在多少篇有原文的作品中找到线索。点击才显示原句；文字线索不是质量分。需要语义核对时再录入 `style-observations.jsonl`，不必默认对比。相同 `work_id` 的跨平台版本不重复计算为多篇作品。
-3. 在「文章状态」里只看已发布和被删除的条目；已撤回的旧记录不冒充删除。这里可以看平台、链接、热度和观测时间；同一来源才比较增量。最近一次失败时单独标历史值，超过 48 小时标待刷新。再到「创作进度」查看尚未发布的稿件、分数/满分、发布门禁与改稿建议。两页共用平台筛选，不把 85 分制与 100 分制混成均值。
+3. 在「文章状态」里只看已发布和被删除的条目；已撤回的旧记录不冒充删除。这里可以看平台、链接、热度和观测时间；同一来源才比较增量。同一时点记录冲突或最近一次核查失败时，历史数字不会冒充现值，超过 48 小时标待刷新。再到「创作进度」查看尚未发布的稿件、分数/满分、发布门禁与改稿建议。两页共用平台筛选，不把 85 分制与 100 分制混成均值。
 
 文件示例都在 `studio/demo/`。这不是 AI 人格测验：只辅助描述作者在已登记作品中呈现的写作方式。

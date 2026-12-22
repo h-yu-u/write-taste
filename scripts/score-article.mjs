@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { articleTextDigest } from '../studio/lib/article-version.mjs';
 
 import {
   VERSION, VERDICTS, REVIEW_STATES, GATE_STATES, RUBRIC, REQUIRED_GATES, PLATFORMS,
@@ -116,7 +117,7 @@ export function score(input) {
   const scoredApplicableRules = ruleResults.some(x => x.state === 'pass' || x.state === 'fail');
   const publication = states.includes('fail') ? 'blocked' :
     (!scoredApplicableRules || states.includes('unknown')) ? 'needs_review' : 'passes_checked_rules';
-  return { version: VERSION, articleId: job.article.id, platform: job.article.platform, referenceId: job.reference?.id ?? null,
+  return { version: VERSION, articleId: job.article.id, platform: job.article.platform, articleTextSha256: articleTextDigest(input.article.text), referenceId: job.reference?.id ?? null,
     quality: { status: unresolvedMax ? 'provisional' : 'scored', earned, max, unresolvedMax, groups: groupTotals },
     publication, blockers, platformRules: ruleResults, items,
     styleReview: job.soul ? readGate('soul', input.styleReview, REVIEW_STATES, job.article.blocks) : null,

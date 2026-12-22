@@ -1,11 +1,17 @@
+import { parseTimestamp } from '../../studio/lib/timestamps.mjs';
 import { DAY, BEIJING_OFFSET, GRAINS } from './policy.mjs';
 
 export const iso = ms => new Date(ms).toISOString();
 
 export function toTime(value, field) {
-  const ms = typeof value === 'string' && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? Date.parse(value) : NaN;
+  const ms = parseTimestamp(value);
   if (!Number.isFinite(ms)) throw new Error(field + ' must be an ISO date-time with a timezone');
   return ms;
+}
+
+function utcDate(year, month, day) {
+  const date = new Date(0);
+  return date.setUTCFullYear(year, month, day);
 }
 
 export function period(grain, anchor, asOf) {
@@ -16,14 +22,14 @@ export function period(grain, anchor, asOf) {
   let start, end;
   if (grain === 'week') {
     const monday = day - (local.getUTCDay() + 6) % 7;
-    start = Date.UTC(year, month, monday);
-    end = Date.UTC(year, month, monday + 7);
+    start = utcDate(year, month, monday);
+    end = utcDate(year, month, monday + 7);
   } else if (grain === 'month') {
-    start = Date.UTC(year, month, 1);
-    end = Date.UTC(year, month + 1, 1);
+    start = utcDate(year, month, 1);
+    end = utcDate(year, month + 1, 1);
   } else {
-    start = Date.UTC(year, 0, 1);
-    end = Date.UTC(year + 1, 0, 1);
+    start = utcDate(year, 0, 1);
+    end = utcDate(year + 1, 0, 1);
   }
   start -= BEIJING_OFFSET;
   end -= BEIJING_OFFSET;
