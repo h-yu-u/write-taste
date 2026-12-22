@@ -36,3 +36,5 @@ node --test tests/score-article.test.mjs
 - 满足拿满权重，部分满足拿一半，未体现拿 0。无法判断保留 `null`，不抹掉分母。例：`earned=65,max=100,unresolvedMax=20` 表示已确认得到 65 分，另有 20 分未决，不能把 65 除以 80 当最终分。
 - `publication` 与质量分独立：`blocked` 有明确失败；`needs_review` 有未知或尚未检查到适用的可核规则；`passes_checked_rules` 仅指本次选入且已核查的规则通过，不保证平台审核或分发。
 - `needsWork` 返回按失分排序的最多三项。待核项目从 `items[].verdict` 和发布检查细看。稳定性验证只覆盖计算与证据引用；Agent 的语义一致性需后续用人工标注的对照稿做盲评。
+
+归档到 [Studio](../studio/README.md) 时，保留输出中的 `articleId`、`platform` 和脚本生成的 `articleTextSha256`。不同正文版本、仅有摘录或没有原文，都不能沿用“当前稿已核规则”。

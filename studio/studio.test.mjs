@@ -111,3 +111,58 @@ test('initializer creates a clean profile and never overwrites existing data', a
   assert.deepEqual(await initProfile(path),{created:[],preserved:['soul.md','publications.json']});
   assert.equal(await readFile(join(path,'soul.md'),'utf8'),soul);
 });
+
+test('a passing score must belong to the registered article, platform and exact text', async()=>{
+  const {prepare,score}=await import('../scripts/score-article.mjs');
+  const draft=post('p',{status:'draft',url:null,score_article_id:'external-id'});
+  const text=evidence().text;
+  const judge=(id,platform,articleText)=>{
+    const job={article:{id,platform,text:articleText,format:'复盘',audience:'开发者'},
+      platformRules:[{id:'demo-limit',description:'测试用硬上限',sourceStatus:'official',
+        sourceUrl:'https://example.com/rules',checkedAt:'2026-12-22',measurement:'unicode_code_points',limit:1000}],
+      gateFindings:{fact_integrity:{state:'pass',reason:'fixture'},rights:{state:'pass',reason:'fixture'}}};
+    job.judgments=Object.fromEntries(prepare(job).criteria.map(x=>[x.id,{verdict:'missing',reason:'fixture'}]));
+    return score(job);
+  };
+  const result=(report,e=[evidence()],publication=draft)=>makeStudio({input:{publications:[publication]},now,
+    evidence:e,reviews:[{publication_id:'p',checked_at:when,report}]}).publications[0].review;
+  const matching=judge('external-id','juejin',text);
+  assert.equal(matching.publication,'passes_checked_rules');
+  assert.equal(result(matching).versionState,'current');
+  assert.equal(result(matching).stale,false);
+  assert.equal(result(judge('another','juejin',text)),null);
+  assert.equal(result(judge('external-id','x',text)),null);
+  const {articleTextSha256,...legacy}=matching;
+  assert.equal(result(legacy).versionState,'unverified');
+  assert.equal(result(matching,[]).stale,true);
+  assert.equal(result(matching,[evidence('p',{text:text+' '})]).versionState,'outdated');
+  assert.equal(result(matching,[evidence(),evidence('p',{text:'第二份原文'})]).versionState,'unverified');
+  assert.equal(result(judge('p','juejin',text),[evidence()],post('p',{status:'draft',url:null})).stale,false);
+});
+
+test('a metric conflict stays unknown despite extra duplicates; a newer valid point recovers',()=>{
+  const read=metrics=>makeStudio({input:{publications:[post()]},now,metrics}).publications[0];
+  const previous=metric({checked_at:'2026-12-22T17:00:00+08:00',metrics:{likes:10}});
+  const first=metric({metrics:{likes:20}}), conflicting=metric({checked_at:'2026-12-22T10:00:00Z',metrics:{likes:30}});
+  for (const batch of [[first,conflicting,first],[conflicting,first,conflicting]]) {
+    const p=read([previous,...batch]);
+    assert.equal(p.observation.access,'conflict');
+    assert.equal(p.lastValid.metrics.likes,10);
+    assert.equal(p.current,false);
+    assert.deepEqual(p.deltas,{});
+  }
+  const next=metric({checked_at:'2026-12-22T19:00:00+08:00',metrics:{likes:37}});
+  const p=read([next,first,conflicting,previous]);
+  assert.equal(p.current,true);
+  assert.deepEqual(p.deltas,{likes:27});
+});
+
+test('invalid calendar days are neither publication dates nor observations',()=>{
+  const invalid='2026-02-30T10:00:00+08:00';
+  const r=makeStudio({input:{publications:[post('p',{published_at:invalid})]},now,
+    metrics:[metric({checked_at:invalid})],evidence:[evidence('p',{captured_at:invalid})]});
+  const p=r.publications[0];
+  assert.equal(p.published_at,null);
+  assert.equal(p.observation,null);
+  assert.equal(p.hasEvidence,false);
+});
