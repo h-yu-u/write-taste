@@ -4,6 +4,7 @@ export const DAY = 24 * HOUR;
 export const BEIJING_OFFSET = 8 * HOUR;
 export const MIN_SAMPLE = 20;
 export const TOP_PERCENT = 10;
+export const TREND_MAX_P = 0.02;
 export const POLICY = Object.freeze({
   // A rolling day rarely starts exactly on a snapshot: accept the nearest one up to baselineLookback before it,
   // and centre duration bands on whole buckets so that 23h55m and 24h05m stay comparable.

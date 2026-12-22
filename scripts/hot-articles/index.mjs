@@ -175,5 +175,5 @@ export function buildHotArticles(input) {
     members.push({ articleId: id, platform, relation: work.relation, evidenceUrl: work.evidenceUrl });
     works.set(work.id, members);
   }
-  return { schemaVersion: '1.2.0', dataKind, asOf: iso(data.asOf), timezone: 'Asia/Shanghai', sources, articles, works: Object.fromEntries(works), byPlatform: latest };
+  return { schemaVersion: '1.3.0', dataKind, asOf: iso(data.asOf), timezone: 'Asia/Shanghai', sources, articles, works: Object.fromEntries(works), byPlatform: latest };
 }
