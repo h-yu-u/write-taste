@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildHotArticles } from '../scripts/build-hot-articles.mjs';
+import { chanceOfRise } from '../scripts/hot-articles/trends.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../docs/examples/hot-articles-input.json', import.meta.url)));
 const fresh = () => structuredClone(fixture);
@@ -127,7 +128,7 @@ test('topic trend requires five comparable weeks and more than one author', () =
   out.discoveryWeeks = starts.map((d, w) => {
     const items = Array.from({length:20}, (_,i) => ({
       ...out.articles[0], id:'tr-'+w+'-'+i, publishedAt:d+'T10:00:00+08:00',
-      topic:i < (w < 4 ? 2 : 5) ? 'AI' : '其他', authorId:'author-'+i
+      topic:i < (w < 4 ? 2 : 10) ? 'AI' : '其他', authorId:'author-'+i
     }));
     out.articles.push(...items);
     return {scopeId:'tech',platform:'juejin',weekStart:d+'T00:00:00+08:00',complete:true,articleIds:items.map(a=>a.id)};
@@ -135,6 +136,53 @@ test('topic trend requires five comparable weeks and more than one author', () =
   assert.equal(week(out).trends[0].topics.find(t => t.topic === 'AI').rising, true);
   out.discoveryWeeks[0].scopeId = 'changed-sources';
   assert.ok(week(out).trends.every(t => t.status === 'insufficient_comparable_weeks'));
+});
+
+const TREND_WEEKS = ['2026-11-16','2026-11-23','2026-11-30','2026-12-07','2026-12-14'];
+const trendOf = (size, topicFor, authorFor = i => 'author-'+i) => {
+  const input = {asOf:'2026-12-22T19:00:00+08:00',articles:[],sources:[],snapshots:[]};
+  input.discoveryWeeks = TREND_WEEKS.map((d, w) => {
+    const items = Array.from({length:size}, (_, i) => ({id:`t${w}-${i}`,platform:'juejin',title:'t',url:'https://example.invalid/'+w+'/'+i,
+      topic:topicFor(w, i),format:'复盘',authorId:authorFor(i),publishedAt:d+'T10:00:00+08:00'}));
+    input.articles.push(...items);
+    return {scopeId:'s',platform:'juejin',weekStart:d+'T00:00:00+08:00',complete:true,articleIds:items.map(a => a.id)};
+  });
+  return week(input).trends[0].topics;
+};
+
+test('chance of a rise matches hand-computed exact probabilities', () => {
+  assert.equal(chanceOfRise(2,20,0,80), Number((190/4950).toPrecision(3)));
+  assert.equal(chanceOfRise(1,20,0,80), 0.2);
+  assert.equal(chanceOfRise(0,20,8,80), 1);
+  assert.equal(chanceOfRise(20,20,80,80), 1);
+});
+
+test('a small sample wobble is reported but not called rising; the same shift in a larger sample is', () => {
+  const share = (before, after, size) => trendOf(size, (w, i) => i < (w < 4 ? before : after) * size ? 'AI' : '其他').find(t => t.topic === 'AI');
+  const small = share(0.1, 0.25, 20), large = share(0.1, 0.25, 100);
+  assert.ok(small.share > small.baselineShare && small.pValue > 0.02);
+  assert.equal(small.rising, false);
+  assert.equal(large.rising, true);
+});
+
+test('one prolific author cannot make a topic rise', () => {
+  const ai = trendOf(100, (w, i) => i < (w < 4 ? 10 : 40) ? 'AI' : '其他', i => i < 40 ? 'same' : 'author-'+i).find(t => t.topic === 'AI');
+  assert.ok(ai.pValue <= 0.02);
+  assert.equal(ai.rising, false);
+});
+
+test('unchanged topics are rarely called rising, including many rare ones', () => {
+  let seed = 7;
+  const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  for (const weights of [[25,20,18,12,10,6,5,4], [30,20,15,...Array(35).fill(1)]]) {
+    let rising = 0, seen = 0;
+    for (let run = 0; run < 120; run++) {
+      const topics = trendOf(50, () => { let x = random()*100; return 'T'+weights.findIndex(w => (x -= w) < 0); });
+      seen += topics.length;
+      rising += topics.filter(t => t.rising).length;
+    }
+    assert.ok(rising / seen <= 0.02, `${rising}/${seen}`);
+  }
 });
 
 test('public CLI accepts stdin and rejects invalid data', () => {
@@ -222,7 +270,7 @@ test('unconfigured floor does not promote; equal to the configured floor passes'
 test('daily evidence may pass without weekly persistence; ordinal explanations do not mix feeds', () => {
   const out = buildHotArticles(fresh());
   const v = out.byPlatform.juejin;
-  assert.equal(out.schemaVersion, '1.2.0');
+  assert.equal(out.schemaVersion, '1.3.0');
   assert.equal(out.sources.juejin.demo.minDelta.day, 3);
   assert.ok(v.day.hotArticleIds.includes('j2'));
   assert.ok(!v.week.hotArticleIds.includes('j2'));

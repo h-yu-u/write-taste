@@ -1,8 +1,21 @@
 import { PLATFORMS } from '../scoring/policy.mjs';
-import { DAY } from './policy.mjs';
+import { DAY, TREND_MAX_P } from './policy.mjs';
 import { iso, period, toTime } from './windows.mjs';
 
 const WEEK = 7 * DAY;
+
+// One-sided Fisher exact test: the chance of seeing at least `hits` this week if the topic's share had not changed.
+// Exact rather than approximate, because rare topics often have only a handful of articles.
+export function chanceOfRise(hits, sample, baseHits, baseSample) {
+  const total = sample + baseSample, topicTotal = hits + baseHits;
+  const logFactorial = [0];
+  for (let i = 1; i <= total; i++) logFactorial.push(logFactorial[i - 1] + Math.log(i));
+  const logChoose = (n, k) => logFactorial[n] - logFactorial[k] - logFactorial[n - k];
+  let chance = 0;
+  for (let k = Math.max(hits, topicTotal - baseSample); k <= Math.min(sample, topicTotal); k++)
+    chance += Math.exp(logChoose(sample, k) + logChoose(baseSample, topicTotal - k) - logChoose(total, topicTotal));
+  return Number(Math.min(1, chance).toPrecision(3));
+}
 
 export function weeklyTrends(discoveryWeeks, articlesById, asOf, anchor) {
   if (!Array.isArray(discoveryWeeks)) throw new Error('discoveryWeeks must be an array');
@@ -44,10 +57,11 @@ export function weeklyTrends(discoveryWeeks, articlesById, asOf, anchor) {
     const topics = [...new Set(rows[0].articles.map(a => a.topic))].sort().map(topic => {
       const now = summarize(rows[0], topic);
       const baseline = rows.slice(1).map(row => summarize(row, topic));
-      const mean = key => baseline.reduce((sum, v) => sum + v[key], 0) / baseline.length;
+      const sum = key => baseline.reduce((total, v) => total + v[key], 0), mean = key => sum(key) / baseline.length;
       const baselineShare = mean('share'), baselineAuthors = mean('authors');
-      return { topic, ...now, baselineShare, baselineAuthors,
-        rising: now.authors >= 2 && now.share > baselineShare && now.authors > baselineAuthors };
+      const pValue = chanceOfRise(now.articleCount, now.sampleSize, sum('articleCount'), sum('sampleSize'));
+      return { topic, ...now, baselineShare, baselineAuthors, pValue,
+        rising: now.authors >= 2 && now.share > baselineShare && now.authors > baselineAuthors && pValue <= TREND_MAX_P };
     });
     result[platform].push({ ...info, status: 'compared', topics });
   }
