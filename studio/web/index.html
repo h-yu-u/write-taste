@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>作者工作台 · WriteTaste Studio</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到内容</a>
+  <div class="layout">
+    <aside class="rail" aria-label="工作台导航">
+      <a class="brand" href="#main"><img src="/brand.svg" alt="" width="36" height="36"><span>WriteTaste<small>作者工作台</small></span></a>
+      <nav aria-label="分区">
+        <a href="#portrait"><span class="glyph">◈</span>作者画像</a>
+        <a href="#library"><span class="glyph">▤</span>文章状态</a>
+        <a href="#progress"><span class="glyph">◎</span>创作进度</a>
+      </nav>
+      <p class="rail-note"><strong>本地工作区</strong><br>只读档案，不上传，不发文。</p>
+    </aside>
+    <main id="main">
+      <header class="overview">
+        <div><p class="eyebrow"><span class="pin"></span><span id="mode">本地档案</span></p>
+          <h1 id="author" tabindex="-1">作者工作台</h1>
+          <p class="intro" id="page-intro" hidden></p></div>
+        <div class="refresh"><button id="reload" type="button">刷新档案</button><small id="snapshot"></small></div>
+      </header>
+      <div id="load-state" role="status">正在读取本地档案…</div>
+      <aside class="notice" id="notice" hidden></aside>
+      <section class="section" id="portrait" aria-labelledby="portrait-title" hidden>
+        <div class="section-head"><h2 id="portrait-title">写作习惯</h2><p id="portrait-note"></p></div>
+        <div class="style-portrait" id="portrait-body"></div>
+      </section>
+      <section class="section" id="library" aria-labelledby="library-title" hidden>
+        <div class="section-head"><div><p class="eyebrow">发布档案</p><h2 id="library-title">文章状态</h2></div><p>按平台看状态，历史观测不当现值。</p></div>
+        <div class="filterbar">
+          <div class="filter-control"><span class="filter-label">平台</span><div id="platform"></div></div>
+          <div class="filter-control"><span class="filter-label">状态</span><div id="stage"></div></div>
+          <span id="filtered" role="status"></span>
+        </div>
+        <div id="article-list" class="article-list"></div>
+        <div class="pagination" id="pagination" aria-label="文章分页">
+          <p id="page-range" class="range" role="status"></p>
+          <nav id="page-buttons" class="page-buttons" aria-label="页码"></nav>
+          <div class="size-control"><span class="filter-label">每页</span><div id="page-size"></div></div>
+        </div>
+      </section>
+      <section class="section" id="progress" aria-labelledby="progress-title" hidden>
+        <div class="section-head"><div><p class="eyebrow">从草稿到发布</p><h2 id="progress-title">创作进度</h2></div><p>质量分与发布门禁独立，从不拿 /85 和 /100 硬比。</p></div>
+        <div class="filterbar progress-filter">
+          <div class="filter-control"><span class="filter-label">平台</span><div id="progress-platform"></div></div>
+          <span id="progress-filtered" role="status"></span>
+        </div>
+        <div id="progress-body"></div>
+      </section>
+      <footer>WriteTaste Studio <span>把每次取舍留给下一次写作</span></footer>
+    </main>
+  </div>
+</body>
+</html>

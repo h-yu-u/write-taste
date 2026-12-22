@@ -1,0 +1,4 @@
+# Local skill installations and optional private profile folders
+/.agents/skills/writetaste-*/
+/.writetaste/
+/studio/local-profile/

@@ -1,0 +1,4 @@
+{"publication_id":"demo-wp01","source_url":"https://juejin.example.invalid/post/demo-wp01","captured_at":"2026-12-22T18:42:00+08:00","text":"打开那组测试日志时，我看见 Agent 对同一个下拉框读了两次状态。\n\n对照日志显示，同一条路径里快照从 9 次降到 6 次。做法是把组件已有状态直接暴露给测试层。这个对照只测了预发布环境，不能据此说生产更快。"}
+{"publication_id":"demo-wp02","source_url":"https://zhihu.example.invalid/question/demo-w01/answer/demo-wp02","captured_at":"2026-12-22T18:42:00+08:00","text":"第一次复盘时，我在日志里看见两次读取指向同一个 Select。\n\n这个改法让同一次录制少了 3 次快照；未验证其他类组件。"}
+{"publication_id":"demo-wp03","source_url":"https://x.example.invalid/linyan/status/demo-wp03","captured_at":"2026-12-22T18:42:00+08:00","text":"点开第二遍截图，才发现组件已经知道选中项。\n\n要不要在真实用户链路收掉这层，我暂时没有验证。"}
+{"publication_id":"demo-wp06","source_url":"https://juejin.example.invalid/post/demo-wp06","captured_at":"2026-12-22T18:42:00+08:00","text":"周二早晨点开后台列表，翻页还没结束，加载动画已经闪了两次。\n\n两份 Network 日志的对照表明，请求先后顺序错了。我没选动画优化，优先隔离旧响应；代价是要额外维护一条请求编号。最后把这段复现加进了测试。"}
