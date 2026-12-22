@@ -147,3 +147,53 @@ test('public CLI accepts stdin and rejects invalid data', () => {
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /asOf/);
 });
+
+test('absolute floor keeps a relative leader with trivial growth off the daily board', () => {
+  const a = fresh();
+  for (const p of a.snapshots) p.value = p.articleId === 'j1' && p.observedAt === a.asOf ? 6 : 5;
+  const r = buildHotArticles(a).byPlatform.juejin.day;
+  assert.deepEqual(r.hotArticleIds, []);
+  const result = r.watch.find(x => x.articleId === 'j1');
+  assert.equal(result.rank, 1);
+  assert.equal(result.delta, 1);
+  assert.equal(result.minimumDelta, 3);
+  assert.equal(result.checks.relativeRank, 'pass');
+  assert.equal(result.checks.minimumDelta, 'fail');
+  assert.equal(result.reason, 'below_minimum_delta');
+});
+
+test('unconfigured floor does not promote; equal to the configured floor passes', () => {
+  const a = fresh();
+  delete a.sources[0].minDelta.week;
+  let r = week(a);
+  assert.equal(r.watch.find(x => x.articleId === 'j1').reason, 'minimum_delta_unconfigured');
+  assert.deepEqual(r.hotArticleIds, []);
+  a.sources[0].minDelta.week = 48;
+  r = week(a);
+  assert.deepEqual(r.hotArticleIds, ['j1']);
+  assert.equal(r.metricCohorts[0].hot[0].reason, 'qualified');
+  assert.match(r.metricCohorts[0].hot[0].reasonText, /本周入榜.*净增 48.*门槛 48/);
+  assert.equal(r.watch.find(x => x.articleId === 'j2').checks.persistence, 'fail');
+});
+
+test('daily evidence may pass without weekly persistence; ordinal explanations do not mix feeds', () => {
+  const out = buildHotArticles(fresh());
+  const v = out.byPlatform.juejin;
+  assert.equal(out.schemaVersion, '1.1.0');
+  assert.equal(out.sources.juejin.demo.minDelta.day, 3);
+  assert.ok(v.day.hotArticleIds.includes('j2'));
+  assert.ok(!v.week.hotArticleIds.includes('j2'));
+  assert.equal(v.week.watch.find(x => x.articleId === 'j2').reason, 'single_burst_or_sparse');
+  assert.equal(v.week.boardSignals[0].reason, 'platform_board_signal');
+});
+
+test('minimums are positive whole counts keyed by supported period, only for count sources', () => {
+  for (const invalid of [null, [], { day:0 }, { day:1.2 }, { day:'1' }, { monthly:1 }]) {
+    const a = fresh();
+    a.sources[0].minDelta = invalid;
+    assert.throws(() => week(a), /minDelta/);
+  }
+  const a = fresh();
+  a.sources.push({platform:'juejin',id:'rank-only',board:'board',minDelta:{week:9}});
+  assert.throws(() => week(a), /minDelta/);
+});

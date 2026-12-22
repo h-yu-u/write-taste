@@ -1,8 +1,9 @@
 import { PLATFORMS } from '../scoring/policy.mjs';
-import { HOUR, DAY, GRAINS, MIN_SAMPLE, TOP_PERCENT, POLICY } from './policy.mjs';
+import { HOUR, DAY, GRAINS, POLICY } from './policy.mjs';
 import { activityBucket, describeWindow, iso, period, toTime } from './windows.mjs';
 
 import { weeklyTrends } from './trends.mjs';
+import { assessPromotion, readMinimums, WATCH_TEXT } from './decision.mjs';
 
 const nonempty = v => typeof v === 'string' && v.trim() !== '';
 const natural = v => Number.isSafeInteger(v) && v >= 0;
@@ -31,7 +32,7 @@ function readInput(input) {
         (!s.metric && !s.board) || (s.url != null && (typeof s.url !== 'string' || !/^https?:\/\/[^\s]+$/i.test(s.url)))) throw new Error('Invalid source');
     const key = tuple(s.platform, s.id);
     if (sourcesByKey.has(key)) throw new Error('Duplicate source: ' + s.id);
-    sourcesByKey.set(key, { ...s, key });
+    sourcesByKey.set(key, { ...s, key, minDelta: readMinimums(s.minDelta, s.metric) });
   }
   const series = new Map();
   for (const p of snapshots) {
@@ -66,11 +67,12 @@ function assess(series, window) {
   const ranked = inWindow.filter(p => p.rank != null && (window.mode === 'rolling' || p.at < window.end));
   const peak = ranked.reduce((best, p) => !best || p.rank <= best.rank ? p : best, null);
   const board = peak && { articleId: a.id, sourceId: source.id, board: source.board,
-    bestRank: peak.rank, bestObservedAt: iso(peak.at), lastRank: ranked.at(-1).rank, lastObservedAt: iso(ranked.at(-1).at) };
+    bestRank: peak.rank, bestObservedAt: iso(peak.at), lastRank: ranked.at(-1).rank, lastObservedAt: iso(ranked.at(-1).at), reason: 'platform_board_signal',
+    reasonText: '平台榜位单独记录，不凭榜位晋级增量榜。' };
   const base = { articleId: a.id, sourceId: source.id, metric: source.metric ?? null };
   const measured = inWindow.filter(p => p.value != null);
   if (!source.metric) return { board };
-  const watch = (reason, extra = {}) => ({ board, watch: { ...base, reason, ...extra } });
+  const watch = (reason, extra = {}) => ({ board, watch: { ...base, reason, reasonText: WATCH_TEXT[reason], checks: { coverage: 'fail' }, ...extra } });
   if (measured.length < 2) return watch('insufficient_snapshots');
   const first = measured[0], last = measured.at(-1);
   const span = last.at - first.at;
@@ -87,7 +89,7 @@ function assess(series, window) {
   const age = ageBucket(watermark - a.published);
   const durationBand = Math.floor(span / policy.durationBucket);
   return { board, measured: { ...base, delta: last.value - first.value, coverage, positiveBuckets: positive.size,
-    ageBucket: age, durationBand, topic: a.topic, format: a.format,
+    ageBucket: age, durationBand, topic: a.topic, format: a.format, minimumDelta: source.minDelta[grain] ?? null,
     edition: a.published >= start ? 'new' : 'resurfaced' } };
 }
 
@@ -116,15 +118,15 @@ function buildWindow(data, window) {
     for (let i = 0; i < candidates.length;) {
       let end = i + 1;
       while (end < candidates.length && candidates[end].delta === candidates[i].delta) end++;
+      const tied = end - i > 1;
       for (; i < end; i++) {
-        const { articleId, delta, coverage, positiveBuckets } = candidates[i];
+        const { articleId, delta, coverage, positiveBuckets, minimumDelta } = candidates[i];
         const item = { articleId, delta, coverage, positiveBuckets, rank: end, sampleSize: candidates.length,
           topShare: end / candidates.length };
-        const reason = candidates.length < MIN_SAMPLE ? 'insufficient_cohort' : delta <= 0 ? 'no_growth'
-          : end * 100 > candidates.length * TOP_PERCENT ? 'outside_top_band'
-          : positiveBuckets < POLICY[window.grain].positiveBuckets ? 'single_burst_or_sparse' : null;
-        if (reason) view.watch.push({ ...item, cohortId: id, sourceId: profile.sourceId, metric: profile.metric, reason });
-        else cohort.hot.push(item);
+        const decision = assessPromotion(item, window.grain, profile.metric, minimumDelta, tied);
+        if (decision.reason !== 'qualified')
+          view.watch.push({ ...item, ...decision, cohortId: id, sourceId: profile.sourceId, metric: profile.metric });
+        else cohort.hot.push({ ...item, ...decision });
       }
     }
   }
@@ -160,7 +162,7 @@ export function buildHotArticles(input) {
     .sort((a,b) => cmp(a.id,b.id)).map(({ published, ...a }) => [a.id, a]));
   const sources = Object.fromEntries([...PLATFORMS].map(platform => [platform, Object.fromEntries(
     [...data.sourcesByKey.values()].filter(s => s.platform === platform).sort((a,b) => cmp(a.id,b.id))
-      .map(s => [s.id, { metric: s.metric ?? null, board: s.board ?? null, url: s.url ?? null }])
+      .map(s => [s.id, { metric: s.metric ?? null, board: s.board ?? null, url: s.url ?? null, minDelta: s.minDelta }])
   )]));
-  return { schemaVersion: '1.0.0', dataKind, asOf: iso(data.asOf), timezone: 'Asia/Shanghai', sources, articles, byPlatform: latest };
+  return { schemaVersion: '1.1.0', dataKind, asOf: iso(data.asOf), timezone: 'Asia/Shanghai', sources, articles, byPlatform: latest };
 }
