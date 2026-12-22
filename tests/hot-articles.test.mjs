@@ -1,0 +1,149 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { buildHotArticles } from '../scripts/build-hot-articles.mjs';
+
+const fixture = JSON.parse(readFileSync(new URL('../docs/examples/hot-articles-input.json', import.meta.url)));
+const fresh = () => structuredClone(fixture);
+const week = x => buildHotArticles(x).byPlatform.juejin.week;
+
+test('stable platform-period map, deduplicated hot IDs, and article lookup', () => {
+  const out = buildHotArticles(fresh());
+  assert.equal(out.dataKind, 'synthetic');
+  assert.deepEqual(Object.keys(out.byPlatform), ['zhihu','wechat-official','xiaohongshu','juejin','x']);
+  assert.deepEqual(Object.keys(out.byPlatform.x), ['day','week','month','year']);
+  assert.deepEqual(out.byPlatform.juejin.week.hotArticleIds, ['j1']);
+  assert.equal(out.articles.j1.title, fixture.articles[0].title);
+  assert.equal(out.byPlatform.juejin.week.metricCohorts[0].hot[0].delta, 48);
+  assert.equal(out.byPlatform.juejin.week.metricCohorts[0].hot[0].rank, 2);
+});
+
+test('zero growth, small samples and cross-source data cannot manufacture a winner', () => {
+  const a = fresh();
+  a.sources.push({platform:'juejin', id:'other', metric:'likes'});
+  for (const p of a.snapshots) if (p.articleId === 'j20') p.sourceId = 'other', delete p.rank;
+  const result = week(a);
+  assert.deepEqual(result.hotArticleIds, []);
+  assert.ok(result.watch.some(x => x.reason === 'insufficient_cohort'));
+  assert.equal(result.metricCohorts.length, 2);
+});
+
+test('a tie crossing top cutoff excludes the entire tie and a one-day burst remains watch-only', () => {
+  const a = fresh();
+  assert.equal(week(a).watch.find(x => x.articleId === 'j2').reason, 'single_burst_or_sparse');
+  a.snapshots.filter(x => x.articleId === 'j3').at(-1).value = 53;
+  const result = week(a);
+  assert.deepEqual(result.hotArticleIds, []);
+  assert.equal(result.watch.find(x => x.articleId === 'j1').rank, 3);
+  assert.equal(result.watch.find(x => x.articleId === 'j1').reason, 'outside_top_band');
+});
+
+test('duplicated samples do not increase counts; conflicting snapshots are rejected', () => {
+  const a = fresh();
+  a.snapshots.push({...a.snapshots[0]});
+  assert.deepEqual(week(a), week(fresh()));
+  a.snapshots.push({...a.snapshots[0], value: 99});
+  assert.throws(() => week(a), /Conflicting snapshots/);
+});
+
+test('counter resets and missing observations stay watch-only; board signals stay separate', () => {
+  const a = fresh();
+  a.snapshots.filter(x => x.articleId === 'j1')[1].value = 1;
+  let result = week(a);
+  assert.equal(result.watch.find(x => x.articleId === 'j1').reason, 'counter_decreased');
+  assert.equal(result.boardSignals[0].bestRank, 2);
+  a.snapshots = a.snapshots.filter(x => x.articleId !== 'j1' || x.rank != null);
+  result = week(a);
+  assert.equal(result.watch.find(x => x.articleId === 'j1').reason, 'insufficient_snapshots');
+  assert.ok(!result.hotArticleIds.includes('j1'));
+});
+
+test('sparse rules refuse interpolated growth and late first snapshots', () => {
+  const a = fresh();
+  a.asOf = '2026-12-27T12:00:00+08:00';
+  a.snapshots.push({articleId:'j1',sourceId:'demo',observedAt:a.asOf,value:80});
+  a.snapshots = a.snapshots.filter(x => x.articleId !== 'j1' || !x.observedAt.includes('03:00') && !x.observedAt.includes('23:00'));
+  assert.equal(week(a).watch.find(x => x.articleId === 'j1').reason, 'insufficient_coverage');
+});
+
+test('Beijing time determines calendar boundaries; rolling day spans 24 hours', () => {
+  const a = fresh();
+  a.asOf = '2027-01-01T00:01:00+08:00';
+  const v = buildHotArticles(a).byPlatform.x;
+  assert.equal(v.month.window.startAt, '2026-12-31T16:00:00.000Z');
+  assert.equal(v.year.window.endAt, '2027-12-31T16:00:00.000Z');
+  assert.equal(v.week.window.startAt, '2026-12-27T16:00:00.000Z');
+  assert.equal(Date.parse(v.day.window.endAt) - Date.parse(v.day.window.startAt), 86_400_000);
+});
+
+test('historical replay does not look past the selected window; excludes future observations', () => {
+  const a = fresh();
+  a.asOf = '2026-12-29T10:00:00+08:00';
+  a.anchors = { week:'2026-12-22T19:00:00+08:00' };
+  a.snapshots.push({articleId:'j1',sourceId:'demo',observedAt:'2026-12-28T01:00:00+08:00',value:1000,rank:1});
+  a.snapshots.push({articleId:'j1',sourceId:'demo',observedAt:'2026-12-27T20:00:00+08:00',value:54});
+  const r = week(a);
+  assert.equal(r.window.state, 'closed');
+  assert.equal(r.boardSignals[0].bestRank, 2);
+  assert.equal(r.watch.find(x => x.articleId === 'j1').delta, 49);
+  const b = fresh();
+  b.snapshots.push({articleId:'j1',sourceId:'demo',observedAt:'2027-01-01T01:00:00+08:00',value:999});
+  assert.deepEqual(week(b), week(fresh()));
+});
+
+test('old resurfacing posts and new posts are separate cohorts', () => {
+  const a = fresh();
+  a.articles[0].publishedAt = '2026-12-01T01:00:00+08:00';
+  const result = week(a);
+  assert.deepEqual(result.metricCohorts.map(c => c.edition).sort(), ['new','resurfaced']);
+  assert.deepEqual(result.hotArticleIds, []);
+});
+
+test('monthly and annual hot entries use their own window, not weekly ranks', () => {
+  const a = fresh();
+  a.asOf = '2026-12-31T12:00:00+08:00';
+  a.snapshots = [];
+  for (const [i, article] of a.articles.entries()) {
+    article.publishedAt = '2026-11-30T02:00:00+08:00';
+    const points = [
+      ['2026-12-01T05:00:00+08:00',0], ['2026-12-07T05:00:00+08:00',i === 0 ? 10 : 0],
+      ['2026-12-14T05:00:00+08:00',i === 0 ? 20 : 0], [a.asOf, i === 0 ? 50 : 1]
+    ];
+    a.snapshots.push(...points.map(([observedAt,value])=>({articleId:article.id,sourceId:'demo',observedAt,value})));
+  }
+  const r = buildHotArticles(a).byPlatform.juejin;
+  assert.deepEqual(r.month.hotArticleIds, ['j1']);
+  assert.deepEqual(r.week.hotArticleIds, []);
+  assert.deepEqual(r.year.hotArticleIds, ['j1']);
+  assert.equal(r.year.metricCohorts[0].hot[0].delta, 50);
+  assert.deepEqual(buildHotArticles(fresh()).byPlatform.juejin.year.hotArticleIds, []);
+});
+
+test('topic trend requires five comparable weeks and more than one author', () => {
+  const out = fresh();
+  const starts = ['2026-11-16','2026-11-23','2026-11-30','2026-12-07','2026-12-14'];
+  out.discoveryWeeks = starts.map((d, w) => {
+    const items = Array.from({length:20}, (_,i) => ({
+      ...out.articles[0], id:'tr-'+w+'-'+i, publishedAt:d+'T10:00:00+08:00',
+      topic:i < (w < 4 ? 2 : 5) ? 'AI' : '其他', authorId:'author-'+i
+    }));
+    out.articles.push(...items);
+    return {scopeId:'tech',platform:'juejin',weekStart:d+'T00:00:00+08:00',complete:true,articleIds:items.map(a=>a.id)};
+  });
+  assert.equal(week(out).trends[0].topics.find(t => t.topic === 'AI').rising, true);
+  out.discoveryWeeks[0].scopeId = 'changed-sources';
+  assert.ok(week(out).trends.every(t => t.status === 'insufficient_comparable_weeks'));
+});
+
+test('public CLI accepts stdin and rejects invalid data', () => {
+  const cli = fileURLToPath(new URL('../scripts/build-hot-articles.mjs', import.meta.url));
+  const run = input => spawnSync(process.execPath, [cli, '-'], {input:JSON.stringify(input),encoding:'utf8'});
+  const ok = run(fresh());
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.deepEqual(JSON.parse(ok.stdout), buildHotArticles(fresh()));
+  const bad = run({});
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /asOf/);
+});
