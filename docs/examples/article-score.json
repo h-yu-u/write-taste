@@ -1,0 +1,124 @@
+{
+  "article": {
+    "id": "demo-score-01",
+    "platform": "juejin",
+    "format": "技术复盘",
+    "audience": "熟悉前端组件的工程师",
+    "text": "一个 Select 已经知道当前选项，为什么 Agent 还要打开一次？\n\n本地示意记录里，第二次读取获得相同状态。这个结果只描述这次观察，不代表线上表现。"
+  },
+  "reference": {
+    "id": "demo-reference-01",
+    "text": "列表已经缓存了结果，为什么页面还要再查一次？\n\n我们对照了两次请求日志，排除了分页参数不同这一解释。"
+  },
+  "referenceFeatures": [
+    {
+      "id": "problem-then-evidence",
+      "behavior": "先给出具体异常，再用可追溯证据排除一种解释。",
+      "sourceEvidence": {
+        "paragraphId": "p2",
+        "quote": "我们对照了两次请求日志，排除了分页参数不同这一解释。"
+      }
+    }
+  ],
+  "platformRules": [
+    {
+      "id": "juejin-rights",
+      "description": "核查正文、截图与代码片段是否有权发布。",
+      "sourceStatus": "official",
+      "sourceUrl": "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/juejin/86857833-55f6-4d9e-9897-45cfe9a42be4.html",
+      "checkedAt": "2026-12-22"
+    }
+  ],
+  "judgments": {
+    "base.intent": {
+      "verdict": "met",
+      "reason": "第一段直接提出实际问题。",
+      "evidence": [
+        {
+          "paragraphId": "p1",
+          "quote": "为什么 Agent 还要打开一次？"
+        }
+      ]
+    },
+    "base.evidence": {
+      "verdict": "partial",
+      "reason": "给出观察边界，但没展示可核查的日志。",
+      "evidence": [
+        {
+          "paragraphId": "p2",
+          "quote": "第二次读取获得相同状态"
+        }
+      ]
+    },
+    "base.structure": {
+      "verdict": "met",
+      "reason": "用两个段落分开问题和观察。",
+      "evidence": [
+        {
+          "paragraphId": "p1",
+          "quote": "为什么 Agent 还要打开一次？"
+        },
+        {
+          "paragraphId": "p2",
+          "quote": "第二次读取获得相同状态"
+        }
+      ]
+    },
+    "base.language": {
+      "verdict": "met",
+      "reason": "结论限制在观测范围内。",
+      "evidence": [
+        {
+          "paragraphId": "p2",
+          "quote": "这个结果只描述这次观察，不代表线上表现。"
+        }
+      ]
+    },
+    "fit.format": {
+      "verdict": "partial",
+      "reason": "像技术复盘的开头，但没给复现步骤。",
+      "evidence": [
+        {
+          "paragraphId": "p2",
+          "quote": "本地示意记录"
+        }
+      ]
+    },
+    "fit.audience": {
+      "verdict": "met",
+      "reason": "直接面向了解组件状态的工程师。",
+      "evidence": [
+        {
+          "paragraphId": "p1",
+          "quote": "一个 Select 已经知道当前选项"
+        }
+      ]
+    },
+    "ref.problem-then-evidence": {
+      "verdict": "partial",
+      "reason": "有具体问题，还缺能排除解释的证据。",
+      "evidence": [
+        {
+          "paragraphId": "p1",
+          "quote": "为什么 Agent 还要打开一次？"
+        }
+      ]
+    }
+  },
+  "gateFindings": {
+    "fact_integrity": {
+      "state": "unknown",
+      "reason": "本例为虚构检查；实际投稿前应核对日志。"
+    },
+    "rights": {
+      "state": "pass",
+      "reason": "示例只有自写的虚构短句。"
+    }
+  },
+  "platformFindings": {
+    "juejin-rights": {
+      "state": "pass",
+      "reason": "不包含转载材料或第三方截图。"
+    }
+  }
+}
