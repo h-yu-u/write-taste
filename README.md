@@ -35,7 +35,7 @@
 在项目目录运行，按提示选择 Skill 和 Agent。使用 [Skills CLI](https://github.com/vercel-labs/skills) 需要 Node.js 22.20+；也可以按 [安装说明](skills/README.md) 手动加载。
 
 ```sh
-npx skills add h-yu-u/write-taste
+npx skills add https://writetaste.com
 ```
 
 装好后，在 Codex、Claude Code 等支持 Skills 的 Agent 里说：
@@ -75,7 +75,7 @@ node studio/server.mjs --profile "$HOME/WriteTaste/profile"
 ├── skills/          # 四项 Agent Skills
 ├── studio/          # 本地只读工作台和虚构演示
 ├── platforms/       # 各平台规则与采集方案
-├── scripts/         # 评分、观测去重及热榜
+├── scripts/         # 评分、观测去重、热榜及 Skills 打包
 ├── tests/           # 评分和热榜工具测试
 ├── docs/            # 产品、Agent 手册、示例与展示图
 ├── CONTRIBUTING.md  # 贡献流程

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const file = path => fileURLToPath(new URL('../' + path, import.meta.url));
 const html = readFileSync(file('public/index.html'), 'utf8');
+const css = readFileSync(file('public/home.css'), 'utf8');
 
 test('homepage assets and in-page links resolve', () => {
   for (const [, path] of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)) assert(existsSync(file('public/' + path)), path);
@@ -17,8 +18,20 @@ test('the share image exists at the declared size and structured data parses', (
   assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]).url, 'https://writetaste.com/');
 });
 test('homepage and README show the same install command', () => {
-  const command = html.match(/<code id="install-command">([^<]+)<\/code>/)[1];
+  const command = html.match(/<code id="install-command">(.+?)<\/code>/)[1].replace(/<[^>]+>/g, '');
+  assert.equal(command, 'npx skills add https://writetaste.com');
   assert(readFileSync(file('README.md'), 'utf8').includes('\n' + command + '\n'));
+});
+test('the system and manual dark themes use the same colours, matching the browser bar', () => {
+  const blocks = [...css.matchAll(/:root(?::not\(\[data-theme="light"\]\)|\[data-theme="dark"\])\{(color-scheme:dark;[^}]+)\}/g)].map(x => x[1]);
+  assert.equal(blocks.length, 2);
+  assert.equal(blocks[0], blocks[1]);
+  const paper = text => text.match(/--paper:(#\w+)/)[1];
+  const bar = scheme => html.match(new RegExp(`name="theme-color" media="\\(prefers-color-scheme: ${scheme}\\)" content="([^"]+)"`))[1];
+  assert.deepEqual([bar('light'), bar('dark')], [paper(css), paper(blocks[0])]);
+});
+test('the appearance menu offers system, light and dark', () => {
+  assert.deepEqual([...html.matchAll(/data-theme-set="(\w+)"/g)].map(x => x[1]), ['system', 'light', 'dark']);
 });
 test('the deploy config publishes only the public folder and keeps branch previews enabled', () => {
   const config = JSON.parse(readFileSync(file('wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));

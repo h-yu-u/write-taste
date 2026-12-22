@@ -15,7 +15,7 @@
 在项目目录运行下面的命令，按提示选择 Skill 和客户端。安装器需要 Node.js 22.20+；不想使用安装器时，可按下文手动加载。
 
 ```sh
-npx skills add h-yu-u/write-taste
+npx skills add https://writetaste.com
 ```
 
 - **不安装也能用**：把对应 `SKILL.md` 的文件或链接交给 Agent，连同稿件、目标平台或允许采集的来源一起发，请它按该文件工作。
