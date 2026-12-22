@@ -15,6 +15,13 @@ node --test tests/score-article.test.mjs
 
 最后一个参数可以用 `-` 从标准输入读 JSON。示例是虚构短稿和人工填写的评审结果，不是 Agent 已完成评测。
 
+## 维护入口
+
+- `scripts/scoring/policy.mjs`：调整评分权重、关键词线索、支持平台、判定状态和审稿提示。
+- `scripts/scoring/validation.mjs`：维护输入检查、原文引证校验和发布核查结果的读取。
+- `scripts/scoring/text.mjs`：维护换行处理、段落编号和 Unicode 码点计数。
+- `scripts/score-article.mjs`：保留 CLI 入口、计算和批量统计；其他脚本继续从这里导入。
+
 ## 串联流程
 
 1. **固定输入**：提供 `article.id/platform/format/audience/text`；`reference` 是单个 `{id,text}` 对象，最多一篇，不用时为 `null`。审稿前从该篇固定 1–3 个适用特点，每个含 `id`、`behavior` 及 `sourceEvidence:{paragraphId,quote}`。不根据评分结果倒推该借哪些写法。
