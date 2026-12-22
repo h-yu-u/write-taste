@@ -1,0 +1,4 @@
+interface:
+  display_name: "WriteTaste · 创作与审稿"
+  short_description: "按平台核事实和权益、复算文章得分，说明哪些地方还没通过"
+  default_prompt: "用 $writetaste-review 审这篇掘金稿，先核规则再打分。"

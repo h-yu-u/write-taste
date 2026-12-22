@@ -1,0 +1,4 @@
+interface:
+  display_name: "WriteTaste · 去 AI 味"
+  short_description: "删掉空话、补上真实细节，保留中文稿件的作者口吻与原始判断"
+  default_prompt: "用 $writetaste-edit 改下这段，保留原有口吻和事实。"

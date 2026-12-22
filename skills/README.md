@@ -1,0 +1,17 @@
+# WriteTaste Skills
+
+三项 Agent Skills，按你要做的事调用。**只想去 AI 味，从 `writetaste-edit` 开始**；不需要先准备案例、账号或 API。
+
+| Skill | 什么时候用 | 一句示例 |
+| --- | --- | --- |
+| [writetaste-edit](writetaste-edit/SKILL.md) | 找出 AI 味、保留语气改稿 | “用 `writetaste-edit` 改下这段，保留口吻，不替我编细节。” |
+| [writetaste-review](writetaste-review/SKILL.md) | 按平台写作、打分、判断能不能发 | “用 `writetaste-review` 审这篇掘金文章，先核事实和规则，再出分数。” |
+| [writetaste-collect](writetaste-collect/SKILL.md) | 发现候选、复查热度、准备文章数据贡献 | “用 `writetaste-collect` 整理本周我提供的公开文章，先给候选和 PR 草稿，不推送。” |
+
+## 怎么调用
+
+- **不安装也能用**：把对应 `SKILL.md` 的文件或链接交给 Agent，连同稿件、目标平台或允许采集的来源一起发，请它按该文件工作。
+- **已有 Skills 功能**：把对应目录按客户端支持的方式安装或挂载，再在对话中按名称调用。文件夹名与 `name` 一致；客户端是否支持自动发现、快捷输入或目录安装，以该客户端说明为准。
+- **要程序打分或生成榜单**：让 Agent 打开完整 [WriteTaste 仓库](https://github.com/h-yu-u/write-taste) 并在根目录执行脚本；单独安装 Skill 不包括代码、实时榜单、API、账号或定时任务。仅做文字去 AI 味不需要仓库。
+
+创作与审稿的细节见 [Agent 手册](../docs/agents/README.md)。稿件和登录信息不应贴到公开仓库；Skills 不会因为被调用就自动发文或提交贡献。
