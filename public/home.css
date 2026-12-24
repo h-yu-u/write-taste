@@ -20,10 +20,6 @@ nav a:hover{color:var(--accent);text-decoration:underline}
 .kicker{margin:0 0 1.2rem;color:var(--accent);font-size:.875rem;font-weight:650;letter-spacing:.11em}
 .kicker span[lang]{font-family:Georgia,serif;font-weight:600;letter-spacing:.16em}
 .divider{padding-inline:.55rem;color:var(--muted);opacity:.75}
-.issue{margin:0 0 1.4rem;font-size:.9375rem}
-.issue a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .7rem;min-height:44px;color:var(--accent);text-decoration:none}
-.issue a:hover{text-decoration:underline}
-.issue b{padding:.05rem .6rem;border:1px solid var(--rule);border-radius:99px;font-size:.8125rem;font-weight:650}
 h1,h2,h3,blockquote{font-family:var(--serif)}
 h1{font-size:clamp(3.05rem,6.23vw,5.7rem);letter-spacing:-.055em;line-height:1.15;font-weight:800;margin:0}
 .hero-deck{font-family:var(--serif);font-size:clamp(1.4rem,2.76vw,2.4rem);letter-spacing:-.025em;font-weight:700;line-height:1.42;color:var(--accent);margin:1rem 0}
@@ -64,11 +60,9 @@ h3{font-size:1.55rem;margin:.3rem 0 .55rem;line-height:1.45}
 .fine{font-size:.875rem;margin:.9rem 0 0;color:var(--muted)}
 .taste,.faq{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(1.35rem,5vw,5.5rem)}
 .taste .section-intro,.faq .section-intro{margin-bottom:0}
-.taste-list{margin:0}
-.taste-list>div{border-top:1px solid var(--line);padding:.85rem 0}
-.taste-list>div:last-child{border-bottom:1px solid var(--line)}
-.taste-list dt{font-weight:700}
-.taste-list dd{margin:.23rem 0 0;color:var(--muted)}
+.remember{align-self:center;color:var(--muted)}
+.remember p{margin:0}
+.remember .say{margin-bottom:.6rem;color:var(--ink);font:650 clamp(1.1rem,1.8vw,1.32rem)/1.7 var(--serif)}
 .faq details{border-top:1px solid var(--line)}
 .faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{cursor:pointer;min-height:46px;padding:.8rem .15rem;font-weight:650}
@@ -106,6 +100,29 @@ h3{font-size:1.55rem;margin:.3rem 0 .55rem;line-height:1.45}
 @media(min-width:671px){.theme-cycle{display:none}}
 @media(max-width:670px){.appearance{display:none}}
 @media(hover:hover){.appearance summary:hover{border-color:var(--accent);color:var(--accent)}.appearance-menu button:hover{color:var(--accent)}}
+
+/* Human and AI bars, shared by the homepage, the monthly report and the claim checks. */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.2rem;margin-top:1.5rem;color:var(--muted);font-size:.875rem}
+.legend span::before{content:"";display:inline-block;width:.75rem;height:.75rem;margin-right:.4rem;border-radius:2px;vertical-align:-.05rem;background:var(--rule)}
+.legend .ai::before{background:var(--accent)}
+.legend em{margin-left:auto;font-style:normal}
+.pair{display:grid;gap:2px}
+.bar{display:flex;align-items:center;gap:.5rem;padding-right:2.6rem;line-height:1.2}
+.bar i{flex:none;height:.6rem;min-width:2px;border-radius:0 4px 4px 0;background:var(--rule)}
+.bar.ai i{background:var(--accent)}
+.bar b{flex:none;width:2.1rem;font-weight:500;white-space:nowrap;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-left:.6rem;padding:0 .55rem;border:1px solid var(--rule);border-radius:99px;color:var(--accent-strong);font:650 .75rem/1.6 var(--sans)}
+.evidence .section-intro{margin-bottom:0}
+.proof{list-style:none;margin:.7rem 0 0;padding:0}
+.proof li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);align-items:center;gap:.15rem clamp(1rem,4vw,3rem);padding:.85rem 0;border-top:1px solid var(--line)}
+.proof h3{display:flex;flex-wrap:wrap;align-items:center;gap:0 .6rem;margin:0;font-size:1.2rem}
+.proof h3 a{text-decoration:none}
+.proof h3 a:hover{color:var(--accent);text-decoration:underline}
+.proof .tag{margin:0}
+.proof p{margin:0;color:var(--muted)}
+.proof .pair{grid-area:1/2/3}
+.more{display:flex;flex-wrap:wrap;gap:0 1.8rem;margin:.4rem 0 0}
+@media(max-width:670px){.section{padding-block:2.1rem}.hero{padding-bottom:2.5rem}.taste{gap:0}.proof li{grid-template-columns:minmax(0,1fr) 6.5rem;padding:.65rem 0}.proof h3{font-size:1.1rem}.proof .pair{grid-area:1/2}.proof p{grid-column:1/-1}}
 
 /* Install command: readable and selectable without JavaScript. */
 .install{margin-top:1.7rem;max-width:32rem}
