@@ -32,9 +32,8 @@
 | --- | --- |
 | 去套话、保留自己的口吻，不编细节；记住每次取舍 | [`writetaste-edit`](skills/writetaste-edit/SKILL.md) |
 | 审稿、打分、核对发布条件；需要时只参考一篇 | [`writetaste-review`](skills/writetaste-review/SKILL.md) |
-| 记录公开案例的链接和可复核的热度观测 | [`writetaste-collect`](skills/writetaste-collect/SKILL.md) |
 
-平台规则和采集说明覆盖知乎、微信公众号、小红书、掘金和 X。仓库不提供各平台采集脚本。
+发布前的[平台规则](platforms/README.md)覆盖知乎、微信公众号、小红书、掘金和 X，审稿时用。
 
 ## 快速开始
 
@@ -54,17 +53,17 @@ npx skills add https://writetaste.com
 
 > 记住这次取舍。第二句保留原文，因为数字比形容词有用。
 
-文字改稿和记录取舍不要求克隆仓库。跑程序评分或生成热榜时，需要完整仓库。
+文字改稿和记录取舍不要求克隆仓库。跑程序评分时，需要完整仓库。
 
 ## 仓库结构
 
 ```text
 .
 ├── public/          # 正式官网的静态资源，部署时只发布此目录
-├── skills/          # 三项 Agent Skills
-├── platforms/       # 各平台规则与采集方案
-├── scripts/         # 评分、观测去重、热榜、AI 味月报和说法查证、Skills 打包
-├── tests/           # 评分和热榜工具测试
+├── skills/          # 两项 Agent Skills
+├── platforms/       # 各平台发布规则
+├── scripts/         # 月报、说法查证、粘贴检查、评分、Skills 打包
+├── tests/           # 数据统计、网页、Skills 和评分的测试
 ├── docs/            # 产品、Agent 手册、示例与展示图
 ├── CONTRIBUTING.md  # 贡献流程
 ├── wrangler.jsonc   # 官网部署配置
@@ -77,7 +76,7 @@ npx skills add https://writetaste.com
 node --test tests/*.test.mjs
 ```
 
-欢迎通过 PR 修正文档、完善工具，或贡献能复核且允许公开的文章观测。请先读 [贡献指南](CONTRIBUTING.md)。取舍记录、未公开稿件和登录凭据不要提交到仓库。
+最需要的是帮忙查证：指出登记错、算错的说法，或提供能比的数据。也欢迎通过 PR 修正文档、完善工具。请先读 [贡献指南](CONTRIBUTING.md)。取舍记录、未公开稿件和登录凭据不要提交到仓库。
 
 ## 许可证
 

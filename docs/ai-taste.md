@@ -1,4 +1,4 @@
-# 中文 AI 味月报
+# 中文 AI 味月报、说法查证和粘贴检查
 
 用公开数据统计真人和 AI 各爱用什么词，每月出一期。网页在 `public/ai-taste/`，[第 1 期](https://writetaste.com/ai-taste/2026-12)是 2026 年 12 月。
 
