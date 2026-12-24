@@ -3,9 +3,10 @@
 .report-head{padding-block:clamp(2.5rem,6vw,4.5rem) 1rem}
 .report h1{font-size:clamp(2.3rem,6.6vw,4rem);letter-spacing:-.045em}
 .report h1,.report .hero-deck{text-wrap:balance}
+.report h1+.hero-summary{margin-top:1rem}
 .report .phrases{font-size:clamp(2rem,6.6vw,4rem)}
 .phrases span{display:inline-block}
-.report section{border-top:1px solid var(--line);padding-block:clamp(2.2rem,5vw,3.4rem)}
+.report section{border-top:1px solid var(--line);padding-block:clamp(1.7rem,4vw,2.6rem)}
 .report h2{font-size:clamp(1.6rem,3.4vw,2.2rem)}
 .report h3{font-size:1.15rem}
 .report section>p{margin:.7rem 0}
@@ -38,24 +39,30 @@
 .shift li b{text-align:right}
 .shift li i{font-style:normal;color:var(--muted);text-align:center}
 .shift li small{text-align:right;color:var(--muted)}
-.verdicts,.families{margin:1.2rem 0 0}
-.verdicts>div,.families>div{border-top:1px solid var(--line);padding:.85rem 0}
-.verdicts dt,.families dt{font-family:var(--serif);font-weight:700;font-size:1.1rem}
-.verdicts dt span,.tag{display:inline-block;margin-left:.6rem;padding:.05rem .6rem;border:1px solid var(--rule);border-radius:99px;color:var(--accent-strong);font:650 .8125rem/1.6 var(--sans)}
-.verdicts dd{margin:.25rem 0 0;color:var(--muted)}
+.families{margin:1.2rem 0 0}
+.families>div{border-top:1px solid var(--line);padding:.65rem 0}
+.families dt{font-family:var(--serif);font-weight:700;font-size:1.1rem}
+.tag{display:inline-block;margin-left:.6rem;padding:0 .55rem;border:1px solid var(--rule);border-radius:99px;color:var(--accent-strong);font:650 .75rem/1.6 var(--sans)}
 .families>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:baseline;gap:1rem}
 .families dt small{display:block;color:var(--muted);font:400 .8125rem/1.5 var(--sans)}
 .families dd{display:flex;flex-wrap:wrap;gap:.45rem;margin:0}
 .families dd span{display:inline-flex;align-items:baseline;gap:.45rem;padding:.2rem .75rem;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
 .families dd small{color:var(--muted);font-variant-numeric:tabular-nums}
-.jump{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 0;padding:0}
-.jump a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none}
-.jump a:hover{border-color:var(--accent);color:var(--accent)}
-.jump b{color:var(--accent);font-variant-numeric:tabular-nums}
-.claims{list-style:none;margin:.6rem 0 0;padding:0}
-.claims li{display:grid;grid-template-columns:minmax(0,1fr) 15rem;align-items:center;gap:.6rem 2rem;padding:1.1rem 0;border-top:1px solid var(--line);scroll-margin-top:1rem}
-.claims h3{margin:0;line-height:1.5}
-.claims p{margin:.25rem 0 0}
+.report .group{padding-block:clamp(1.5rem,3vw,2rem)}
+.group h2{font-size:clamp(1.35rem,2.6vw,1.6rem)}
+.group h2 small{margin-left:.6rem;color:var(--muted);font:400 .875rem/1 var(--sans)}
+.group>.fine{margin:.3rem 0 0}
+.claims{list-style:none;margin:.7rem 0 0;padding:0}
+.claims li{border-top:1px solid var(--line);scroll-margin-top:1rem}
+.claims summary{display:grid;grid-template-columns:.8rem minmax(0,1fr) 13rem;align-items:center;gap:.6rem;min-height:44px;padding:.3rem 0;cursor:pointer;list-style:none}
+.claims summary::-webkit-details-marker{display:none}
+.claims summary::before{content:"+";color:var(--accent);font-weight:650}
+.claims [open]>summary::before{content:"−"}
+.claims .term{display:flex;flex-wrap:wrap;align-items:center;gap:0 .6rem}
+.claims .tag{margin:0}
+.claims summary:hover .term{color:var(--accent)}
+.claims details>p{margin:0 0 .2rem 1.4rem}
+.claims details>.fine{margin-bottom:.9rem}
 .claims .bar b,.bars .bar b{white-space:nowrap}
 .rules{columns:2;column-gap:2rem;margin:.6rem 0 1.4rem;padding-left:1.2rem;font-size:.9375rem;overflow-wrap:anywhere}
 .asks{padding-left:1.4rem;margin:1rem 0 1.6rem}
@@ -68,7 +75,7 @@
 .report section a:not(.text-link){color:var(--accent)}
 @media(max-width:670px){
  .bars li{grid-template-columns:6em minmax(0,1fr);gap:.75rem}
- .claims li{grid-template-columns:1fr}
+ .claims summary{grid-template-columns:.8rem minmax(0,1fr) 8.2rem}
  .rules{columns:1}
  .shift{grid-template-columns:1fr}
  .families>div{grid-template-columns:1fr;gap:.45rem}
