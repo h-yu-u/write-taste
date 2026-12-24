@@ -189,6 +189,13 @@ test('the paste check skips non-body lines and points at the original text', () 
   assert.deepEqual(excerpt('他说这叫“成长”。', { start: 4, end: 5 }), ['他说这叫', '“成长”', '']);
   assert.deepEqual(checkText(''), { han: 0, fix: [], few: [], keep: [] });
 });
+test('inline or nested code fences never hide the rest of a draft', () => {
+  const body = '这件事的核心在于每天都要留出一点安静的时间。\n', { han } = checkText(body), code = '代码块里的核心不应该被算进去因为它不是正文内容\n';
+  assert.equal(checkText('```npm install```\n' + body).han, han);
+  assert.equal(checkText('````md\n```\n' + code + '```\n````\n' + body).han, han);
+  assert.equal(checkText('```js\n' + code + '```\n' + body).han, han);
+  assert.equal(checkText('```js\n' + code).han, 0);
+});
 test('the paste check page matches its data and keeps the draft in the browser', () => {
   const data = JSON.parse(read('public/ai-taste/claims.json')), html = read('public/ai-taste/check.html');
   assert.equal(html, renderCheck(data, read('public/index.html')));

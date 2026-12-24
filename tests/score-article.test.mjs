@@ -81,6 +81,19 @@ test('fabricated evidence, no evidence and invented IDs fail', () => {
   b.judgments.fake = {};
   assert.throws(() => score(b), /Unexpected criterion/);
 });
+test('thin or overused quotes are flagged without changing the score', () => {
+  assert.deepEqual(score(fresh()).evidenceWarnings, []);
+  const a = fresh();
+  for (const id of Object.keys(a.judgments)) a.judgments[id] = { verdict: 'met', reason: '测试', evidence: [{ paragraphId: 'p1', quote: '一个' }] };
+  const r = score(a);
+  assert.equal(r.quality.earned, 100);
+  assert.deepEqual(r.evidenceWarnings.map(x => [x.type, x.quote, x.criteria.length]), [['short_quote', '一个', 7], ['reused_quote', '一个', 7]]);
+});
+test('a rule cannot claim to have been checked in the future', () => {
+  const a = fresh();
+  a.platformRules[0].checkedAt = '2999-01-01';
+  assert.throws(() => score(a), /in the future/);
+});
 test('platform gate is independent of quality and never uses an unverified rule to pass', () => {
   const a = fresh();
   a.gateFindings.fact_integrity = { state: 'pass', reason: '人工核对完成。' };

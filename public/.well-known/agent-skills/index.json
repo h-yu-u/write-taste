@@ -13,7 +13,7 @@
       "type": "archive",
       "description": "用 WriteTaste 创作并审稿，或给知乎、公众号、小红书、掘金和 X 的稿件打分、核事实和权益、判定发布前是否通过。用户问‘打几分’‘能不能发’‘参考一篇文章改写’时使用。",
       "url": "/.well-known/agent-skills/writetaste-review.zip",
-      "digest": "sha256:a0d4e3a8c70c962c141d57dabdd7ed6dafeb3b15e93dfd4db66373de6581b845"
+      "digest": "sha256:defee23773f506d2665673c4aaecf669ca023909d1bc82cbfd7d4a9e5af8302a"
     }
   ]
 }

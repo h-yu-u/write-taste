@@ -22,7 +22,7 @@ node scripts/score-article.mjs prepare article-review.json
 node scripts/score-article.mjs score article-review.json
 ```
 
-先执行 `prepare` 得到段落编号，填回 `judgments`、`gateFindings`、`platformFindings` 后再执行 `score`。修改原稿后重跑 `prepare`，不要复用旧段落号。临时审稿文件放在用户指定的私有位置，不提交。只有 Skill、没有仓库或脚本不可用时，仍可给人工审稿意见和待核项，按[评分标准](references/rubric.md)逐条说明，但明确未执行程序，不冒报机器分或平台通过。
+先执行 `prepare` 得到段落编号，填回 `judgments`、`gateFindings`、`platformFindings` 后再执行 `score`。报告的 `evidenceWarnings` 不为空时，先补上更有力的引文再交分数。修改原稿后重跑 `prepare`，不要复用旧段落号。临时审稿文件放在用户指定的私有位置，不提交。只有 Skill、没有仓库或脚本不可用时，仍可给人工审稿意见和待核项，按[评分标准](references/rubric.md)逐条说明，但明确未执行程序，不冒报机器分或平台通过。
 
 ## 判定与结果
 

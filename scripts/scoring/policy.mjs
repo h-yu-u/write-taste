@@ -1,4 +1,4 @@
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 export const VERDICTS = Object.freeze({ met: 1, partial: 0.5, missing: 0, unknown: null });
 export const REVIEW_STATES = new Set(['pass', 'fail', 'unknown']);
 export const GATE_STATES = new Set([...REVIEW_STATES, 'not_applicable']);
@@ -18,6 +18,9 @@ export const REFERENCE_POINTS = 15;
 export const REFERENCE_FEATURE_LIMIT = 3;
 export const HINT_LIMIT = 4;
 export const NEEDS_WORK_LIMIT = 3;
+// Quotes shorter than this are a single word; a quote backing at least this many criteria, and over half of them, is overused.
+export const SHORT_QUOTE = 4;
+export const REUSED_QUOTE = 3;
 export const RULE_SOURCE_STATUSES = ['official', 'unverified'];
 export const CODE_POINT_MEASUREMENT = 'unicode_code_points';
 export const ASSESSMENT = Object.freeze({

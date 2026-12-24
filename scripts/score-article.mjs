@@ -4,10 +4,10 @@ import { pathToFileURL } from 'node:url';
 
 import {
   VERSION, VERDICTS, REVIEW_STATES, GATE_STATES, RUBRIC, REQUIRED_GATES, PLATFORMS,
-  GROUPS, REFERENCE_POINTS, REFERENCE_FEATURE_LIMIT, HINT_LIMIT, NEEDS_WORK_LIMIT,
+  GROUPS, REFERENCE_POINTS, REFERENCE_FEATURE_LIMIT, HINT_LIMIT, NEEDS_WORK_LIMIT, SHORT_QUOTE, REUSED_QUOTE,
   RULE_SOURCE_STATUSES, CODE_POINT_MEASUREMENT, ASSESSMENT, AGENT_INSTRUCTIONS
 } from './scoring/policy.mjs';
-import { need, safeId, own, nonempty, isObject, isPublicSource, dateString, checkEvidence, readGate } from './scoring/validation.mjs';
+import { need, safeId, own, nonempty, isObject, isPublicSource, dateString, notInFuture, checkEvidence, evidenceWarnings, readGate } from './scoring/validation.mjs';
 import { paragraphs, countCodePoints } from './scoring/text.mjs';
 
 export { VERSION, paragraphs };
@@ -51,6 +51,7 @@ export function prepare(input) {
     need(RULE_SOURCE_STATUSES.includes(rule.sourceStatus), 'Invalid rule sourceStatus: ' + rule.id);
     if (rule.sourceStatus === 'official') {
       need(isPublicSource(rule.sourceUrl) && dateString(rule.checkedAt), 'Official rules need sourceUrl and checkedAt: ' + rule.id);
+      need(notInFuture(rule.checkedAt), 'checkedAt is in the future: ' + rule.id);
     }
     if (rule.measurement != null) {
       need(rule.measurement === CODE_POINT_MEASUREMENT && Number.isSafeInteger(rule.limit) && rule.limit >= 1,
@@ -120,6 +121,7 @@ export function score(input) {
     assessment: { ...ASSESSMENT },
     quality: { status: unresolvedMax ? 'provisional' : 'scored', earned, max, unresolvedMax, groups: groupTotals },
     publication, blockers, platformRules: ruleResults, items,
+    evidenceWarnings: evidenceWarnings(items, { short: SHORT_QUOTE, reused: REUSED_QUOTE }),
     styleReview: job.soul ? readGate('soul', input.styleReview, REVIEW_STATES, job.article.blocks) : null,
     needsWork: items.filter(x => x.verdict === 'missing' || x.verdict === 'partial')
       .sort((a, b) => (b.max - b.points) - (a.max - a.points)).slice(0, NEEDS_WORK_LIMIT).map(x => x.id) };

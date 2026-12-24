@@ -96,7 +96,7 @@ ${groups.map(group => `
       <details class="numbers"><summary>怎么查的</summary>
       <ul class="notes">
         <li><strong>名单不是挑的。</strong>${rules.length} 个中文规则库里，至少 4 家明确表态的说法全部收进来。各家的立场由我们读完规则后登记，日期是 ${data.checked}。</li>
-        <li><strong>每条查三遍。</strong>先数全文，再去掉标题和列表只数正文，最后只比长短相近的回答。后两遍都成立，才算成立。</li>
+        <li><strong>每条查三遍。</strong>先数全文，再去掉标题和列表只数正文，最后只比长短相近的回答。后两遍里 AI 都明显多过真人，才算成立。下面表里的“偏弱”是差距不到 2 倍（句子长短是不到四分之一），也算在内。</li>
         <li><strong>要赢过两份真人数据。</strong>一份是 ChatGPT 发布前的知乎回答，一份是短问答。两边的 95% 误差范围不重叠，才说多或少。</li>
         <li><strong>两边回答的不是同一批题。</strong>知乎随意，AI 是在答题，一部分差别来自场合。</li>
         <li><strong>图上的比例</strong>来自 300 到 1500 字的回答：真人 ${samples.human} 篇；AI ${samples.ai} 篇，${samples.models} 个模型，${samples.dates.join(' 到 ')}。</li>

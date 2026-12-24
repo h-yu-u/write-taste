@@ -33,14 +33,18 @@ export const hanCount = text => (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
 const MARKUP = /^(#|[-*+•·]\s|\d+[.、)）]|[（(]?[一二三四五六七八九十]+[、)）]|\||>|\*\*[^*]+\*\*[：:]?$)/;
 export const isBody = line => !MARKUP.test(line.trim()) && hanCount(line) >= 15;
 
+// 代码块从单独一行的 ``` 开始，到至少一样长的 ``` 结束。同一行里就收尾的不是代码块，否则后面的正文会全被跳过。
+const FENCE = /^(`{3,})([^`]*)$/;
+
 // 去掉加粗的星号再数，同时记住每个字在原文的位置，点结果时才能选中原句。
 function bodyLines(text) {
   const lines = [];
-  let offset = 0, code = false;
+  let offset = 0, open = '';
   for (const raw of text.split('\n')) {
-    const fence = raw.trim().startsWith('```');
-    if (fence) code = !code;
-    else if (!code && isBody(raw)) {
+    const [, ticks, info] = raw.trim().match(FENCE) ?? [];
+    if (open) { if (ticks?.length >= open.length && !info) open = ''; }
+    else if (ticks) open = ticks;
+    else if (isBody(raw)) {
       const at = [];
       for (let i = 0; i < raw.length; i++) raw.startsWith('**', i) ? i++ : at.push(i);
       lines.push({ text: at.map(i => raw[i]).join('') + '\n', at: at.map(i => i + offset), han: hanCount(raw) });
