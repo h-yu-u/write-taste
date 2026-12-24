@@ -1,4 +1,4 @@
-import { parseTimestamp } from '../../studio/lib/timestamps.mjs';
+import { parseTimestamp } from './timestamps.mjs';
 import { DAY, BEIJING_OFFSET, GRAINS } from './policy.mjs';
 
 export const iso = ms => new Date(ms).toISOString();

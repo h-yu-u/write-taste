@@ -1,3 +1,0 @@
-{"decided_at":"2026-12-22T17:20:00+08:00","before":"这个改法把快照从 9 次降到 6 次。","suggested":"这个改法大幅提升了测试效率。","final":"这个改法把快照从 9 次降到 6 次。","reason":"数字比「大幅」有用，读者能自己判断值不值。","platform":"juejin","publication_id":"demo-wp01"}
-{"decided_at":"2026-12-22T17:45:00+08:00","before":"随着 AI Agent 的快速发展，前端测试正在迎来新的机遇。","suggested":null,"final":"","reason":"换个主题也能用，删掉不影响理解。","platform":"wechat-official","publication_id":"demo-wp04"}
-{"decided_at":"2026-12-22T18:10:00+08:00","before":"我们应该重视组件状态的暴露。","suggested":"建议把组件状态暴露给测试层。","final":"组件已经知道选中了哪一项，就别让 Agent 再点开看一遍。","reason":null,"platform":"xiaohongshu","publication_id":"demo-wp05"}
