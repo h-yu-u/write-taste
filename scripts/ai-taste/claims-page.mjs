@@ -41,11 +41,11 @@ const ADVICE = {
 };
 
 const GROUPS = [
-  { id: 'fix', title: '值得改', verdicts: ['成立'], text: 'AI 明显更爱这么写。出现一次不算问题，反复出现再动手。' },
-  { id: 'keep', title: '别当 AI 味删', verdicts: ['反了', '过时了', '分不出'], text: '数据不支持这几条。读着别扭可以改，别为了去 AI 味改。' },
-  { id: 'rare', title: '有，但很少见', verdicts: ['少见'], text: 'AI 用得比真人多，可是大多数 AI 稿里一次也没有。只查这些词，改不了多少。' },
-  { id: 'unsure', title: '换个算法，结论就变', verdicts: ['看模型', '不稳'], text: '每条我们查三遍。这几条三遍的结果对不上，或者各家模型差别很大，先别当规则。' },
-  { id: 'untested', title: '测不了', verdicts: ['测不了'], text: '规则库常提，可是没有能比的真人数据。' },
+  { id: 'fix', title: '值得改', verdicts: ['成立'], text: 'AI 明显更爱这么写，反复出现再改。点开看改法。' },
+  { id: 'keep', title: '别当 AI 味删', verdicts: ['反了', '过时了', '分不出'], text: '数据不支持。读着别扭可以改，别为了去 AI 味改。' },
+  { id: 'rare', title: '有，但很少见', verdicts: ['少见'], text: '大多数 AI 稿里一次也没有，只查这些词没多大用。' },
+  { id: 'unsure', title: '换个算法，结论就变', verdicts: ['看模型', '不稳'], text: '几遍结果对不上，或者各家模型差别很大，先别当规则。' },
+  { id: 'untested', title: '测不了', verdicts: ['测不了'], text: '没有能比的真人数据。' },
 ];
 
 const said = stance => {
@@ -56,7 +56,7 @@ const pair = (share, max) => `<span class="pair">${['human', 'ai'].map(who => ba
 const legend = `<div class="legend" aria-hidden="true"><span class="human">${NAMES.human}</span><span class="ai">${NAMES.ai}</span><em>多少稿子里出现过</em></div>`;
 
 const COLUMNS = [['human', '知乎真人'], ['human-same', '短问答真人'], ['2023', '2023 年 ChatGPT'], ['2025', '2025 年 AI']];
-const table = claims => `<details class="numbers"><summary>看每条的次数、误差范围和三遍结果</summary><div class="scroll"><table>
+const table = claims => `<details class="numbers"><summary>每条的次数、误差范围和三遍结果</summary><div class="scroll"><table>
         <thead><tr><th scope="col">每万字</th>${COLUMNS.map(([, name]) => `<th scope="col">${name}</th>`).join('')}<th scope="col">全文 / 正文 / 长短相近</th></tr></thead>
         <tbody>${claims.filter(claim => claim.similar).map(claim => `<tr><th scope="row">${escape(claim.label)}</th>${COLUMNS.map(([set]) => { const { value, low, high } = claim.similar[set]; return `<td>${value.toFixed(2)}<small>${low.toFixed(2)}–${high.toFixed(2)}</small></td>`; }).join('')}<td>${claim.views.join(' / ')}</td></tr>`).join('')}</tbody>
       </table></div><p class="fine">次数只数 200 到 600 字的回答。“句子长短太齐”那行是句长的离散程度，越小越齐。</p></details>`;
@@ -69,55 +69,45 @@ export function renderClaims(data, home) {
   const title = `去 AI 味的 ${claims.length} 条说法，哪些站得住？`, holds = count('成立') + count('少见');
   const description = `${rules.length} 个去 AI 味规则库常说的 ${claims.length} 条，拿 ${samples.human} 篇真人回答和 ${samples.ai} 篇 AI 回答逐条查证：${holds} 条成立，“其实”“此外”等不该当 AI 味删。`;
   const groups = GROUPS.map(group => ({ ...group, claims: group.verdicts.flatMap(verdict => claims.filter(claim => claim.verdict === verdict)) }));
-  const item = claim => `
-        <li id="${claim.id}"><div><h3>${escape(claim.label)}<span class="tag">${claim.verdict}</span></h3><p>${ADVICE[claim.id](claim)}</p><p class="fine">${said(claim.stance)}</p></div>${claim.share ? pair(claim.share, max) : ''}</li>`;
+  // 每条只占一行，点开才看建议。一组里结论都一样时，不重复标。
+  const item = (claim, tagged) => `
+        <li id="${claim.id}"><details><summary><span class="term">${escape(claim.label)}${tagged ? `<span class="tag">${claim.verdict}</span>` : ''}</span>${claim.share ? pair(claim.share, max) : ''}</summary><p>${ADVICE[claim.id](claim)}</p><p class="fine">${said(claim.stance)}</p></details></li>`;
 
   return shell({
     home, title, description, fullTitle: title, url: `${SITE}/ai-taste/claims`, published: PUBLISHED,
     note: '改文案请改 scripts/ai-taste/claims-page.mjs', credit: '引用数据请注明“WriteTaste 说法查证”。', main: `    <header class="report-head">
       <p class="kicker">去 AI 味说法查证<span class="divider">/</span>${data.checked.slice(0, 7).replace('-', ' 年 ')} 月</p>
       <h1 class="phrases">${title.split('，').map((phrase, i, all) => `<span>${phrase}${i < all.length - 1 ? '，' : ''}</span>`).join('')}</h1>
-      <p class="hero-deck">${rules.length} 个规则库说法不一，我们拿真人和 AI 的回答逐条数了一遍。</p>
-      <p class="hero-summary">成立的有 ${holds} 条，其中 ${count('少见')} 条很少见。“其实”“此外”和一句里好几个“的”站不住，真人用得更多。剩下的分不出、说不准，或者没法测。<strong>见词就删，真人稿被误伤的比例，比 AI 稿被改到的还高。</strong></p>
-      <ul class="jump">${groups.map(group => `<li><a href="#${group.id}">${group.title}<b>${group.claims.length}</b></a></li>`).join('')}</ul>
+      <p class="hero-summary">${rules.length} 个规则库说法不一，我们拿真人和 AI 的回答逐条数了一遍：${holds} 条成立，“其实”“此外”这些反而是真人用得更多。<strong>见到破折号、“其实”、“被”这类词就删，会动到 ${percent(touched.popular.human)} 的真人稿，却只碰到 ${percent(touched.popular.ai)} 的 AI 稿。</strong></p>
+      ${legend}
     </header>
-
-    <section aria-labelledby="harm">
-      <h2 id="harm">见词就删，误伤有多大</h2>
-      <p>把破折号、“其实”、“此外”、“首先”、“被”和“赋能”这类词都当成 AI 味，见到就改，会动到 ${percent(touched.popular.human)} 的真人稿，却只碰到 ${percent(touched.popular.ai)} 的 AI 稿。</p>
-      <p>换个办法：只盯“不是……而是……”“不仅……更……”“核心”“维度”四样，出现两种，或同一种出现两次，才动手。真人稿只碰到 ${percent(touched.habits.human)}，AI 稿碰到 ${percent(touched.habits.ai)}。</p>
-      ${legend.replace('多少稿子里出现过', '多少稿子会被动到')}
-      <ul class="bars">
-        <li><span class="term">见词就删</span>${pair(touched.popular, max)}</li>
-        <li><span class="term">反复出现才改</span>${pair(touched.habits, max)}</li>
-      </ul>
-      <p class="fine">第一种办法里的六样，是查完以后挑出来做对照的，没有哪一家的规则正好是这样。</p>
-    </section>
 ${groups.map(group => `
-    <section aria-labelledby="${group.id}">
-      <h2 id="${group.id}">${group.title}</h2>
-      <p>${group.text}</p>${group.claims.some(claim => claim.share) ? '\n      ' + legend : ''}
-      <ul class="claims">${group.claims.map(item).join('')}
+    <section class="group" aria-labelledby="${group.id}">
+      <h2 id="${group.id}">${group.title}<small>${group.claims.length} 条</small></h2>
+      <p class="fine">${group.text}</p>
+      <ul class="claims">${group.claims.map(claim => item(claim, group.verdicts.length > 1)).join('')}
       </ul>
     </section>
 `).join('')}
-    <section aria-labelledby="method">
-      <h2 id="method">怎么查的，不能说明什么</h2>
+    <section class="group" aria-labelledby="method">
+      <h2 id="method">这些数字不能说明什么</h2>
+      <p>AI 回答来自 2025 年的模型，之后的新模型没有测。这些是一大批稿子的平均，不能用来判断某一篇是不是 AI 写的。</p>
+      <details class="numbers"><summary>怎么查的</summary>
       <ul class="notes">
         <li><strong>名单不是挑的。</strong>${rules.length} 个中文规则库里，至少 4 家明确表态的说法全部收进来。各家的立场由我们读完规则后登记，日期是 ${data.checked}。</li>
         <li><strong>每条查三遍。</strong>先数全文，再去掉标题和列表只数正文，最后只比长短相近的回答。后两遍都成立，才算成立。</li>
         <li><strong>要赢过两份真人数据。</strong>一份是 ChatGPT 发布前的知乎回答，一份是短问答。两边的 95% 误差范围不重叠，才说多或少。</li>
-        <li><strong>AI 回答来自 ${samples.models} 个模型，${samples.dates.join(' 到 ')}。</strong>之后的新模型没有测，结论可能会变。</li>
         <li><strong>两边回答的不是同一批题。</strong>知乎随意，AI 是在答题，一部分差别来自场合。</li>
-        <li><strong>不能用来判断某一篇是不是 AI 写的。</strong>这些是一大批稿子的平均。图上的比例来自 300 到 1500 字的回答：真人 ${samples.human} 篇，AI ${samples.ai} 篇。</li>
-        <li>和<a href="./2026-12.html">月报</a>里的次数不一样，因为月报数全文，这里只数正文。</li>
-      </ul>
+        <li><strong>图上的比例</strong>来自 300 到 1500 字的回答：真人 ${samples.human} 篇；AI ${samples.ai} 篇，${samples.models} 个模型，${samples.dates.join(' 到 ')}。</li>
+        <li><strong>“见词就删”</strong>指见到破折号、“其实”、“此外”、“首先”、“被”和“赋能”这类词就改。这六样是查完以后挑出来做对照的，没有哪一家的规则正好是这样。换成只盯“不是……而是……”“不仅……更……”“核心”“维度”，反复出现才改，真人稿只碰到 ${percent(touched.habits.human)}，AI 稿碰到 ${percent(touched.habits.ai)}。</li>
+        <li>和<a href="./2026-12.html">月报</a>里的次数不一样，因为月报数全文，这里只数正文。语料来源也写在<a href="./2026-12.html#method">月报</a>里。</li>
+      </ul></details>
       ${table(claims)}
-      <h3>查了哪 ${rules.length} 家</h3>
+      <details class="numbers"><summary>查了哪 ${rules.length} 家</summary>
       <p>WriteTaste 自己也做改稿 Skill，和他们是同行，所以数据和代码都公开。登记错了请<a href="https://github.com/h-yu-u/write-taste/issues">提 Issue</a>，我们改。</p>
       <ul class="rules">${rules.map(repo => `<li><a href="https://github.com/${repo}">${repo}</a></li>`).join('')}</ul>
-      <p>其中 lieflat-less-ai-tone 做过同题对照研究，更早指出“赋能”和“首先、其次”区分不了现在的 AI。句子长短这条和它的结论相反：它的同题复测没测出差别，我们测出 AI 更齐。题材和模型都不同，两种结果都先记着。</p>
-      <p>本页只公布统计数字。<a href="./claims.json">下载数据</a>，里面有每一家的立场；或查看<a href="https://github.com/h-yu-u/write-taste/tree/main/scripts/ai-taste">统计代码</a>和<a href="./2026-12.html#method">语料来源</a>。</p>
+      <p>其中 lieflat-less-ai-tone 做过同题对照研究，更早指出“赋能”和“首先、其次”区分不了现在的 AI。句子长短这条和它的结论相反：它的同题复测没测出差别，我们测出 AI 更齐。题材和模型都不同，两种结果都先记着。</p></details>
+      <p class="fine">只公布统计数字：<a href="./claims.json">下载数据</a> · <a href="https://github.com/h-yu-u/write-taste/tree/main/scripts/ai-taste">统计代码</a></p>
       <p><a class="text-link" href="../#top">用 WriteTaste 改自己的稿子 →</a></p>
     </section>`,
   });
