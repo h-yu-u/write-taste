@@ -13,7 +13,7 @@
       "type": "archive",
       "description": "为中文稿件去 AI 味、找出模板腔或按作者自己的口吻改稿。用户说‘去AI味’‘润色但别改成套话’‘这段哪里像 AI 写的’‘记住这次取舍’时使用。保留事实和作者声音，不做 AI 检测或规避。",
       "url": "/.well-known/agent-skills/writetaste-edit.zip",
-      "digest": "sha256:7ec1203701964e2c27131890982291454afcdac0b2041b5a5466ab0d3ccfc97c"
+      "digest": "sha256:7a0162a347fbf456f60bf034c54f3b6a4a7bd776376f0036ca4ce4dfa5a224aa"
     },
     {
       "name": "writetaste-review",
