@@ -1,0 +1,76 @@
+/* 月报和查证页的样式。颜色全部来自 home.css 的变量，浅色和深色自动跟随。 */
+.report{max-width:46rem;padding-bottom:3rem}
+.report-head{padding-block:clamp(2.5rem,6vw,4.5rem) 1rem}
+.report h1{font-size:clamp(2.3rem,6.6vw,4rem);letter-spacing:-.045em}
+.report h1,.report .hero-deck{text-wrap:balance}
+.report .phrases{font-size:clamp(2rem,6.6vw,4rem)}
+.phrases span{display:inline-block}
+.report section{border-top:1px solid var(--line);padding-block:clamp(2.2rem,5vw,3.4rem)}
+.report h2{font-size:clamp(1.6rem,3.4vw,2.2rem)}
+.report h3{font-size:1.15rem}
+.report section>p{margin:.7rem 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.2rem;margin-top:1.5rem;color:var(--muted);font-size:.875rem}
+.legend span::before{content:"";display:inline-block;width:.75rem;height:.75rem;margin-right:.4rem;border-radius:2px;vertical-align:-.05rem;background:var(--rule)}
+.legend .ai::before{background:var(--accent)}
+.legend em{margin-left:auto;font-style:normal}
+.bars{list-style:none;margin:.6rem 0 1.4rem;padding:0}
+.bars li{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}
+.term{font-family:var(--serif);font-weight:700;line-height:1.4}
+.pair{display:grid;gap:2px}
+.bar{display:flex;align-items:center;gap:.5rem;padding-right:2.6rem;line-height:1.2}
+.bar i{flex:none;height:.6rem;min-width:2px;border-radius:0 4px 4px 0;background:var(--rule)}
+.bar.ai i{background:var(--accent)}
+.bar b{flex:none;width:2.1rem;font-weight:500;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.numbers summary{cursor:pointer;min-height:44px;padding-block:.6rem;color:var(--accent);font-weight:650}
+.scroll{overflow-x:auto}
+.numbers table{border-collapse:collapse;width:100%;min-width:38rem;font-size:.875rem;font-variant-numeric:tabular-nums}
+.numbers th,.numbers td{padding:.45rem .6rem;border-top:1px solid var(--line);text-align:right;font-weight:400;white-space:nowrap}
+.numbers thead th{color:var(--muted)}
+.numbers th:first-child{text-align:left}
+.numbers tbody th{font-weight:650}
+.numbers small{display:block;color:var(--muted);font-size:.75rem}
+.shift{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.2rem,4vw,2.5rem);margin-top:1.2rem}
+.shift .fine{margin:0 0 .5rem}
+.shift ul{list-style:none;margin:0;padding:0}
+.shift li{display:grid;grid-template-columns:minmax(0,1fr) 2.6em 1em 2.2em 4.6em;align-items:baseline;gap:.3rem;padding:.5rem 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.shift li span{font-family:var(--serif);font-weight:700;line-height:1.4}
+.shift li b{text-align:right}
+.shift li i{font-style:normal;color:var(--muted);text-align:center}
+.shift li small{text-align:right;color:var(--muted)}
+.verdicts,.families{margin:1.2rem 0 0}
+.verdicts>div,.families>div{border-top:1px solid var(--line);padding:.85rem 0}
+.verdicts dt,.families dt{font-family:var(--serif);font-weight:700;font-size:1.1rem}
+.verdicts dt span,.tag{display:inline-block;margin-left:.6rem;padding:.05rem .6rem;border:1px solid var(--rule);border-radius:99px;color:var(--accent-strong);font:650 .8125rem/1.6 var(--sans)}
+.verdicts dd{margin:.25rem 0 0;color:var(--muted)}
+.families>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:baseline;gap:1rem}
+.families dt small{display:block;color:var(--muted);font:400 .8125rem/1.5 var(--sans)}
+.families dd{display:flex;flex-wrap:wrap;gap:.45rem;margin:0}
+.families dd span{display:inline-flex;align-items:baseline;gap:.45rem;padding:.2rem .75rem;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.families dd small{color:var(--muted);font-variant-numeric:tabular-nums}
+.jump{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0 0;padding:0}
+.jump a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);text-decoration:none}
+.jump a:hover{border-color:var(--accent);color:var(--accent)}
+.jump b{color:var(--accent);font-variant-numeric:tabular-nums}
+.claims{list-style:none;margin:.6rem 0 0;padding:0}
+.claims li{display:grid;grid-template-columns:minmax(0,1fr) 15rem;align-items:center;gap:.6rem 2rem;padding:1.1rem 0;border-top:1px solid var(--line);scroll-margin-top:1rem}
+.claims h3{margin:0;line-height:1.5}
+.claims p{margin:.25rem 0 0}
+.claims .bar b,.bars .bar b{white-space:nowrap}
+.rules{columns:2;column-gap:2rem;margin:.6rem 0 1.4rem;padding-left:1.2rem;font-size:.9375rem;overflow-wrap:anywhere}
+.asks{padding-left:1.4rem;margin:1rem 0 1.6rem}
+.asks li{margin:.45rem 0}
+.asks li::marker{color:var(--accent);font-weight:700}
+.report .compare h3{font-size:.875rem}
+.notes{padding-left:1.2rem;margin:.6rem 0 1.4rem;color:var(--muted)}
+.notes li{margin:.45rem 0}
+.notes strong{color:var(--ink)}
+.report section a:not(.text-link){color:var(--accent)}
+@media(max-width:670px){
+ .bars li{grid-template-columns:6em minmax(0,1fr);gap:.75rem}
+ .claims li{grid-template-columns:1fr}
+ .rules{columns:1}
+ .shift{grid-template-columns:1fr}
+ .families>div{grid-template-columns:1fr;gap:.45rem}
+ .families dt small{display:inline;margin-left:.6rem}
+}
