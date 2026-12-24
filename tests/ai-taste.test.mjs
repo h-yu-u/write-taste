@@ -9,7 +9,7 @@ import { CLAIMS, HABITS as CHECKED_HABITS, RULE_SETS } from '../scripts/ai-taste
 import { bodyText, judge, settle, unevenness } from '../scripts/ai-taste/verdict.mjs';
 import { percent, renderClaims } from '../scripts/ai-taste/claims-page.mjs';
 import { renderCheck } from '../scripts/ai-taste/check-page.mjs';
-import { HABITS, KEEP, PILES, checkText, excerpt } from '../public/ai-taste/check.mjs';
+import { HABITS, HABIT_LINE, KEEP, PILES, checkText, excerpt } from '../public/ai-taste/check.mjs';
 
 const file = path => fileURLToPath(new URL('../' + path, import.meta.url));
 const read = path => readFileSync(file(path), 'utf8');
@@ -200,4 +200,12 @@ test('the paste check page matches its data and keeps the draft in the browser',
   for (const code of [page, read('public/ai-taste/check.mjs')]) assert.doesNotMatch(code, /fetch|XMLHttp|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|innerHTML|https?:/);
   assert.deepEqual(checkText(page.match(/SAMPLE = `([^`]+)`/)[1]).fix.map(rule => rule.id), HABITS.map(rule => rule.id));
   assert(read('public/sitemap.xml').includes('<loc>https://writetaste.com/ai-taste/check</loc>'));
+});
+test('the edit skill draws the same line as the paste check', () => {
+  const skill = read('skills/writetaste-edit/references/ai-habits.md'), { touched } = JSON.parse(read('public/ai-taste/claims.json'));
+  const lines = Object.fromEntries([...skill.matchAll(/^\| (.+?) \| (\d+) [次处] \| 每 (\d+) 字 1 [次处] \|$/gm)].map(([, name, atLeast, every]) => [name, [Number(atLeast), Number(every)]]));
+  const line = ({ atLeast, every }) => [atLeast, every], pile = id => line(PILES.find(rule => rule.id === id));
+  assert.deepEqual([lines['前四种合起来'], lines['一口气并列三项'], lines['引号']], [line(HABIT_LINE), pile('three'), pile('quote')]);
+  for (const han of [1500, 3000]) assert(skill.includes(`${han} 字${han === 1500 ? '的稿子合起来' : ''}要有 ${han / HABIT_LINE.every} 次`), han + ' 字的例子算错了');
+  assert(skill.includes(`真人稿约 ${percent(touched.habits.human)} 会被碰到，AI 稿约 ${percent(touched.habits.ai)}`));
 });

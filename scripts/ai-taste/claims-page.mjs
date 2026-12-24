@@ -1,4 +1,5 @@
 // 把查证结果的 json 变成网页。数字全部取自 json；每条说法的改稿建议写在 ADVICE 里。
+import { HABIT_LINE } from '../../public/ai-taste/check.mjs';
 import { SITE, bar, escape, shell } from './layout.mjs';
 
 const PUBLISHED = '2026-12-25';
@@ -99,7 +100,7 @@ ${groups.map(group => `
         <li><strong>要赢过两份真人数据。</strong>一份是 ChatGPT 发布前的知乎回答，一份是短问答。两边的 95% 误差范围不重叠，才说多或少。</li>
         <li><strong>两边回答的不是同一批题。</strong>知乎随意，AI 是在答题，一部分差别来自场合。</li>
         <li><strong>图上的比例</strong>来自 300 到 1500 字的回答：真人 ${samples.human} 篇；AI ${samples.ai} 篇，${samples.models} 个模型，${samples.dates.join(' 到 ')}。</li>
-        <li><strong>“见词就删”</strong>指见到破折号、“其实”、“此外”、“首先”、“被”和“赋能”这类词就改。这六样是查完以后挑出来做对照的，没有哪一家的规则正好是这样。换成只盯“不是……而是……”“不仅……更……”“核心”“维度”，反复出现才改，真人稿只碰到 ${percent(touched.habits.human)}，AI 稿碰到 ${percent(touched.habits.ai)}。</li>
+        <li><strong>“见词就删”</strong>指见到破折号、“其实”、“此外”、“首先”、“被”和“赋能”这类词就改。这六样是查完以后挑出来做对照的，没有哪一家的规则正好是这样。换成只盯“不是……而是……”“不仅……更……”“核心”“维度”，合起来至少 ${HABIT_LINE.atLeast} 次、平均每 ${HABIT_LINE.every} 字有 1 次才改，真人稿只碰到 ${percent(touched.habits.human)}，AI 稿碰到 ${percent(touched.habits.ai)}。</li>
         <li>和<a href="./2026-12.html">月报</a>里的次数不一样，因为月报数全文，这里只数正文。语料来源也写在<a href="./2026-12.html#method">月报</a>里。</li>
       </ul></details>
       ${table(claims)}
