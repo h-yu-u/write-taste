@@ -23,7 +23,7 @@ node scripts/score-article.mjs prepare article-review.json > review-task.json
 node scripts/score-article.mjs score article-review.json > review-report.json
 ```
 
-看[评分输入示例](../examples/article-score.json)和[字段说明](../scoring.md)。`prepare` 的关键词提示只是候选段落，不能因出现同义词就加分。按该稿当前版本的段落逐项填写 `judgments`：`met` 满足、`partial` 部分满足、`missing` 未体现、`unknown` 证据不足；每项写理由，`met` / `partial` 必须附可在正文定位的逐字引文。另填 `gateFindings.fact_integrity`、`gateFindings.rights`、`platformFindings`；有作者风格核查时用 `styleReview`。
+看[评分输入示例](../examples/article-score.json)和[字段说明](../scoring.md)。`prepare` 的关键词提示只是候选段落，不能因出现同义词就加分。按该稿当前版本的段落逐项填写 `judgments`：`met` 满足、`partial` 部分满足、`missing` 未体现、`unknown` 证据不足；每项写理由，`met` / `partial` 必须附可在正文定位的逐字引文。报告里的 `evidenceWarnings` 不为空，说明引文太短或反复用同一句，先补引文再交分数。另填 `gateFindings.fact_integrity`、`gateFindings.rights`、`platformFindings`；有作者风格核查时用 `styleReview`。
 
 分数由脚本计算：公共基础 **60**、平台适配 **25**、一篇参考的写法覆盖 **15**。无参考满分 **85**，未知项不缩减分母。稿件一旦修改，重新跑 `prepare`、更新受影响的引文和判定，再以新稿重跑 `score`，不能复用旧段落号或旧通过状态。
 

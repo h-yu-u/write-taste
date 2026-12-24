@@ -36,4 +36,5 @@ node --test tests/score-article.test.mjs
 - 满足拿满权重，部分满足拿一半，未体现拿 0。无法判断保留 `null`，不抹掉分母。例：`earned=65,max=100,unresolvedMax=20` 表示已确认得到 65 分，另有 20 分未决，不能把 65 除以 80 当最终分。
 - `publication` 与质量分独立：`blocked` 有明确失败；`needs_review` 有未知或尚未检查到适用的可核规则；`passes_checked_rules` 仅指本次选入且已核查的规则通过，不保证平台审核或分发。
 - `assessment` 说明判定来源：逐项 `verdict` 和发布核查都由调用方（Agent 或人工）填写，脚本只核对引文是否存在、可机械检查的上限和算术。填满 `met` 就会得满分，所以引用分数时要连同判定者和理由一起给出。
+- `evidenceWarnings` 列出太单薄的引文，不改分：`short_quote` 是不到 4 个字的引文，`reused_quote` 是同一句撑起一半以上（至少 3 条）标准。有提醒就回到原文补引文，再交分数。
 - `needsWork` 返回按失分排序的最多三项。待核项目从 `items[].verdict` 和发布检查细看。稳定性验证只覆盖计算与证据引用；Agent 的语义一致性需后续用人工标注的对照稿做盲评。

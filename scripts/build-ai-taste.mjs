@@ -40,15 +40,20 @@ function save(path, docs) {
   renameSync(path + '.tmp', path);
 }
 
-async function collect(source) {
+// 一个数据源要下载的全部分段。
+function segments(source) {
   const folder = join(cache, source.id);
-  mkdirSync(folder, { recursive: true });
-  const jobs = source.files
+  return source.files
     ? source.files.map((url, i) => ({ path: join(folder, i + '.json'), url }))
     : offsets(source).map(offset => {
       const query = new URLSearchParams({ dataset: source.dataset, config: source.config, split: 'train', offset, length: source.page, ...(source.where && { where: source.where }) });
       return { path: join(folder, offset + '.json'), url: `https://datasets-server.huggingface.co/${source.where ? 'filter' : 'rows'}?${query}` };
     });
+}
+
+async function collect(source) {
+  mkdirSync(join(cache, source.id), { recursive: true });
+  const jobs = segments(source);
   const queue = jobs.filter(job => !existsSync(job.path));
   let failed = 0;
   await Promise.all([0, 1, 2].map(async () => {
@@ -64,12 +69,15 @@ async function collect(source) {
     }
   }));
   console.log(`${source.id}：${jobs.length - failed}/${jobs.length} 段`);
+  if (failed) process.exitCode = 1;
 }
 
 function loadDocs() {
   const docs = SOURCES.flatMap(source => {
     const folder = join(cache, source.id);
     if (!existsSync(folder)) throw new Error(`缺少 ${source.id}，先运行 collect`);
+    const missing = segments(source).filter(job => !existsSync(job.path)).length;
+    if (missing) console.error(`注意：${source.id} 还缺 ${missing} 段，统计结果会偏。再运行一次 collect 补齐后再发布`);
     return readdirSync(folder).filter(name => name.endsWith('.json')).sort((a, b) => parseInt(a) - parseInt(b)).flatMap(name => JSON.parse(readFileSync(join(folder, name), 'utf8')));
   });
   return dropRepeats(docs);
