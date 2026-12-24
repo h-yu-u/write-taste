@@ -11,18 +11,9 @@
 .report h3{font-size:1.15rem}
 .report section>p{margin:.7rem 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.legend{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.2rem;margin-top:1.5rem;color:var(--muted);font-size:.875rem}
-.legend span::before{content:"";display:inline-block;width:.75rem;height:.75rem;margin-right:.4rem;border-radius:2px;vertical-align:-.05rem;background:var(--rule)}
-.legend .ai::before{background:var(--accent)}
-.legend em{margin-left:auto;font-style:normal}
 .bars{list-style:none;margin:.6rem 0 1.4rem;padding:0}
 .bars li{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}
 .term{font-family:var(--serif);font-weight:700;line-height:1.4}
-.pair{display:grid;gap:2px}
-.bar{display:flex;align-items:center;gap:.5rem;padding-right:2.6rem;line-height:1.2}
-.bar i{flex:none;height:.6rem;min-width:2px;border-radius:0 4px 4px 0;background:var(--rule)}
-.bar.ai i{background:var(--accent)}
-.bar b{flex:none;width:2.1rem;font-weight:500;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .numbers summary{cursor:pointer;min-height:44px;padding-block:.6rem;color:var(--accent);font-weight:650}
 .scroll{overflow-x:auto}
 .numbers table{border-collapse:collapse;width:100%;min-width:38rem;font-size:.875rem;font-variant-numeric:tabular-nums}
@@ -42,7 +33,6 @@
 .families{margin:1.2rem 0 0}
 .families>div{border-top:1px solid var(--line);padding:.65rem 0}
 .families dt{font-family:var(--serif);font-weight:700;font-size:1.1rem}
-.tag{display:inline-block;margin-left:.6rem;padding:0 .55rem;border:1px solid var(--rule);border-radius:99px;color:var(--accent-strong);font:650 .75rem/1.6 var(--sans)}
 .families>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:baseline;gap:1rem}
 .families dt small{display:block;color:var(--muted);font:400 .8125rem/1.5 var(--sans)}
 .families dd{display:flex;flex-wrap:wrap;gap:.45rem;margin:0}
@@ -63,7 +53,6 @@
 .claims summary:hover .term{color:var(--accent)}
 .claims details>p{margin:0 0 .2rem 1.4rem}
 .claims details>.fine{margin-bottom:.9rem}
-.claims .bar b,.bars .bar b{white-space:nowrap}
 .rules{columns:2;column-gap:2rem;margin:.6rem 0 1.4rem;padding-left:1.2rem;font-size:.9375rem;overflow-wrap:anywhere}
 .asks{padding-left:1.4rem;margin:1rem 0 1.6rem}
 .asks li{margin:.45rem 0}

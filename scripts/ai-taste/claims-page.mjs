@@ -4,7 +4,7 @@ import { SITE, bar, escape, shell } from './layout.mjs';
 const PUBLISHED = '2026-12-25';
 const NAMES = { human: '真人', ai: '2025 年的 AI' };
 const fixed = value => value.toFixed(1);
-const percent = value => (value > 0 && value < 1 ? value.toFixed(1) : Math.round(value)) + '%';
+export const percent = value => (value > 0 && value < 1 ? value.toFixed(1) : Math.round(value)) + '%';
 
 const ADVICE = {
   notbut: () => '没人以为是前一样，就直接说后一样。真有人误会，或者要排除范围，就留着。',

@@ -7,7 +7,7 @@ import { clearlyMore, falseAlarms, phrases, random, rate, verbalTics } from '../
 import { renderPage } from '../scripts/ai-taste/page.mjs';
 import { CLAIMS, RULE_SETS } from '../scripts/ai-taste/claims.mjs';
 import { bodyText, judge, settle, unevenness } from '../scripts/ai-taste/verdict.mjs';
-import { renderClaims } from '../scripts/ai-taste/claims-page.mjs';
+import { percent, renderClaims } from '../scripts/ai-taste/claims-page.mjs';
 
 const file = path => fileURLToPath(new URL('../' + path, import.meta.url));
 const read = path => readFileSync(file(path), 'utf8');
@@ -137,8 +137,20 @@ test('the claims page matches its data, and its verdicts follow from the three p
   }
   for (const [, path] of html.matchAll(/(?:href|src)="(\.\.?\/[^"#]*)/g)) assert(existsSync(fileURLToPath(new URL(path, new URL('../public/ai-taste/', import.meta.url)))), path);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert(html.includes(`id="${id}"`), id);
-  assert(home.includes(`去 AI 味的 ${data.claims.length} 条说法`));
   assert(read('public/sitemap.xml').includes('<loc>https://writetaste.com/ai-taste/claims</loc>'));
   const { unit, ...rest } = data;
   JSON.stringify(rest, (key, value) => { assert(typeof value !== 'string' || value.length <= 60, value); return value; });
+});
+test('the homepage and README quote the same figures as the checked data', () => {
+  const { claims, ruleSets } = JSON.parse(read('public/ai-taste/claims.json')), home = read('public/index.html'), readme = read('README.md');
+  const rows = [...home.matchAll(/<li>\s*<h3><a href="\.\/ai-taste\/claims\.html#(\w+)">[\s\S]+?<\/li>/g)];
+  assert.equal(rows.length, 3);
+  for (const [row, id] of rows) {
+    const { share } = claims.find(claim => claim.id === id);
+    assert.deepEqual([...row.matchAll(/<b>(.+?)<\/b>/g)].map(x => x[1]), [percent(share.human), percent(share.ai)], id);
+    const [human, ai] = [...row.matchAll(/width:([\d.]+)%/g)].map(x => Number(x[1]));
+    assert(Math.abs(human - share.human * 3) <= 1.5 && Math.abs(ai - share.ai * 3) <= 1.5, id + ' 的横条长度和数字对不上');
+  }
+  for (const text of [home, readme]) assert.deepEqual([...new Set([...text.matchAll(/(\d+) 条(?:常见)?说法/g)].map(x => Number(x[1])))], [claims.length]);
+  assert(readme.includes(`${Object.keys(ruleSets).length} 个规则库`));
 });
