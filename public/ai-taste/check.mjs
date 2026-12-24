@@ -55,7 +55,7 @@ const find = (lines, { pattern }) => lines.flatMap(line => [...line.text.matchAl
   return { start: line.at[match.index], end: line.at[last] + 1 };
 }));
 
-const dense = (count, han, { atLeast, every }) => count >= Math.max(atLeast, han / every);
+export const dense = (count, han, { atLeast, every }) => count >= Math.max(atLeast, han / every);
 
 export function checkText(text) {
   const lines = bodyLines(text), han = lines.reduce((sum, line) => sum + line.han, 0);

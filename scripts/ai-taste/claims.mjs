@@ -58,5 +58,5 @@ export const CLAIMS = [
 
 // 误伤对照。流行说法是查完以后挑的六样，用来说明“见词就删”会怎样，不是某一家的规则。
 export const POPULAR = [/—+/g, /其实/g, /此外|另外/g, /首先|其次/g, /被/g, /赋能|闭环|抓手|底层逻辑/g];
-// 和 writetaste-edit 的对照表一致：出现两种，或同一种出现两次，才动。
+// 和 writetaste-edit 的对照表、粘贴检查一致。出现多少才动，用 check.mjs 的 HABIT_LINE。
 export const HABITS = [/(?:不是|并非)[^。！？\n]{1,40}而是/g, /不仅[^。！？\n]{1,40}(?:更|还|也)/g, /核心/g, /维度/g];

@@ -2,7 +2,7 @@
 import { clearlyMore, rate } from './stats.mjs';
 import { MIN_HAN, hanCount } from './sources.mjs';
 import { CHECKED, CLAIMS, HABITS, POPULAR, RULE_SETS } from './claims.mjs';
-import { MIN_HAN as CHECK_HAN, checkText, isBody } from '../../public/ai-taste/check.mjs';
+import { HABIT_LINE, MIN_HAN as CHECK_HAN, checkText, dense, isBody } from '../../public/ai-taste/check.mjs';
 
 const SETS = ['human', 'human-same', '2023', '2025'];
 const FAMILIES = ['Claude', 'GPT', 'Gemini', 'DeepSeek', 'Qwen', 'Grok', 'Mistral', 'Llama'];
@@ -97,7 +97,7 @@ export function checkClaims(docs) {
     };
   });
   const popular = doc => POPULAR.some(pattern => times(doc, pattern));
-  const habits = doc => { const counts = HABITS.map(pattern => times(doc, pattern)); return counts.filter(Boolean).length >= 2 || counts.some(count => count >= 2); };
+  const habits = doc => dense(HABITS.reduce((sum, pattern) => sum + times(doc, pattern), 0), hanCount(doc.text), HABIT_LINE);
   const dates = ai.map(doc => doc.date).sort();
   return {
     checked: CHECKED, unit: 'share 是 300 到 1500 字的回答里出现过的百分比；similar 是 200 到 600 字的回答每万字出现的次数，rhythm 是句长离散度',
