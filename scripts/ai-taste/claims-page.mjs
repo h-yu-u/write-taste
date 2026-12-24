@@ -108,7 +108,7 @@ ${groups.map(group => `
       <ul class="rules">${rules.map(repo => `<li><a href="https://github.com/${repo}">${repo}</a></li>`).join('')}</ul>
       <p>其中 lieflat-less-ai-tone 做过同题对照研究，更早指出“赋能”和“首先、其次”区分不了现在的 AI。句子长短这条和它的结论相反：它的同题复测没测出差别，我们测出 AI 更齐。题材和模型都不同，两种结果都先记着。</p></details>
       <p class="fine">只公布统计数字：<a href="./claims.json">下载数据</a> · <a href="https://github.com/h-yu-u/write-taste/tree/main/scripts/ai-taste">统计代码</a></p>
-      <p><a class="text-link" href="../#top">用 WriteTaste 改自己的稿子 →</a></p>
+      <p><a class="text-link" href="./check.html">查查自己的稿子 →</a></p>
     </section>`,
   });
 }

@@ -26,6 +26,52 @@
    "ai": 29.8
   }
  },
+ "check": {
+  "human": 5.9,
+  "ai": 41.1,
+  "samples": {
+   "human": 2117,
+   "ai": 2162
+  },
+  "lengths": [
+   {
+    "min": 300,
+    "human": 5.8,
+    "ai": 36.4,
+    "samples": {
+     "human": 990,
+     "ai": 1344
+    }
+   },
+   {
+    "min": 600,
+    "human": 6.4,
+    "ai": 48.7,
+    "samples": {
+     "human": 706,
+     "ai": 645
+    }
+   },
+   {
+    "min": 1500,
+    "human": 5.8,
+    "ai": 51.9,
+    "samples": {
+     "human": 274,
+     "ai": 131
+    }
+   },
+   {
+    "min": 3000,
+    "human": 4.1,
+    "ai": 40.5,
+    "samples": {
+     "human": 147,
+     "ai": 42
+    }
+   }
+  ]
+ },
  "ruleSets": {
   "HW": "KKKKhazix/human-writing",
   "QA": "LifelongLazyLearner/qu-ai-wei",

@@ -9,9 +9,9 @@
 **拿真人和 AI 的回答逐条核对常见说法，再让你已有的 Agent 按结论改稿。**<br>
 真人也常写「其实」「此外」，见词就删，删掉的可能是你自己的话。
 
-**[官网](https://writetaste.com/)** · **[说法查证](https://writetaste.com/ai-taste/claims)** · **[月报](https://writetaste.com/ai-taste/2026-12)** · **[安装 Skills](#安装-skills)** · **[文档](docs/README.md)** · **[参与贡献](CONTRIBUTING.md)**
+**[官网](https://writetaste.com/)** · **[检查稿子](https://writetaste.com/ai-taste/check)** · **[说法查证](https://writetaste.com/ai-taste/claims)** · **[月报](https://writetaste.com/ai-taste/2026-12)** · **[安装 Skills](#安装-skills)** · **[文档](docs/README.md)** · **[参与贡献](CONTRIBUTING.md)**
 
-<img src="docs/assets/writetaste-home.jpg" width="900" alt="WriteTaste 官网首屏。左侧是「如何去 AI 味？」和「哪些该改，先查证再动手」，下方是安装命令；右侧的编辑手记先由作者补充一件真事，再用这个细节代替抽象评价。">
+<img src="docs/assets/writetaste-home.jpg" width="900" alt="WriteTaste 官网首屏。左侧是「如何去 AI 味？」和「哪些该改，先查证再动手」，下方是检查稿子的入口和安装命令；右侧的编辑手记先由作者补充一件真事，再用这个细节代替抽象评价。">
 
 </div>
 
@@ -20,6 +20,7 @@
 中文去 AI 味的规则库各说各的：有的让删「其实」，有的让删破折号。我们把 13 个规则库里至少 4 家明确表态的 31 条说法收在一起，拿 ChatGPT 发布前的真人回答和 2025 年的 AI 回答逐条核对，分成值得改、别当 AI 味删、很少见、说不准和测不了。
 
 - 结论在[说法查证页](https://writetaste.com/ai-taste/claims)，改稿 Skill 按[同一份结论](skills/writetaste-edit/references/ai-habits.md)动手。
+- 不装也能用：把稿子贴进[粘贴检查](https://writetaste.com/ai-taste/check)，看先改哪里、哪些别删。它在浏览器里运行，稿子不上传，不打分，也不判断是不是 AI 写的。
 - 数据来源、算法和复算命令在[这份说明](docs/ai-taste.md)里。登记错了或算错了，请提 Issue。
 - 数字是一大批稿子的平均，不能用来判断某一篇是不是 AI 写的。2025 年之后的模型还没有测。
 
