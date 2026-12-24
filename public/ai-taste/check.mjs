@@ -30,8 +30,10 @@ export const MIN_HAN = 300;
 export const hanCount = text => (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
 
 // 只数正文：标题、列表、表格、引用和短行不算。AI 爱用列表，算进去就成了比排版。
+// “2.5 倍”和“一、二线城市”这样开头的是正文；“2.5 某某”多半是小标题的编号，照样不算。
+const AMOUNT = /^\d+\.\d+\s?(?:[倍万亿%％]|小时|分钟|公里|公斤)|^(?:一、二|二、三|三、四|四、五|五、六|六、七|七、八|八、九|九、十)/;
 const MARKUP = /^(#|[-*+•·]\s|\d+[.、)）]|[（(]?[一二三四五六七八九十]+[、)）]|\||>|\*\*[^*]+\*\*[：:]?$)/;
-export const isBody = line => !MARKUP.test(line.trim()) && hanCount(line) >= 15;
+export const isBody = line => (AMOUNT.test(line.trim()) || !MARKUP.test(line.trim())) && hanCount(line) >= 15;
 
 // 代码块从单独一行的 ``` 开始，到至少一样长的 ``` 结束。同一行里就收尾的不是代码块，否则后面的正文会全被跳过。
 const FENCE = /^(`{3,})([^`]*)$/;

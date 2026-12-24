@@ -2,7 +2,7 @@
  "checked": "2026-12-24",
  "unit": "share 是 300 到 1500 字的回答里出现过的百分比；similar 是 200 到 600 字的回答每万字出现的次数，rhythm 是句长离散度",
  "samples": {
-  "human": 1696,
+  "human": 2134,
   "ai": 1989,
   "models": 51,
   "dates": [
@@ -12,17 +12,17 @@
   "similar": {
    "2023": 1888,
    "2025": 2549,
-   "human": 958,
+   "human": 1276,
    "human-same": 888
   }
  },
  "touched": {
   "popular": {
-   "human": 72.4,
+   "human": 73.4,
    "ai": 61
   },
   "habits": {
-   "human": 1.7,
+   "human": 1.6,
    "ai": 22.2
   }
  },
@@ -30,7 +30,7 @@
   "human": 5.9,
   "ai": 41.1,
   "samples": {
-   "human": 2117,
+   "human": 2687,
    "ai": 2162
   },
   "lengths": [
@@ -39,34 +39,34 @@
     "human": 5.8,
     "ai": 36.4,
     "samples": {
-     "human": 990,
+     "human": 1190,
      "ai": 1344
     }
    },
    {
     "min": 600,
-    "human": 6.4,
+    "human": 6.1,
     "ai": 48.7,
     "samples": {
-     "human": 706,
+     "human": 944,
      "ai": 645
     }
    },
    {
     "min": 1500,
-    "human": 5.8,
+    "human": 6.2,
     "ai": 51.9,
     "samples": {
-     "human": 274,
+     "human": 370,
      "ai": 131
     }
    },
    {
     "min": 3000,
-    "human": 4.1,
+    "human": 4.4,
     "ai": 40.5,
     "samples": {
-     "human": 147,
+     "human": 183,
      "ai": 42
     }
    }
@@ -109,12 +109,12 @@
    },
    "verdict": "成立",
    "views": [
-    "成立",
+    "看模型",
     "成立",
     "成立"
    ],
    "share": {
-    "human": 7.2,
+    "human": 7.5,
     "ai": 18.4
    },
    "similar": {
@@ -129,9 +129,9 @@
      "high": 4.73
     },
     "human": {
-     "value": 1.09,
-     "low": 0.74,
-     "high": 1.44
+     "value": 1.19,
+     "low": 0.86,
+     "high": 1.51
     },
     "human-same": {
      "value": 1.39,
@@ -166,7 +166,7 @@
     "成立"
    ],
    "share": {
-    "human": 6.4,
+    "human": 6.6,
     "ai": 22.5
    },
    "similar": {
@@ -181,9 +181,9 @@
      "high": 5.09
     },
     "human": {
-     "value": 1.06,
-     "low": 0.71,
-     "high": 1.41
+     "value": 0.89,
+     "low": 0.61,
+     "high": 1.16
     },
     "human-same": {
      "value": 0.59,
@@ -219,7 +219,7 @@
     "偏弱"
    ],
    "share": {
-    "human": 11.9,
+    "human": 12,
     "ai": 32
    },
    "atLeast": 3,
@@ -235,9 +235,9 @@
      "high": 41.48
     },
     "human": {
-     "value": 9.69,
-     "low": 7.65,
-     "high": 11.74
+     "value": 9.82,
+     "low": 8.15,
+     "high": 11.5
     },
     "human-same": {
      "value": 28.95,
@@ -270,7 +270,7 @@
     "偏弱"
    ],
    "share": {
-    "human": 10.1,
+    "human": 9.3,
     "ai": 49.7
    },
    "similar": {
@@ -316,7 +316,7 @@
     "成立"
    ],
    "share": {
-    "human": 42.5,
+    "human": 44.7,
     "ai": 8.9
    },
    "similar": {
@@ -331,9 +331,9 @@
      "high": 3.1
     },
     "human": {
-     "value": 19.25,
-     "low": 17.21,
-     "high": 21.29
+     "value": 19.64,
+     "low": 17.89,
+     "high": 21.39
     },
     "human-same": {
      "value": 6.45,
@@ -359,12 +359,12 @@
    },
    "verdict": "成立",
    "views": [
-    "偏弱",
-    "偏弱",
+    "成立",
+    "成立",
     "成立"
    ],
    "share": {
-    "human": 21.6,
+    "human": 22.1,
     "ai": 49.2
    },
    "atLeast": 3,
@@ -380,9 +380,9 @@
      "high": 79.8
     },
     "human": {
-     "value": 24.98,
-     "low": 20.79,
-     "high": 29.17
+     "value": 26.44,
+     "low": 22.75,
+     "high": 30.13
     },
     "human-same": {
      "value": 22.24,
@@ -412,7 +412,7 @@
     "成立"
    ],
    "share": {
-    "human": 22,
+    "human": 23,
     "ai": 40.1
    },
    "atLeast": 3,
@@ -428,9 +428,9 @@
      "high": 64.24
     },
     "human": {
-     "value": 30.49,
-     "low": 26.14,
-     "high": 34.84
+     "value": 29.59,
+     "low": 26.09,
+     "high": 33.1
     },
     "human-same": {
      "value": 14.4,
@@ -453,14 +453,14 @@
      "QA"
     ]
    },
-   "verdict": "成立",
+   "verdict": "看模型",
    "views": [
     "分不出",
-    "成立",
-    "成立"
+    "看模型",
+    "看模型"
    ],
    "share": {
-    "human": 6.5,
+    "human": 7.1,
     "ai": 12.3
    },
    "similar": {
@@ -475,16 +475,25 @@
      "high": 2.55
     },
     "human": {
-     "value": 1.03,
-     "low": 0.68,
-     "high": 1.39
+     "value": 1.15,
+     "low": 0.83,
+     "high": 1.46
     },
     "human-same": {
      "value": 0.88,
      "low": 0.53,
      "high": 1.23
     }
-   }
+   },
+   "loud": [
+    "Gemini",
+    "Qwen",
+    "Llama"
+   ],
+   "quiet": [
+    "Claude",
+    "DeepSeek"
+   ]
   },
   {
    "id": "sum",
@@ -511,7 +520,7 @@
     "成立"
    ],
    "share": {
-    "human": 6.3,
+    "human": 6.8,
     "ai": 9.7
    },
    "similar": {
@@ -526,9 +535,9 @@
      "high": 3.05
     },
     "human": {
-     "value": 1.26,
-     "low": 0.89,
-     "high": 1.63
+     "value": 1.25,
+     "low": 0.91,
+     "high": 1.59
     },
     "human-same": {
      "value": 0.26,
@@ -570,9 +579,9 @@
      "high": 1.48
     },
     "human": {
-     "value": 0.54,
-     "low": 0.3,
-     "high": 0.79
+     "value": 0.56,
+     "low": 0.35,
+     "high": 0.77
     },
     "human-same": {
      "value": 0.18,
@@ -609,7 +618,7 @@
     "成立"
    ],
    "share": {
-    "human": 1.2,
+    "human": 1.4,
     "ai": 2.7
    },
    "similar": {
@@ -624,9 +633,9 @@
      "high": 0.96
     },
     "human": {
-     "value": 0.09,
-     "low": 0,
-     "high": 0.18
+     "value": 0.11,
+     "low": 0.01,
+     "high": 0.2
     },
     "human-same": {
      "value": 0.26,
@@ -662,7 +671,7 @@
     "成立"
    ],
    "share": {
-    "human": 0.3,
+    "human": 0.2,
     "ai": 2
    },
    "similar": {
@@ -677,9 +686,9 @@
      "high": 0.33
     },
     "human": {
-     "value": 0.03,
+     "value": 0.02,
      "low": 0,
-     "high": 0.08
+     "high": 0.06
     },
     "human-same": {
      "value": 0.04,
@@ -707,14 +716,14 @@
      "LF"
     ]
    },
-   "verdict": "少见",
+   "verdict": "不稳",
    "views": [
     "成立",
     "成立",
-    "成立"
+    "分不出"
    ],
    "share": {
-    "human": 0,
+    "human": 0.1,
     "ai": 0.8
    },
    "similar": {
@@ -729,9 +738,9 @@
      "high": 0.18
     },
     "human": {
-     "value": 0,
+     "value": 0.02,
      "low": 0,
-     "high": 0
+     "high": 0.06
     },
     "human-same": {
      "value": 0,
@@ -760,7 +769,7 @@
     "成立"
    ],
    "share": {
-    "human": 0.8,
+    "human": 0.7,
     "ai": 2.7
    },
    "similar": {
@@ -775,9 +784,9 @@
      "high": 0.57
     },
     "human": {
-     "value": 0.11,
+     "value": 0.09,
      "low": 0,
-     "high": 0.23
+     "high": 0.17
     },
     "human-same": {
      "value": 0,
@@ -804,7 +813,7 @@
     "成立"
    ],
    "share": {
-    "human": 0.6,
+    "human": 0.7,
     "ai": 3
    },
    "similar": {
@@ -819,9 +828,9 @@
      "high": 1.02
     },
     "human": {
-     "value": 0.03,
+     "value": 0.06,
      "low": 0,
-     "high": 0.08
+     "high": 0.14
     },
     "human-same": {
      "value": 0.07,
@@ -853,7 +862,7 @@
     "反了"
    ],
    "share": {
-    "human": 25.2,
+    "human": 27.3,
     "ai": 7.1
    },
    "similar": {
@@ -868,9 +877,9 @@
      "high": 2.09
     },
     "human": {
-     "value": 6.54,
-     "low": 5.5,
-     "high": 7.59
+     "value": 6.5,
+     "low": 5.62,
+     "high": 7.38
     },
     "human-same": {
      "value": 4.14,
@@ -914,9 +923,9 @@
      "high": 4.59
     },
     "human": {
-     "value": 6.6,
-     "low": 5.58,
-     "high": 7.61
+     "value": 6.54,
+     "low": 5.67,
+     "high": 7.41
     },
     "human-same": {
      "value": 9.09,
@@ -946,7 +955,7 @@
     "过时了"
    ],
    "share": {
-    "human": 13.6,
+    "human": 13.7,
     "ai": 5.4
    },
    "similar": {
@@ -961,9 +970,9 @@
      "high": 1.08
     },
     "human": {
-     "value": 3.13,
-     "low": 2.53,
-     "high": 3.73
+     "value": 3,
+     "low": 2.48,
+     "high": 3.52
     },
     "human-same": {
      "value": 2.16,
@@ -998,7 +1007,7 @@
     "分不出"
    ],
    "share": {
-    "human": 15.2,
+    "human": 15.7,
     "ai": 23.6
    },
    "similar": {
@@ -1013,9 +1022,9 @@
      "high": 7.58
     },
     "human": {
-     "value": 5.79,
-     "low": 4.08,
-     "high": 7.51
+     "value": 5.31,
+     "low": 3.95,
+     "high": 6.67
     },
     "human-same": {
      "value": 1.72,
@@ -1047,7 +1056,7 @@
     "分不出"
    ],
    "share": {
-    "human": 46.5,
+    "human": 46.4,
     "ai": 40.4
    },
    "similar": {
@@ -1062,9 +1071,9 @@
      "high": 15.59
     },
     "human": {
-     "value": 15.52,
-     "low": 13.77,
-     "high": 17.26
+     "value": 14.66,
+     "low": 13.18,
+     "high": 16.14
     },
     "human-same": {
      "value": 17.22,
@@ -1096,7 +1105,7 @@
     "分不出"
    ],
    "share": {
-    "human": 20.5,
+    "human": 20.3,
     "ai": 27.1
    },
    "similar": {
@@ -1111,9 +1120,9 @@
      "high": 8.27
     },
     "human": {
-     "value": 3.45,
-     "low": 2.65,
-     "high": 4.26
+     "value": 3.7,
+     "low": 2.85,
+     "high": 4.56
     },
     "human-same": {
      "value": 14,
@@ -1143,7 +1152,7 @@
     "分不出"
    ],
    "share": {
-    "human": 2.5,
+    "human": 2.3,
     "ai": 4.4
    },
    "similar": {
@@ -1159,8 +1168,8 @@
     },
     "human": {
      "value": 0.17,
-     "low": 0.01,
-     "high": 0.33
+     "low": 0.04,
+     "high": 0.31
     },
     "human-same": {
      "value": 1.69,
@@ -1191,7 +1200,7 @@
     "偏弱"
    ],
    "share": {
-    "human": 44.6,
+    "human": 45.2,
     "ai": 46.1
    },
    "similar": {
@@ -1206,9 +1215,9 @@
      "high": 27.82
     },
     "human": {
-     "value": 13.14,
-     "low": 11.56,
-     "high": 14.71
+     "value": 13.53,
+     "low": 12.17,
+     "high": 14.9
     },
     "human-same": {
      "value": 18.03,
@@ -1243,7 +1252,7 @@
     "分不出"
    ],
    "share": {
-    "human": 13.7,
+    "human": 14,
     "ai": 8.4
    },
    "similar": {
@@ -1258,9 +1267,9 @@
      "high": 1.86
     },
     "human": {
-     "value": 3.59,
-     "low": 2.81,
-     "high": 4.36
+     "value": 3.6,
+     "low": 2.94,
+     "high": 4.27
     },
     "human-same": {
      "value": 2.2,
@@ -1294,7 +1303,7 @@
     "反了"
    ],
    "share": {
-    "human": 45.7,
+    "human": 46.9,
     "ai": 22.5
    },
    "similar": {
@@ -1309,9 +1318,9 @@
      "high": 11.6
     },
     "human": {
-     "value": 27.28,
-     "low": 23.97,
-     "high": 30.58
+     "value": 26.49,
+     "low": 23.74,
+     "high": 29.23
     },
     "human-same": {
      "value": 14.47,
@@ -1339,14 +1348,14 @@
      "LF"
     ]
    },
-   "verdict": "不稳",
+   "verdict": "看模型",
    "views": [
     "分不出",
-    "成立",
+    "看模型",
     "看模型"
    ],
    "share": {
-    "human": 10.1,
+    "human": 10.9,
     "ai": 12.8
    },
    "similar": {
@@ -1361,9 +1370,9 @@
      "high": 3.94
     },
     "human": {
-     "value": 1.41,
-     "low": 1,
-     "high": 1.82
+     "value": 1.66,
+     "low": 1.28,
+     "high": 2.05
     },
     "human-same": {
      "value": 2.13,
@@ -1401,7 +1410,7 @@
     "分不出"
    ],
    "share": {
-    "human": 64.5,
+    "human": 66.6,
     "ai": 52.2
    },
    "similar": {
@@ -1416,9 +1425,9 @@
      "high": 41.96
     },
     "human": {
-     "value": 69.55,
-     "low": 63.45,
-     "high": 75.65
+     "value": 69.68,
+     "low": 64.5,
+     "high": 74.85
     },
     "human-same": {
      "value": 30.49,
@@ -1446,7 +1455,7 @@
     "分不出"
    ],
    "share": {
-    "human": 0.3,
+    "human": 0.5,
     "ai": 1
    },
    "similar": {
@@ -1461,9 +1470,9 @@
      "high": 0.19
     },
     "human": {
-     "value": 0.03,
+     "value": 0.09,
      "low": 0,
-     "high": 0.08
+     "high": 0.17
     },
     "human-same": {
      "value": 0.07,
@@ -1490,10 +1499,10 @@
    "views": [
     "看模型",
     "看模型",
-    "看模型"
+    "成立"
    ],
    "share": {
-    "human": 2.7,
+    "human": 2.5,
     "ai": 4.1
    },
    "similar": {
@@ -1508,9 +1517,9 @@
      "high": 1.28
     },
     "human": {
-     "value": 0.57,
-     "low": 0.31,
-     "high": 0.84
+     "value": 0.45,
+     "low": 0.25,
+     "high": 0.66
     },
     "human-same": {
      "value": 0.22,

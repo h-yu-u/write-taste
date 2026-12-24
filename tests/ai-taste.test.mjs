@@ -99,6 +99,10 @@ test('body text drops headings, lists, tables, code and short lines', () => {
   assert.equal(bodyText(`# 标题也写得很长很长很长很长很长\n${kept}\n- 列表里的一项，写得再长也不算正文内容\n1. 编号列表里的一项，写得再长也不算\n| 表格 | 里的内容写得再长也不算正文 |\n短行\n\`\`\`\n代码里的注释写得再长也不算正文内容\n\`\`\``), kept);
   assert.equal(bodyText('这一段里有**加粗**，只去掉星号，文字全部留下来。'), '这一段里有加粗，只去掉星号，文字全部留下来。');
 });
+test('a paragraph opening with an amount is body text, numbered items and headings are not', () => {
+  for (const line of ['2.5 倍速看完这门课以后我发现自己什么都没有记住。', '一、二线城市的房价在过去几年里变化其实很大。', '三、四年前我们也讨论过一模一样的问题没有结果。']) assert.equal(bodyText(line), line);
+  for (const line of ['1.先把手机放到客厅充电然后再去洗漱睡觉吧。', '2.5 内容营销和搜索引擎优化的具体执行步骤说明', '一、先把手机放到客厅充电然后再去洗漱睡觉吧。', '一、三个原因让我决定把手机放到客厅里面充电。', '（二）先把手机放到客厅充电然后再去洗漱睡觉。']) assert.equal(bodyText(line), '');
+});
 test('a claim holds only when AI beats both human samples', () => {
   assert.equal(judge(sets(1, 1, 1, 4), {}, {}).verdict, '成立');
   assert.equal(judge(sets(1, 3, 1, 4), {}, {}).verdict, '偏弱');
@@ -215,4 +219,13 @@ test('the edit skill draws the same line as the paste check', () => {
   assert.deepEqual([lines['前四种合起来'], lines['一口气并列三项'], lines['引号']], [line(HABIT_LINE), pile('three'), pile('quote')]);
   for (const han of [1500, 3000]) assert(skill.includes(`${han} 字${han === 1500 ? '的稿子合起来' : ''}要有 ${han / HABIT_LINE.every} 次`), han + ' 字的例子算错了');
   assert(skill.includes(`真人稿约 ${percent(touched.habits.human)} 会被碰到，AI 稿约 ${percent(touched.habits.ai)}`));
+});
+test('the edit skill quotes the same shares and sample sizes as the checked data', () => {
+  const skill = read('skills/writetaste-edit/references/ai-habits.md'), { claims, samples } = JSON.parse(read('public/ai-taste/claims.json'));
+  const rows = { '不是 A，而是 B': 'notbut', '不仅 A，更（还、也）B': 'notonly', '一口气并列三项以上，有 3 处以上的稿子': 'three', '引号，有 3 处以上的稿子': 'quote', '冒号，有 3 处以上的稿子': 'colon', '其实': 'actually', '句尾「吧、呢、啊、嘛」': 'spoken', '一句里好几个「的」': 'de', '此外、另外': 'besides', '首先、其次': 'first', '「被」字句': 'passive', '破折号': 'dash' };
+  for (const [label, id] of Object.entries(rows)) {
+    const { share } = claims.find(claim => claim.id === id);
+    assert(skill.includes(`\n| ${label} | ${percent(share.human)} | ${percent(share.ai)} |`), label);
+  }
+  for (const text of [`真人 ${samples.human.toLocaleString('en-US')} 篇`, `AI ${samples.ai.toLocaleString('en-US')} 篇`]) assert(skill.includes(text), text);
 });

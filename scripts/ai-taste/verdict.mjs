@@ -88,12 +88,13 @@ export function checkClaims(docs) {
       const sets = Object.fromEntries(SETS.map(set => [set, measureSet(view[set], claim)]));
       return { sets, ...judge(sets, Object.fromEntries(FAMILIES.map(name => [name, measureSet(view['2025'].filter(doc => doc.family === name), claim)])), claim) };
     });
-    const last = seen[2], rare = claim.less || claim.even ? Infinity : last.sets['2025'].value;
+    const last = seen[2], split = seen.findLast(view => view.verdict === '看模型'), rare = claim.less || claim.even ? Infinity : last.sets['2025'].value;
+    const verdict = settle(seen.map(view => view.verdict), rare);
     return {
-      ...base, verdict: settle(seen.map(view => view.verdict), rare), views: seen.map(view => view.verdict),
+      ...base, verdict, views: seen.map(view => view.verdict),
       share: { human: percent(human, shows(claim)), ai: percent(ai, shows(claim)) }, ...(claim.atLeast && { atLeast: claim.atLeast }),
       similar: Object.fromEntries(SETS.map(set => [set, Object.fromEntries(Object.entries(last.sets[set]).map(([key, value]) => [key, round(value)]))])),
-      ...(last.verdict === '看模型' && { loud: last.loud, quiet: last.quiet }),
+      ...(split && verdict === '看模型' && { loud: split.loud, quiet: split.quiet }),
     };
   });
   const popular = doc => POPULAR.some(pattern => times(doc, pattern));

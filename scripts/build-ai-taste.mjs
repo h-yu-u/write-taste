@@ -77,7 +77,7 @@ function loadDocs() {
     const folder = join(cache, source.id);
     if (!existsSync(folder)) throw new Error(`缺少 ${source.id}，先运行 collect`);
     const missing = segments(source).filter(job => !existsSync(job.path)).length;
-    if (missing) console.error(`注意：${source.id} 还缺 ${missing} 段，统计结果会偏。再运行一次 collect 补齐后再发布`);
+    if (missing) throw new Error(`${source.id} 还缺 ${missing} 段，统计结果会偏。再运行一次 collect 补齐`);
     return readdirSync(folder).filter(name => name.endsWith('.json')).sort((a, b) => parseInt(a) - parseInt(b)).flatMap(name => JSON.parse(readFileSync(join(folder, name), 'utf8')));
   });
   return dropRepeats(docs);
