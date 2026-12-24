@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { HUMAN_BEFORE, agentDocs, arenaDocs, dropRepeats, familyOf, hc3Docs, zhihuDocs } from '../scripts/ai-taste/sources.mjs';
 import { clearlyMore, falseAlarms, phrases, random, rate, verbalTics } from '../scripts/ai-taste/stats.mjs';
 import { renderPage } from '../scripts/ai-taste/page.mjs';
-import { CLAIMS, RULE_SETS } from '../scripts/ai-taste/claims.mjs';
+import { CLAIMS, HABITS as CHECKED_HABITS, RULE_SETS } from '../scripts/ai-taste/claims.mjs';
 import { bodyText, judge, settle, unevenness } from '../scripts/ai-taste/verdict.mjs';
 import { percent, renderClaims } from '../scripts/ai-taste/claims-page.mjs';
+import { renderCheck } from '../scripts/ai-taste/check-page.mjs';
+import { HABITS, KEEP, PILES, checkText, excerpt } from '../public/ai-taste/check.mjs';
 
 const file = path => fileURLToPath(new URL('../' + path, import.meta.url));
 const read = path => readFileSync(file(path), 'utf8');
@@ -153,4 +155,49 @@ test('the homepage and README quote the same figures as the checked data', () =>
   }
   for (const text of [home, readme]) assert.deepEqual([...new Set([...text.matchAll(/(\d+) 条(?:常见)?说法/g)].map(x => Number(x[1])))], [claims.length]);
   assert(readme.includes(`${Object.keys(ruleSets).length} 个规则库`));
+});
+
+// 每句 21 个字，不含任何要查的写法。
+const plain = count => '昨天下午我们在楼下的小店里坐了很久才回家去。\n'.repeat(count);
+
+test('the paste check counts exactly what was verified', () => {
+  const source = id => CLAIMS.find(claim => claim.id === id).pattern.source;
+  assert.deepEqual(HABITS.map(rule => rule.pattern.source), CHECKED_HABITS.map(pattern => pattern.source));
+  for (const rule of [...PILES, ...KEEP]) assert.equal(rule.pattern.source, source(rule.id), rule.id);
+  const { claims } = JSON.parse(read('public/ai-taste/claims.json'));
+  for (const { id } of KEEP) {
+    const { verdict, share } = claims.find(claim => claim.id === id);
+    assert(['反了', '过时了', '分不出'].includes(verdict) || share.human > share.ai, id + ' 不该劝人留着');
+  }
+});
+test('the paste check needs repetition, and the line rises with length', () => {
+  const once = '这件事的核心在于每天都要留出一点安静的时间。\n', twice = once + '我们可以从两个维度来看这个问题到底出在哪里。\n';
+  assert.deepEqual(checkText(plain(10) + once).fix, []);
+  assert.deepEqual(checkText(plain(10) + once).few, [{ label: '核心', count: 1 }]);
+  assert.deepEqual(checkText(plain(10) + twice).fix.map(rule => rule.id), ['core', 'dimension']);
+  assert.deepEqual(checkText(plain(60) + twice).fix, []);
+  const quotes = '他说这就是所谓的“成长”，也是大家说的“格局”。\n';
+  assert.deepEqual(checkText(quotes.repeat(3)).fix, []);
+  assert.deepEqual(checkText(quotes.repeat(4)).fix.map(rule => [rule.id, rule.hits.length]), [['quote', 8]]);
+});
+test('the paste check skips non-body lines and points at the original text', () => {
+  const text = '# 这个标题里写了核心和维度不过标题本来就不该算进去\r\n- 列表里的核心也不应该被算进去因为它不是正文内容\n```\n代码块里的核心和维度同样不应该被算进去才对吧\n```\n　　这**不是**技术上的问题，**而是**大家愿不愿意开口的问题，其实很简单。\r\n这件事的**核心**在于有没有人愿意先把话说出来。';
+  const { fix, keep } = checkText(text);
+  assert.deepEqual(fix.flatMap(rule => rule.hits.map(hit => text.slice(hit.start, hit.end))), ['不是**技术上的问题，**而是', '核心']);
+  assert.deepEqual(keep, [{ label: '其实', count: 1 }]);
+  assert.deepEqual(excerpt(text, fix[0].hits[0]), ['这', '不是技术上的问题，而是', '大家愿不愿意开口的问题，其实很简…']);
+  assert.deepEqual(excerpt('他说这叫“成长”。', { start: 4, end: 5 }), ['他说这叫', '“成长”', '']);
+  assert.deepEqual(checkText(''), { han: 0, fix: [], few: [], keep: [] });
+});
+test('the paste check page matches its data and keeps the draft in the browser', () => {
+  const data = JSON.parse(read('public/ai-taste/claims.json')), html = read('public/ai-taste/check.html');
+  assert.equal(html, renderCheck(data, read('public/index.html')));
+  assert.equal(data.check.lengths.length, 4);
+  for (const { min, human, ai } of data.check.lengths) assert(human <= 10 && ai >= human * 4, min + ' 字起的误伤太高');
+  for (const [, path] of html.matchAll(/(?:href|src)="(\.\.?\/[^"#]*)/g)) assert(existsSync(fileURLToPath(new URL(path, new URL('../public/ai-taste/', import.meta.url)))), path);
+  const page = read('public/ai-taste/check-page.js');
+  for (const id of page.match(/= \[('draft'.+?)\]\.map/)[1].match(/\w+/g)) assert(html.includes(`id="${id}"`), id);
+  for (const code of [page, read('public/ai-taste/check.mjs')]) assert.doesNotMatch(code, /fetch|XMLHttp|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|innerHTML|https?:/);
+  assert.deepEqual(checkText(page.match(/SAMPLE = `([^`]+)`/)[1]).fix.map(rule => rule.id), HABITS.map(rule => rule.id));
+  assert(read('public/sitemap.xml').includes('<loc>https://writetaste.com/ai-taste/check</loc>'));
 });

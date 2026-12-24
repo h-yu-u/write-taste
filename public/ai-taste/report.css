@@ -70,3 +70,30 @@
  .families>div{grid-template-columns:1fr;gap:.45rem}
  .families dt small{display:inline;margin-left:.6rem}
 }
+/* 粘贴检查。输入框字号不小于 16px，否则 iPhone 会自动放大页面。 */
+.checker{padding-bottom:clamp(1.7rem,4vw,2.6rem)}
+.checker textarea,.checker .ruler{padding:.9rem 1rem;font:1rem/1.75 var(--sans)}
+.checker textarea{display:block;width:100%;min-height:11rem;border:1px solid var(--rule);border-radius:4px;background:var(--panel);color:var(--ink);resize:vertical}
+.checker .ruler{position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word}
+.checker textarea::placeholder{color:var(--muted);opacity:1}
+.checker textarea:focus-visible,.checker button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.checker textarea::selection{background:var(--accent);color:var(--on)}
+.checker button{border:0;font-family:inherit;font-size:1rem;cursor:pointer}
+.checker .actions{margin:1rem 0 0}
+.checker .button{min-width:7rem}
+.checker button.text-link{padding:0;background:none}
+.checker #result{margin-top:1.8rem;scroll-margin-top:1rem}
+.checker h2{margin:0}
+.checker .fine{margin-top:.3rem}
+.checker #keep{margin:1rem 0 .3rem}
+.checker #next{margin:0}
+.finds{list-style:none;margin:1rem 0 0;padding:0}
+.finds>li{padding:.8rem 0;border-top:1px solid var(--line)}
+.finds>li:last-child{border-bottom:1px solid var(--line)}
+.finds h3{margin:0}
+.finds small{margin-left:.6rem;color:var(--muted);font:400 .875rem/1 var(--sans)}
+.finds p{margin:.1rem 0 .4rem;color:var(--muted)}
+.finds ul{list-style:none;margin:0;padding:0}
+.finds button{display:block;width:100%;min-height:44px;padding:.45rem .7rem;border-left:2px solid var(--line);background:none;color:var(--ink);line-height:1.6;text-align:left}
+.finds button:hover{border-left-color:var(--accent);background:var(--wash)}
+.finds summary{cursor:pointer;min-height:44px;padding-block:.6rem;color:var(--accent);font-weight:650}

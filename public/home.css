@@ -122,10 +122,11 @@ h3{font-size:1.55rem;margin:.3rem 0 .55rem;line-height:1.45}
 .proof p{margin:0;color:var(--muted)}
 .proof .pair{grid-area:1/2/3}
 .more{display:flex;flex-wrap:wrap;gap:0 1.8rem;margin:.4rem 0 0}
-@media(max-width:670px){.section{padding-block:2.1rem}.hero{padding-bottom:2.5rem}.taste{gap:0}.proof li{grid-template-columns:minmax(0,1fr) 6.5rem;padding:.65rem 0}.proof h3{font-size:1.1rem}.proof .pair{grid-area:1/2}.proof p{grid-column:1/-1}}
+@media(max-width:670px){.section{padding-block:1.85rem}.hero{gap:1.9rem;padding-bottom:2.5rem}.taste{gap:0}.faq{gap:.75rem}.proof li{grid-template-columns:minmax(0,1fr) 6.5rem;padding:.65rem 0}.proof h3{font-size:1.1rem}.proof .pair{grid-area:1/2}.proof p{grid-column:1/-1}}
 
 /* Install command: readable and selectable without JavaScript. */
-.install{margin-top:1.7rem;max-width:32rem}
+.try{margin:.7rem 0 0}
+.install{margin-top:.8rem;max-width:32rem}
 .install-label{margin:0 0 .45rem;font-size:.875rem;font-weight:650}
 .command{display:flex;align-items:stretch;border:1px solid var(--rule);border-radius:4px;background:var(--panel);overflow:hidden}
 .command code{flex:1;min-width:0;align-self:center;padding:.65rem .9rem;font:.94rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}

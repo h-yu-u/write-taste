@@ -2,15 +2,15 @@
 import { clearlyMore, rate } from './stats.mjs';
 import { MIN_HAN, hanCount } from './sources.mjs';
 import { CHECKED, CLAIMS, HABITS, POPULAR, RULE_SETS } from './claims.mjs';
+import { MIN_HAN as CHECK_HAN, checkText, isBody } from '../../public/ai-taste/check.mjs';
 
 const SETS = ['human', 'human-same', '2023', '2025'];
 const FAMILIES = ['Claude', 'GPT', 'Gemini', 'DeepSeek', 'Qwen', 'Grok', 'Mistral', 'Llama'];
 const round = (value, digits = 2) => Number(value.toFixed(digits));
 
-// 只留正文：去掉代码、标题、列表、表格、引用和短行。AI 爱用列表，不去掉就成了比排版。
-const MARKUP = /^(#|[-*+•·]\s|\d+[.、)）]|[（(]?[一二三四五六七八九十]+[、)）]|\||>|\*\*[^*]+\*\*[：:]?$)/;
+// 只留正文，哪些行算正文和粘贴检查用同一条规则。
 export const bodyText = text => text.replace(/```[\s\S]*?(```|$)/g, '').split('\n').map(line => line.trim())
-  .filter(line => !MARKUP.test(line) && hanCount(line) >= 15).join('\n').replace(/\*\*/g, '');
+  .filter(isBody).join('\n').replace(/\*\*/g, '');
 
 const between = (docs, min, max) => docs.filter(doc => { const han = hanCount(doc.text); return han >= min && han <= max; });
 
@@ -61,9 +61,20 @@ const times = (doc, pattern) => (doc.text.match(pattern) ?? []).length;
 const percent = (docs, test) => round(100 * docs.filter(test).length / docs.length, 1);
 const shows = claim => claim.even ? doc => (unevenness(doc.text) ?? 1) < 0.4 : doc => times(doc, claim.pattern) >= (claim.atLeast ?? 1);
 
+// 粘贴检查会标出多少稿子。按长度分开报：平均数看着低，可能只是短稿多。
+const LENGTHS = [[CHECK_HAN, 600], [600, 1500], [1500, 3000], [3000, Infinity]];
+function checkRates(body) {
+  const seen = body.filter(doc => doc.set !== '2023').map(doc => ({ ai: doc.set === '2025', ...checkText(doc.full) }));
+  const rates = (min, max) => {
+    const [human, ai] = [false, true].map(side => seen.filter(doc => doc.ai === side && doc.han >= min && doc.han < max));
+    return { human: percent(human, doc => doc.fix.length), ai: percent(ai, doc => doc.fix.length), samples: { human: human.length, ai: ai.length } };
+  };
+  return { ...rates(CHECK_HAN, Infinity), lengths: LENGTHS.map(([min, max]) => ({ min, ...rates(min, max) })) };
+}
+
 export function checkClaims(docs) {
   const bySet = filter => Object.fromEntries(SETS.map(set => [set, filter(docs.filter(doc => doc.set === set))]));
-  const body = docs.filter(doc => SETS.includes(doc.set)).map(doc => ({ ...doc, text: bodyText(doc.text) }));
+  const body = docs.filter(doc => SETS.includes(doc.set)).map(doc => ({ ...doc, full: doc.text, text: bodyText(doc.text) }));
   const bodySet = (min, max) => Object.fromEntries(SETS.map(set => [set, between(body.filter(doc => doc.set === set), min, max)]));
   const views = { full: bySet(list => list), body: bodySet(MIN_HAN, Infinity), similar: bodySet(200, 600) };
   const shared = bodySet(300, 1500), human = [...shared.human, ...shared['human-same']], ai = shared['2025'];
@@ -92,6 +103,7 @@ export function checkClaims(docs) {
     checked: CHECKED, unit: 'share 是 300 到 1500 字的回答里出现过的百分比；similar 是 200 到 600 字的回答每万字出现的次数，rhythm 是句长离散度',
     samples: { human: human.length, ai: ai.length, models: new Set(ai.map(doc => doc.model)).size, dates: [dates[0], dates.at(-1)], similar: Object.fromEntries(SETS.map(set => [set, views.similar[set].length])) },
     touched: { popular: { human: percent(human, popular), ai: percent(ai, popular) }, habits: { human: percent(human, habits), ai: percent(ai, habits) } },
+    check: checkRates(body),
     ruleSets: Object.fromEntries(Object.entries(RULE_SETS).map(([key, { repo }]) => [key, repo])), claims,
   };
 }
