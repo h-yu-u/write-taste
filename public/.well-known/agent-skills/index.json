@@ -2,13 +2,6 @@
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
-      "name": "writetaste-collect",
-      "type": "archive",
-      "description": "从获准公开的来源发现热门文章、追加热度快照、评日周月年榜，或准备 WriteTaste 文章线索贡献 PR 草稿。覆盖知乎、微信公众号、小红书、掘金和 X；不用于登录绕过或后台爬虫。",
-      "url": "/.well-known/agent-skills/writetaste-collect.zip",
-      "digest": "sha256:010b2a3be1b91147172a709620b8717c506c87f30ed51033736cc47de0fd8893"
-    },
-    {
       "name": "writetaste-edit",
       "type": "archive",
       "description": "为中文稿件去 AI 味、找出模板腔或按作者自己的口吻改稿。用户说‘去AI味’‘润色但别改成套话’‘这段哪里像 AI 写的’‘记住这次取舍’时使用。保留事实和作者声音，不做 AI 检测或规避。",
@@ -20,7 +13,7 @@
       "type": "archive",
       "description": "用 WriteTaste 创作并审稿，或给知乎、公众号、小红书、掘金和 X 的稿件打分、核事实和权益、判定发布前是否通过。用户问‘打几分’‘能不能发’‘参考一篇文章改写’时使用。",
       "url": "/.well-known/agent-skills/writetaste-review.zip",
-      "digest": "sha256:83e7ff55bbd09f796c4d41ea34bc32dbb58d40248348412c453d0f34f79e8382"
+      "digest": "sha256:a0d4e3a8c70c962c141d57dabdd7ed6dafeb3b15e93dfd4db66373de6581b845"
     }
   ]
 }
