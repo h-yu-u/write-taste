@@ -20,6 +20,10 @@ nav a:hover{color:var(--accent);text-decoration:underline}
 .kicker{margin:0 0 1.2rem;color:var(--accent);font-size:.875rem;font-weight:650;letter-spacing:.11em}
 .kicker span[lang]{font-family:Georgia,serif;font-weight:600;letter-spacing:.16em}
 .divider{padding-inline:.55rem;color:var(--muted);opacity:.75}
+.issue{margin:0 0 1.4rem;font-size:.9375rem}
+.issue a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .7rem;min-height:44px;color:var(--accent);text-decoration:none}
+.issue a:hover{text-decoration:underline}
+.issue b{padding:.05rem .6rem;border:1px solid var(--rule);border-radius:99px;font-size:.8125rem;font-weight:650}
 h1,h2,h3,blockquote{font-family:var(--serif)}
 h1{font-size:clamp(3.05rem,6.23vw,5.7rem);letter-spacing:-.055em;line-height:1.15;font-weight:800;margin:0}
 .hero-deck{font-family:var(--serif);font-size:clamp(1.4rem,2.76vw,2.4rem);letter-spacing:-.025em;font-weight:700;line-height:1.42;color:var(--accent);margin:1rem 0}

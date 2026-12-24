@@ -75,7 +75,7 @@ node studio/server.mjs --profile "$HOME/WriteTaste/profile"
 ├── skills/          # 四项 Agent Skills
 ├── studio/          # 本地只读工作台和虚构演示
 ├── platforms/       # 各平台规则与采集方案
-├── scripts/         # 评分、观测去重、热榜及 Skills 打包
+├── scripts/         # 评分、观测去重、热榜、AI 味月报和说法查证、Skills 打包
 ├── tests/           # 评分和热榜工具测试
 ├── docs/            # 产品、Agent 手册、示例与展示图
 ├── CONTRIBUTING.md  # 贡献流程

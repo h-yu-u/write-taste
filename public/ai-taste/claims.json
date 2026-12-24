@@ -1,0 +1,1521 @@
+{
+ "checked": "2026-12-24",
+ "unit": "share 是 300 到 1500 字的回答里出现过的百分比；similar 是 200 到 600 字的回答每万字出现的次数，rhythm 是句长离散度",
+ "samples": {
+  "human": 1696,
+  "ai": 1989,
+  "models": 51,
+  "dates": [
+   "2025-04-17",
+   "2025-07-24"
+  ],
+  "similar": {
+   "2023": 1888,
+   "2025": 2549,
+   "human": 958,
+   "human-same": 888
+  }
+ },
+ "touched": {
+  "popular": {
+   "human": 72.4,
+   "ai": 61
+  },
+  "habits": {
+   "human": 3.9,
+   "ai": 29.8
+  }
+ },
+ "ruleSets": {
+  "HW": "KKKKhazix/human-writing",
+  "QA": "LifelongLazyLearner/qu-ai-wei",
+  "SR": "MrGeDiao/shuorenhua",
+  "DP": "OUBIGFA/De-AI-Prompt-Enhancer-Writer-Booster-SKILL",
+  "ST": "Raymondhou0917/speak-human-tw",
+  "AF": "hylarucoder/ai-flavor-remover",
+  "LF": "larashero3-dotcom/lieflat-less-ai-tone",
+  "CH": "non-convex/chinese-humanizer",
+  "CA": "Wechat-ggGitHub/chinese-ai-humanizer",
+  "HZ": "op7418/Humanizer-zh",
+  "RW": "orange2ai/renwei-writing",
+  "S1": "pencil20388-eng/stop-slop-zh",
+  "S2": "wdkang123/stop-slop-zh"
+ },
+ "claims": [
+  {
+   "id": "notbut",
+   "label": "“不是……而是……”",
+   "stance": {
+    "fix": [
+     "HW",
+     "DP",
+     "LF",
+     "CH",
+     "CA",
+     "RW"
+    ],
+    "depends": [
+     "QA",
+     "SR",
+     "ST",
+     "HZ"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 7.2,
+    "ai": 18.4
+   },
+   "similar": {
+    "2023": {
+     "value": 0.6,
+     "low": 0.37,
+     "high": 0.83
+    },
+    "2025": {
+     "value": 4.21,
+     "low": 3.7,
+     "high": 4.73
+    },
+    "human": {
+     "value": 1.09,
+     "low": 0.74,
+     "high": 1.44
+    },
+    "human-same": {
+     "value": 1.39,
+     "low": 0.95,
+     "high": 1.84
+    }
+   }
+  },
+  {
+   "id": "notonly",
+   "label": "“不仅……更……”",
+   "stance": {
+    "fix": [
+     "HW",
+     "SR",
+     "DP",
+     "ST",
+     "HZ",
+     "S2"
+    ],
+    "depends": [
+     "QA"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 6.4,
+    "ai": 22.5
+   },
+   "similar": {
+    "2023": {
+     "value": 0.76,
+     "low": 0.52,
+     "high": 0.99
+    },
+    "2025": {
+     "value": 4.57,
+     "low": 4.05,
+     "high": 5.09
+    },
+    "human": {
+     "value": 1.06,
+     "low": 0.71,
+     "high": 1.41
+    },
+    "human-same": {
+     "value": 0.59,
+     "low": 0.28,
+     "high": 0.89
+    }
+   }
+  },
+  {
+   "id": "three",
+   "label": "一口气并列三项",
+   "stance": {
+    "fix": [
+     "HW",
+     "SR",
+     "DP",
+     "ST",
+     "LF",
+     "CH",
+     "CA",
+     "RW",
+     "S2"
+    ],
+    "depends": [
+     "QA",
+     "HZ"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "偏弱",
+    "偏弱",
+    "偏弱"
+   ],
+   "share": {
+    "human": 11.9,
+    "ai": 32
+   },
+   "atLeast": 3,
+   "similar": {
+    "2023": {
+     "value": 30.85,
+     "low": 28.81,
+     "high": 32.9
+    },
+    "2025": {
+     "value": 39.72,
+     "low": 37.95,
+     "high": 41.48
+    },
+    "human": {
+     "value": 9.69,
+     "low": 7.65,
+     "high": 11.74
+    },
+    "human-same": {
+     "value": 28.95,
+     "low": 25.58,
+     "high": 32.31
+    }
+   }
+  },
+  {
+   "id": "rhythm",
+   "label": "句子长短太齐",
+   "stance": {
+    "fix": [
+     "HW",
+     "QA",
+     "DP",
+     "AF",
+     "CH",
+     "S1"
+    ],
+    "keep": [
+     "LF",
+     "HZ"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "过时了",
+    "成立",
+    "偏弱"
+   ],
+   "share": {
+    "human": 10.1,
+    "ai": 49.7
+   },
+   "similar": {
+    "2023": {
+     "value": 0.33,
+     "low": 0.32,
+     "high": 0.33
+    },
+    "2025": {
+     "value": 0.41,
+     "low": 0.4,
+     "high": 0.41
+    },
+    "human": {
+     "value": 0.6,
+     "low": 0.59,
+     "high": 0.61
+    },
+    "human-same": {
+     "value": 0.5,
+     "low": 0.48,
+     "high": 0.51
+    }
+   }
+  },
+  {
+   "id": "spoken",
+   "label": "句尾不用“吧、呢、啊”",
+   "stance": {
+    "depends": [
+     "ST"
+    ],
+    "keep": [
+     "DP",
+     "RW",
+     "S1"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 42.5,
+    "ai": 8.9
+   },
+   "similar": {
+    "2023": {
+     "value": 0.19,
+     "low": 0.06,
+     "high": 0.33
+    },
+    "2025": {
+     "value": 2.63,
+     "low": 2.15,
+     "high": 3.1
+    },
+    "human": {
+     "value": 19.25,
+     "low": 17.21,
+     "high": 21.29
+    },
+    "human-same": {
+     "value": 6.45,
+     "low": 5.07,
+     "high": 7.83
+    }
+   }
+  },
+  {
+   "id": "quote",
+   "label": "引号太多",
+   "stance": {
+    "fix": [
+     "CA",
+     "S1"
+    ],
+    "depends": [
+     "QA",
+     "SR",
+     "DP",
+     "LF"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "偏弱",
+    "偏弱",
+    "成立"
+   ],
+   "share": {
+    "human": 21.6,
+    "ai": 49.2
+   },
+   "atLeast": 3,
+   "similar": {
+    "2023": {
+     "value": 7.69,
+     "low": 6.23,
+     "high": 9.14
+    },
+    "2025": {
+     "value": 75.93,
+     "low": 72.05,
+     "high": 79.8
+    },
+    "human": {
+     "value": 24.98,
+     "low": 20.79,
+     "high": 29.17
+    },
+    "human-same": {
+     "value": 22.24,
+     "low": 19.36,
+     "high": 25.12
+    }
+   }
+  },
+  {
+   "id": "colon",
+   "label": "冒号太多",
+   "stance": {
+    "fix": [
+     "HW",
+     "CH",
+     "S1"
+    ],
+    "depends": [
+     "DP",
+     "LF"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "成立",
+    "偏弱",
+    "成立"
+   ],
+   "share": {
+    "human": 22,
+    "ai": 40.1
+   },
+   "atLeast": 3,
+   "similar": {
+    "2023": {
+     "value": 56.99,
+     "low": 53.01,
+     "high": 60.97
+    },
+    "2025": {
+     "value": 61.73,
+     "low": 59.21,
+     "high": 64.24
+    },
+    "human": {
+     "value": 30.49,
+     "low": 26.14,
+     "high": 34.84
+    },
+    "human-same": {
+     "value": 14.4,
+     "low": 12.57,
+     "high": 16.23
+    }
+   }
+  },
+  {
+   "id": "however",
+   "label": "“然而”",
+   "stance": {
+    "fix": [
+     "HW",
+     "DP",
+     "ST",
+     "LF"
+    ],
+    "depends": [
+     "QA"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "分不出",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 6.5,
+    "ai": 12.3
+   },
+   "similar": {
+    "2023": {
+     "value": 2.57,
+     "low": 2.12,
+     "high": 3.02
+    },
+    "2025": {
+     "value": 2.22,
+     "low": 1.89,
+     "high": 2.55
+    },
+    "human": {
+     "value": 1.03,
+     "low": 0.68,
+     "high": 1.39
+    },
+    "human-same": {
+     "value": 0.88,
+     "low": 0.53,
+     "high": 1.23
+    }
+   }
+  },
+  {
+   "id": "sum",
+   "label": "“总之、综上所述”",
+   "stance": {
+    "fix": [
+     "HW",
+     "ST",
+     "CH",
+     "S1"
+    ],
+    "depends": [
+     "DP",
+     "HZ"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "过时了",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 6.3,
+    "ai": 9.7
+   },
+   "similar": {
+    "2023": {
+     "value": 9.38,
+     "low": 8.65,
+     "high": 10.1
+    },
+    "2025": {
+     "value": 2.71,
+     "low": 2.36,
+     "high": 3.05
+    },
+    "human": {
+     "value": 1.26,
+     "low": 0.89,
+     "high": 1.63
+    },
+    "human-same": {
+     "value": 0.26,
+     "low": 0.07,
+     "high": 0.45
+    }
+   }
+  },
+  {
+   "id": "hope",
+   "label": "“希望对你有帮助”",
+   "stance": {
+    "fix": [
+     "DP",
+     "ST",
+     "CH",
+     "HZ"
+    ]
+   },
+   "verdict": "成立",
+   "views": [
+    "偏弱",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 2.5,
+    "ai": 4.1
+   },
+   "similar": {
+    "2023": {
+     "value": 3.13,
+     "low": 2.64,
+     "high": 3.63
+    },
+    "2025": {
+     "value": 1.24,
+     "low": 1.01,
+     "high": 1.48
+    },
+    "human": {
+     "value": 0.54,
+     "low": 0.3,
+     "high": 0.79
+    },
+    "human-same": {
+     "value": 0.18,
+     "low": 0.02,
+     "high": 0.34
+    }
+   }
+  },
+  {
+   "id": "notable",
+   "label": "“值得注意的是”",
+   "stance": {
+    "fix": [
+     "HW",
+     "SR",
+     "ST",
+     "AF",
+     "CH",
+     "RW",
+     "S1"
+    ],
+    "depends": [
+     "QA",
+     "DP"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "少见",
+   "views": [
+    "看模型",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 1.2,
+    "ai": 2.7
+   },
+   "similar": {
+    "2023": {
+     "value": 0.37,
+     "low": 0.2,
+     "high": 0.54
+    },
+    "2025": {
+     "value": 0.77,
+     "low": 0.58,
+     "high": 0.96
+    },
+    "human": {
+     "value": 0.09,
+     "low": 0,
+     "high": 0.18
+    },
+    "human-same": {
+     "value": 0.26,
+     "low": 0.07,
+     "high": 0.45
+    }
+   }
+  },
+  {
+   "id": "loop",
+   "label": "“闭环、抓手、底层逻辑”",
+   "stance": {
+    "fix": [
+     "HW",
+     "DP",
+     "ST",
+     "CH",
+     "S2"
+    ],
+    "depends": [
+     "QA",
+     "SR",
+     "HZ"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "少见",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 0.3,
+    "ai": 2
+   },
+   "similar": {
+    "2023": {
+     "value": 0,
+     "low": 0,
+     "high": 0
+    },
+    "2025": {
+     "value": 0.23,
+     "low": 0.12,
+     "high": 0.33
+    },
+    "human": {
+     "value": 0.03,
+     "low": 0,
+     "high": 0.08
+    },
+    "human-same": {
+     "value": 0.04,
+     "low": 0,
+     "high": 0.11
+    }
+   }
+  },
+  {
+   "id": "empower",
+   "label": "“赋能”",
+   "stance": {
+    "fix": [
+     "HW",
+     "ST",
+     "CH"
+    ],
+    "depends": [
+     "QA",
+     "SR",
+     "DP",
+     "HZ"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "少见",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 0,
+    "ai": 0.8
+   },
+   "similar": {
+    "2023": {
+     "value": 0,
+     "low": 0,
+     "high": 0
+    },
+    "2025": {
+     "value": 0.11,
+     "low": 0.04,
+     "high": 0.18
+    },
+    "human": {
+     "value": 0,
+     "low": 0,
+     "high": 0
+    },
+    "human-same": {
+     "value": 0,
+     "low": 0,
+     "high": 0
+    }
+   }
+  },
+  {
+   "id": "expert",
+   "label": "“专家认为、研究表明”",
+   "stance": {
+    "fix": [
+     "DP",
+     "ST"
+    ],
+    "depends": [
+     "SR",
+     "HZ"
+    ]
+   },
+   "verdict": "少见",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 0.8,
+    "ai": 2.7
+   },
+   "similar": {
+    "2023": {
+     "value": 0.31,
+     "low": 0.1,
+     "high": 0.52
+    },
+    "2025": {
+     "value": 0.4,
+     "low": 0.24,
+     "high": 0.57
+    },
+    "human": {
+     "value": 0.11,
+     "low": 0,
+     "high": 0.23
+    },
+    "human-same": {
+     "value": 0,
+     "low": 0,
+     "high": 0
+    }
+   }
+  },
+  {
+   "id": "goodq",
+   "label": "“好问题、当然可以”",
+   "stance": {
+    "fix": [
+     "DP",
+     "ST",
+     "CH",
+     "HZ"
+    ]
+   },
+   "verdict": "少见",
+   "views": [
+    "成立",
+    "成立",
+    "成立"
+   ],
+   "share": {
+    "human": 0.6,
+    "ai": 3
+   },
+   "similar": {
+    "2023": {
+     "value": 0.04,
+     "low": 0,
+     "high": 0.09
+    },
+    "2025": {
+     "value": 0.83,
+     "low": 0.64,
+     "high": 1.02
+    },
+    "human": {
+     "value": 0.03,
+     "low": 0,
+     "high": 0.08
+    },
+    "human-same": {
+     "value": 0.07,
+     "low": 0,
+     "high": 0.17
+    }
+   }
+  },
+  {
+   "id": "actually",
+   "label": "“其实”",
+   "stance": {
+    "fix": [
+     "CH",
+     "S2"
+    ],
+    "depends": [
+     "HW",
+     "ST"
+    ],
+    "keep": [
+     "DP"
+    ]
+   },
+   "verdict": "反了",
+   "views": [
+    "反了",
+    "反了",
+    "反了"
+   ],
+   "share": {
+    "human": 25.2,
+    "ai": 7.1
+   },
+   "similar": {
+    "2023": {
+     "value": 0.02,
+     "low": 0,
+     "high": 0.06
+    },
+    "2025": {
+     "value": 1.75,
+     "low": 1.41,
+     "high": 2.09
+    },
+    "human": {
+     "value": 6.54,
+     "low": 5.5,
+     "high": 7.59
+    },
+    "human-same": {
+     "value": 4.14,
+     "low": 3.19,
+     "high": 5.09
+    }
+   }
+  },
+  {
+   "id": "de",
+   "label": "一句里好几个“的”",
+   "stance": {
+    "fix": [
+     "HW",
+     "HZ"
+    ],
+    "depends": [
+     "QA",
+     "LF"
+    ]
+   },
+   "verdict": "反了",
+   "views": [
+    "反了",
+    "反了",
+    "反了"
+   ],
+   "share": {
+    "human": 31.5,
+    "ai": 17.8
+   },
+   "similar": {
+    "2023": {
+     "value": 6.07,
+     "low": 5.32,
+     "high": 6.82
+    },
+    "2025": {
+     "value": 4.12,
+     "low": 3.65,
+     "high": 4.59
+    },
+    "human": {
+     "value": 6.6,
+     "low": 5.58,
+     "high": 7.61
+    },
+    "human-same": {
+     "value": 9.09,
+     "low": 7.88,
+     "high": 10.3
+    }
+   }
+  },
+  {
+   "id": "besides",
+   "label": "“此外、另外”",
+   "stance": {
+    "fix": [
+     "HW",
+     "DP",
+     "ST",
+     "LF"
+    ],
+    "depends": [
+     "QA"
+    ]
+   },
+   "verdict": "过时了",
+   "views": [
+    "过时了",
+    "过时了",
+    "过时了"
+   ],
+   "share": {
+    "human": 13.6,
+    "ai": 5.4
+   },
+   "similar": {
+    "2023": {
+     "value": 8.88,
+     "low": 8.03,
+     "high": 9.73
+    },
+    "2025": {
+     "value": 0.88,
+     "low": 0.68,
+     "high": 1.08
+    },
+    "human": {
+     "value": 3.13,
+     "low": 2.53,
+     "high": 3.73
+    },
+    "human-same": {
+     "value": 2.16,
+     "low": 1.53,
+     "high": 2.79
+    }
+   }
+  },
+  {
+   "id": "dash",
+   "label": "破折号",
+   "stance": {
+    "fix": [
+     "HW",
+     "ST",
+     "CH",
+     "CA",
+     "RW",
+     "S1"
+    ],
+    "depends": [
+     "QA",
+     "DP",
+     "LF",
+     "HZ"
+    ]
+   },
+   "verdict": "分不出",
+   "views": [
+    "分不出",
+    "分不出",
+    "分不出"
+   ],
+   "share": {
+    "human": 15.2,
+    "ai": 23.6
+   },
+   "similar": {
+    "2023": {
+     "value": 0.99,
+     "low": 0.5,
+     "high": 1.48
+    },
+    "2025": {
+     "value": 6.81,
+     "low": 6.04,
+     "high": 7.58
+    },
+    "human": {
+     "value": 5.79,
+     "low": 4.08,
+     "high": 7.51
+    },
+    "human-same": {
+     "value": 1.72,
+     "low": 1.15,
+     "high": 2.3
+    }
+   }
+  },
+  {
+   "id": "passive",
+   "label": "“被”字句",
+   "stance": {
+    "fix": [
+     "AF"
+    ],
+    "depends": [
+     "QA",
+     "DP",
+     "HZ"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "分不出",
+   "views": [
+    "分不出",
+    "分不出",
+    "分不出"
+   ],
+   "share": {
+    "human": 46.5,
+    "ai": 40.4
+   },
+   "similar": {
+    "2023": {
+     "value": 12.55,
+     "low": 11.02,
+     "high": 14.07
+    },
+    "2025": {
+     "value": 14.43,
+     "low": 13.26,
+     "high": 15.59
+    },
+    "human": {
+     "value": 15.52,
+     "low": 13.77,
+     "high": 17.26
+    },
+    "human-same": {
+     "value": 17.22,
+     "low": 15.28,
+     "high": 19.17
+    }
+   }
+  },
+  {
+   "id": "carry",
+   "label": "“进行”加动词",
+   "stance": {
+    "fix": [
+     "HW",
+     "DP"
+    ],
+    "depends": [
+     "QA",
+     "HZ"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "分不出",
+   "views": [
+    "分不出",
+    "分不出",
+    "分不出"
+   ],
+   "share": {
+    "human": 20.5,
+    "ai": 27.1
+   },
+   "similar": {
+    "2023": {
+     "value": 10.23,
+     "low": 9.07,
+     "high": 11.39
+    },
+    "2025": {
+     "value": 7.55,
+     "low": 6.84,
+     "high": 8.27
+    },
+    "human": {
+     "value": 3.45,
+     "low": 2.65,
+     "high": 4.26
+    },
+    "human-same": {
+     "value": 14,
+     "low": 12.21,
+     "high": 15.79
+    }
+   }
+  },
+  {
+   "id": "along",
+   "label": "“随着……的发展”",
+   "stance": {
+    "fix": [
+     "CH",
+     "S1"
+    ],
+    "depends": [
+     "QA",
+     "DP",
+     "HZ"
+    ]
+   },
+   "verdict": "分不出",
+   "views": [
+    "分不出",
+    "分不出",
+    "分不出"
+   ],
+   "share": {
+    "human": 2.5,
+    "ai": 4.4
+   },
+   "similar": {
+    "2023": {
+     "value": 0.68,
+     "low": 0.35,
+     "high": 1.01
+    },
+    "2025": {
+     "value": 0.83,
+     "low": 0.62,
+     "high": 1.04
+    },
+    "human": {
+     "value": 0.17,
+     "low": 0.01,
+     "high": 0.33
+    },
+    "human-same": {
+     "value": 1.69,
+     "low": 1.18,
+     "high": 2.19
+    }
+   }
+  },
+  {
+   "id": "maybe",
+   "label": "“可能、或许”太多",
+   "stance": {
+    "fix": [
+     "HW",
+     "HZ"
+    ],
+    "depends": [
+     "DP"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "不稳",
+   "views": [
+    "偏弱",
+    "看模型",
+    "偏弱"
+   ],
+   "share": {
+    "human": 44.6,
+    "ai": 46.1
+   },
+   "similar": {
+    "2023": {
+     "value": 63.33,
+     "low": 59.59,
+     "high": 67.08
+    },
+    "2025": {
+     "value": 26.08,
+     "low": 24.34,
+     "high": 27.82
+    },
+    "human": {
+     "value": 13.14,
+     "low": 11.56,
+     "high": 14.71
+    },
+    "human-same": {
+     "value": 18.03,
+     "low": 15.66,
+     "high": 20.39
+    }
+   }
+  },
+  {
+   "id": "first",
+   "label": "“首先、其次”",
+   "stance": {
+    "fix": [
+     "HW",
+     "DP",
+     "ST",
+     "AF",
+     "S1"
+    ],
+    "depends": [
+     "QA",
+     "HZ"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "不稳",
+   "views": [
+    "反了",
+    "反了",
+    "分不出"
+   ],
+   "share": {
+    "human": 13.7,
+    "ai": 8.4
+   },
+   "similar": {
+    "2023": {
+     "value": 4.62,
+     "low": 3.9,
+     "high": 5.33
+    },
+    "2025": {
+     "value": 1.54,
+     "low": 1.23,
+     "high": 1.86
+    },
+    "human": {
+     "value": 3.59,
+     "low": 2.81,
+     "high": 4.36
+    },
+    "human-same": {
+     "value": 2.2,
+     "low": 1.53,
+     "high": 2.86
+    }
+   }
+  },
+  {
+   "id": "question",
+   "label": "设问句",
+   "stance": {
+    "fix": [
+     "ST",
+     "CA"
+    ],
+    "depends": [
+     "QA",
+     "SR"
+    ],
+    "keep": [
+     "DP",
+     "AF",
+     "LF"
+    ]
+   },
+   "verdict": "不稳",
+   "views": [
+    "分不出",
+    "反了",
+    "反了"
+   ],
+   "share": {
+    "human": 45.7,
+    "ai": 22.5
+   },
+   "similar": {
+    "2023": {
+     "value": 2.08,
+     "low": 1.39,
+     "high": 2.77
+    },
+    "2025": {
+     "value": 10.3,
+     "low": 9.01,
+     "high": 11.6
+    },
+    "human": {
+     "value": 27.28,
+     "low": 23.97,
+     "high": 30.58
+    },
+    "human-same": {
+     "value": 14.47,
+     "low": 11.63,
+     "high": 17.32
+    }
+   }
+  },
+  {
+   "id": "metaphor",
+   "label": "“如同、仿佛、就像”",
+   "stance": {
+    "fix": [
+     "SR",
+     "CA"
+    ],
+    "depends": [
+     "HW",
+     "ST",
+     "CH",
+     "HZ"
+    ],
+    "keep": [
+     "QA",
+     "LF"
+    ]
+   },
+   "verdict": "不稳",
+   "views": [
+    "分不出",
+    "成立",
+    "看模型"
+   ],
+   "share": {
+    "human": 10.1,
+    "ai": 12.8
+   },
+   "similar": {
+    "2023": {
+     "value": 0.14,
+     "low": 0.04,
+     "high": 0.24
+    },
+    "2025": {
+     "value": 3.32,
+     "low": 2.69,
+     "high": 3.94
+    },
+    "human": {
+     "value": 1.41,
+     "low": 1,
+     "high": 1.82
+    },
+    "human-same": {
+     "value": 2.13,
+     "low": 1.54,
+     "high": 2.71
+    }
+   },
+   "loud": [
+    "Claude"
+   ],
+   "quiet": [
+    "Mistral"
+   ]
+  },
+  {
+   "id": "person",
+   "label": "没有“我”",
+   "stance": {
+    "fix": [
+     "DP",
+     "ST"
+    ],
+    "depends": [
+     "HZ"
+    ],
+    "keep": [
+     "QA",
+     "SR"
+    ]
+   },
+   "verdict": "不稳",
+   "views": [
+    "偏弱",
+    "过时了",
+    "分不出"
+   ],
+   "share": {
+    "human": 64.5,
+    "ai": 52.2
+   },
+   "similar": {
+    "2023": {
+     "value": 21.73,
+     "low": 19.57,
+     "high": 23.9
+    },
+    "2025": {
+     "value": 39.21,
+     "low": 36.47,
+     "high": 41.96
+    },
+    "human": {
+     "value": 69.55,
+     "low": 63.45,
+     "high": 75.65
+    },
+    "human-same": {
+     "value": 30.49,
+     "low": 25.21,
+     "high": 35.76
+    }
+   }
+  },
+  {
+   "id": "today",
+   "label": "“在当今……时代”",
+   "stance": {
+    "fix": [
+     "HW",
+     "ST",
+     "CH",
+     "HZ",
+     "S1"
+    ]
+   },
+   "verdict": "不稳",
+   "views": [
+    "过时了",
+    "成立",
+    "分不出"
+   ],
+   "share": {
+    "human": 0.3,
+    "ai": 1
+   },
+   "similar": {
+    "2023": {
+     "value": 0.08,
+     "low": 0,
+     "high": 0.15
+    },
+    "2025": {
+     "value": 0.12,
+     "low": 0.05,
+     "high": 0.19
+    },
+    "human": {
+     "value": 0.03,
+     "low": 0,
+     "high": 0.08
+    },
+    "human-same": {
+     "value": 0.07,
+     "low": 0,
+     "high": 0.17
+    }
+   }
+  },
+  {
+   "id": "essence",
+   "label": "“本质上、归根结底”",
+   "stance": {
+    "fix": [
+     "ST",
+     "CH",
+     "S1"
+    ],
+    "depends": [
+     "QA",
+     "DP"
+    ]
+   },
+   "verdict": "看模型",
+   "views": [
+    "看模型",
+    "看模型",
+    "看模型"
+   ],
+   "share": {
+    "human": 2.7,
+    "ai": 4.1
+   },
+   "similar": {
+    "2023": {
+     "value": 0.06,
+     "low": 0,
+     "high": 0.12
+    },
+    "2025": {
+     "value": 1.02,
+     "low": 0.76,
+     "high": 1.28
+    },
+    "human": {
+     "value": 0.57,
+     "low": 0.31,
+     "high": 0.84
+    },
+    "human-same": {
+     "value": 0.22,
+     "low": 0.02,
+     "high": 0.42
+    }
+   },
+   "loud": [
+    "DeepSeek",
+    "Qwen"
+   ],
+   "quiet": [
+    "GPT"
+   ]
+  },
+  {
+   "id": "list",
+   "label": "列表和小标题太多",
+   "stance": {
+    "fix": [
+     "ST",
+     "AF"
+    ],
+    "depends": [
+     "QA",
+     "SR",
+     "DP",
+     "CH"
+    ],
+    "keep": [
+     "LF"
+    ]
+   },
+   "verdict": "测不了"
+  },
+  {
+   "id": "bold",
+   "label": "加粗太多",
+   "stance": {
+    "fix": [
+     "SR",
+     "DP",
+     "ST",
+     "CH",
+     "HZ"
+    ],
+    "depends": [
+     "QA"
+    ]
+   },
+   "verdict": "测不了"
+  }
+ ]
+}
