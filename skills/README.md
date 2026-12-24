@@ -1,6 +1,6 @@
 # WriteTaste Skills
 
-四项 Agent Skills，按你要做的事调用。**只想去 AI 味，从 `writetaste-edit` 开始**；不需要先准备案例、账号或 API。
+三项 Agent Skills，按你要做的事调用。**只想去 AI 味，从 `writetaste-edit` 开始**；不需要先准备案例、账号或 API。
 
 | Skill | 什么时候用 | 一句示例 |
 | --- | --- | --- |
@@ -8,7 +8,6 @@
 | ↳ 记住取舍 | 改完后留下选择和理由，下次改稿先读 | “记住这次取舍：第二句我保留原文，因为数字比形容词有用。” |
 | [writetaste-review](writetaste-review/SKILL.md) | 按平台写作、打分、判断能不能发 | “用 `writetaste-review` 审这篇掘金文章，先核事实和规则，再出分数。” |
 | [writetaste-collect](writetaste-collect/SKILL.md) | 发现候选、复查热度、准备文章数据贡献 | “用 `writetaste-collect` 整理本周我提供的公开文章，先给候选和 PR 草稿，不推送。” |
-| [writetaste-studio](writetaste-studio/SKILL.md) | 打开本地工作台、登记自己的发布、归档审稿报告 | “用 `writetaste-studio` 登记我的掘金链接，不抓正文。” |
 
 ## 怎么调用
 
@@ -31,8 +30,8 @@ mkdir -p .agents/skills
 cp -R skills/writetaste-* .agents/skills/
 ```
 
-这是 macOS/Linux 命令。也可以用文件管理器把需要的完整目录复制到 `.agents/skills/`。其他客户端按自己的安装规则复制同样的 Skill 目录。用新会话在此仓库里发：「用 `$writetaste-studio` 在本机打开作者工作台，先看演示。」更新仓库后重复制你已安装的 Skill。
+这是 macOS/Linux 命令。也可以用文件管理器把需要的完整目录复制到 `.agents/skills/`。其他客户端按自己的安装规则复制同样的 Skill 目录。用新会话在此仓库里发：「用 `$writetaste-edit` 改这段，保留我的口吻。」更新仓库后重复制你已安装的 Skill。
 
-**只安装 Skill 不会启动服务。** Studio 需要完整的 `studio/` 目录和本机 Node.js 20+；云端 Agent 的终端不能直接在你的电脑上起服务。也可以完全不装 Skill，按 [本地启动指南](../studio/README.md)运行。实际档案建议放在仓库外，已安装的 Skill 副本也不必提交。
+取舍记录建议放在仓库外，已安装的 Skill 副本也不必提交。
 
 创作与审稿的细节见 [Agent 手册](../docs/agents/README.md)。稿件和登录信息不应贴到公开仓库；Skills 不会因为被调用就自动发文或提交贡献。

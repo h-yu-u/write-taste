@@ -1,6 +1,6 @@
 # 贡献指南
 
-文档、规则与代码改动请从最新 `main` 建分支，通过 PR 说明改动和验证结果。修订平台规则时，附官方来源与核对日期；改动脚本时，运行 `node --test tests/*.test.mjs studio/studio.test.mjs`；改动 `skills/` 里的 Skill 时，再运行 `node scripts/build-skill-packages.mjs`，把更新后的安装包一起提交。
+文档、规则与代码改动请从最新 `main` 建分支，通过 PR 说明改动和验证结果。修订平台规则时，附官方来源与核对日期；改动脚本时，运行 `node --test tests/*.test.mjs`；改动 `skills/` 里的 Skill 时，再运行 `node scripts/build-skill-packages.mjs`，把更新后的安装包一起提交。
 
 下面说明如何用 Agent 贡献可公开的文章观测。
 

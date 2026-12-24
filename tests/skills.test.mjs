@@ -7,7 +7,6 @@ import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REFERENCE_POINTS, RUBRIC } from '../scripts/scoring/policy.mjs';
 import { skillPackages } from '../scripts/skill-packages/index.mjs';
-import { normalizeDecision } from '../studio/lib/decisions.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const skills = readdirSync(join(root, 'skills'), { withFileTypes: true }).filter(x => x.isDirectory()).map(x => join(root, 'skills', x.name));
@@ -51,7 +50,10 @@ test('the bundled rubric matches the scoring policy', () => {
   assert.deepEqual(rows, RUBRIC.map(([id, , max, title]) => [id, max, title]));
   assert(text.includes('另加 ' + REFERENCE_POINTS + ' 分'));
 });
-test('the documented decision example is a valid record', () => {
+test('the documented decision example uses exactly the documented fields', () => {
   const text = readFileSync(join(root, 'skills/writetaste-edit/references/decisions.md'), 'utf8');
-  assert.equal(normalizeDecision(JSON.parse(text.match(/```json\n(.+)\n```/)[1])).outcome, 'kept');
+  const fields = [...text.matchAll(/^\| `(\w+)` \|/gm)].map(x => x[1]), example = JSON.parse(text.match(/```json\n(.+)\n```/)[1]);
+  assert.deepEqual(Object.keys(example), fields);
+  assert.match(example.decided_at, /T.+(?:Z|[+-]\d{2}:\d{2})$/);
+  assert(example.before && example.reason && example.final === example.before);
 });

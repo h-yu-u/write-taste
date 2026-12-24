@@ -87,24 +87,6 @@ h3{font-size:1.55rem;margin:.3rem 0 .55rem;line-height:1.45}
 }
 @media(max-width:359px){.masthead{flex-wrap:wrap;gap:0;padding-top:.25rem}.masthead nav{order:1;min-width:100%;gap:1rem}.hero{padding-top:2rem}.kicker span[lang]{letter-spacing:.09em}}
 
-/* Product intro: the local workspace, with a sample of what it shows. */
-.product .section-intro>p:not(.kicker){max-width:39rem}
-.product-card{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(1.25rem,4vw,3.5rem);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(1.1rem,3.2vw,2.25rem)}
-.product-label{margin:0;color:var(--accent);font-weight:700;font-size:.875rem}
-.product-text{margin:0 0 .5rem;color:var(--muted)}
-.product-card code{font-size:.88em;overflow-wrap:anywhere}
-.sample-style{margin:0;border:1px solid var(--line);background:var(--paper);padding:1rem clamp(.8rem,2vw,1.35rem);border-radius:4px}
-.sample-style figcaption{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.45rem;font-size:.94rem}
-.sample-style figcaption span{font-size:.875rem;color:var(--muted)}
-.sample-style>div{display:grid;grid-template-columns:4.25em minmax(0,1fr) 2.25em;align-items:center;gap:.5rem;font-size:.875rem;margin:.35rem 0}
-.sample-style>div span:last-child{white-space:nowrap;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.sample-style meter{appearance:none;display:block;width:100%;height:.5rem;accent-color:var(--accent)}
-.sample-style meter::-webkit-meter-bar{background:var(--wash);border:0;border-radius:8px}
-.sample-style meter::-webkit-meter-optimum-value{background:var(--accent);border-radius:8px}
-.sample-style meter::-moz-meter-bar{background:var(--accent);border-radius:8px}
-.product-privacy{max-width:55rem}
-@media(max-width:670px){.product-card{grid-template-columns:1fr}}
-
 /* Appearance: a menu on wide screens, a tap-to-cycle button on phones. The icon follows data-theme, which the inline head script sets before first paint. */
 .masthead nav{margin-left:auto}
 .appearance,.theme-cycle{position:relative;flex:none;margin-left:clamp(0rem,1vw,.75rem);color:var(--muted)}
