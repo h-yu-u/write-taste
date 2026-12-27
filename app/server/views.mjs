@@ -107,7 +107,7 @@ export function mirror(store,tz,now=Date.now()){
   if(topics.every(w=>w.length>=3))out.push(...[...new Set(topics.flat())].map(label=>{
     const [a,b]=topics.map(win=>win.filter(x=>x===label).length);
     return {label,a,b,delta:b/topics[1].length-a/topics[0].length};
-  }).filter(x=>Math.abs(x.delta)>=.15).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,3).map(x=>({
+  }).filter(x=>Math.abs(x.delta)>=.15).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)||y.delta-x.delta).slice(0,3).map(x=>({
     observation:'比起前一个两周，最近两周你'+(x.delta>0?'更常':'较少')+'聊到「'+x.label+'」。',
     basis:'已归类的会话里，前一个两周 '+x.a+' / '+topics[0].length+' 段，最近两周 '+x.b+' / '+topics[1].length+' 段。',
     question:'最近，「'+x.label+'」对你有什么变化？'})));
