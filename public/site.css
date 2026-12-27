@@ -35,6 +35,19 @@ h1,h2,h3{margin:0;font-weight:700}
 .question p{margin:0;font-size:calc(30*var(--u));font-weight:700;line-height:1.7;letter-spacing:.08em}
 .question h2{margin:calc(38*var(--u)) 0 calc(34*var(--u));padding-left:.3em;color:var(--green);font-size:calc(91*var(--u));line-height:1.3;letter-spacing:.05em}
 .leaf{flex:none;width:100%;height:min(19.04vw,34svh);background:url(/assets/art/leaf-wide.webp) center bottom/cover no-repeat;mask-image:linear-gradient(transparent,#000 14%)}
+.home .inside{min-height:0;padding:calc(120*var(--u)) 24px 72px;text-align:center}
+.inside h2{color:var(--green);font-size:max(32px,calc(60*var(--u)));line-height:1.35;letter-spacing:.05em}
+.sample{margin:14px auto 30px;color:var(--soft);font-size:15px;text-wrap:balance}
+.tabs{display:flex;justify-content:center;gap:clamp(4px,2vw,22px);scroll-margin-top:110px}
+.tabs a{padding:7px clamp(9px,1.6vw,20px);border-radius:24px;font-size:clamp(16px,1.6vw,20px);font-weight:700;text-decoration:none;white-space:nowrap}
+.tabs a:hover{background:#eef0e2}
+.tabs [aria-selected=true]{background:#e1e9d6}
+.views{max-width:680px;margin:18px auto 26px}
+.views h3{color:var(--green)}
+.views p{margin:0 0 16px;text-wrap:balance}
+.views.tabbed h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.views.tabbed p{display:grid;align-content:center;min-height:3.6em;margin:0}
+#demo:not([hidden]){display:block;width:min(100%,1160px);height:640px;margin:0 auto;border:1px solid #e3decf;border-radius:16px;background:#fcf7f2;box-shadow:0 14px 50px #39372f14}
 /* 比设计稿更扁的窗口：画面按高度缩放，不裁掉松树。 */
 @media(min-aspect-ratio:19/10){.lake{background-size:auto 112%;mask-image:linear-gradient(transparent,#000 12%)}}
 @media(max-aspect-ratio:1/1){
@@ -56,6 +69,9 @@ h1,h2,h3{margin:0;font-weight:700}
   .question{padding:calc(290*var(--u)) 0 calc(20*var(--u))}
   .question p{font-size:calc(40*var(--u));line-height:1.75}
   .question h2{margin:calc(80*var(--u)) 0 calc(74*var(--u));font-size:calc(103*var(--u));line-height:1.37;letter-spacing:.06em}
+  .home .inside{padding:72px 12px 48px}
+  .views{padding:0 12px}
+  .views.tabbed p{min-height:5.4em}
   .leaf{height:57vw;background-image:url(/assets/art/leaf-tall.webp)}
 }
 
