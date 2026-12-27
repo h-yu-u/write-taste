@@ -1,0 +1,12 @@
+/* 只调整嵌进官网需要的部分：导航由官网的标签代替，高度跟着内容走。 */
+@font-face{font-family:'Noto Serif SC';font-weight:600;font-display:swap;src:url(/fonts/serif-600.woff2) format('woff2')}
+html{overflow:hidden}
+.top,.remove,.switch button[type=button]:nth-child(2):last-child{display:none}
+.app-shell,.screen{min-height:0}
+.screen.now{padding-bottom:max(130px,14vw)}
+.now-card{margin-top:24px}
+.screen.mirror{padding-top:56px}
+.mirror-question{margin-top:28px}
+.lake{margin-top:20px}
+#tip{position:absolute;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:6px 16px;border-radius:20px;background:#f3e2bd;color:#4b3a17;font-size:.88rem}
+#tip[hidden]{display:none}

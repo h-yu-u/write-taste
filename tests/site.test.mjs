@@ -52,6 +52,12 @@ test('the site font contains every character used on the pages', () => {
   const missing = new Set([...text].filter(c => c > '\x7f' && !have.has(c)));
   assert.equal([...missing].join(''), '', '运行 python3 scripts/build-fonts.py');
 });
+test('the demo window stays out of search results and its font covers what it shows', () => {
+  assert(read('public/demo/index.html').includes('content="noindex"'));
+  const have = new Set(read('public/fonts/chars-demo.txt'));
+  const text = ['index.html', ...readdirSync(file('public/demo/assets')).filter(x => x.endsWith('.js')).map(x => 'assets/' + x)].map(x => read('public/demo/' + x)).join('');
+  assert.equal([...new Set(text)].filter(c => /[\u4e00-\u9fff]/.test(c) && !have.has(c)).join(''), '', '运行 python3 scripts/build-fonts.py');
+});
 test('Google verification stays reachable', () => {
   assert(read('public/_redirects').includes('/googlef90681070b0dcecd.html /googlef90681070b0dcecd.html.txt 200'));
   assert(existsSync(file('public/googlef90681070b0dcecd.html.txt')));

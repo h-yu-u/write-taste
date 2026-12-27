@@ -36,5 +36,6 @@ jobs:
         working-directory: app
       # 同时会构建界面，下面的测试直接用构建结果。
       - run: node scripts/build-release.mjs --check
+      - run: node scripts/build-demo.mjs --check
       - run: npm test
         working-directory: app
