@@ -131,7 +131,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
   <div class="app-shell">
     <p v-if="room.demo" class="demo">演示：会话是虚构的，主题是模拟结果，不是你的记录，也不是真实 AI 分析。</p>
     <header class="top">
-      <a class="wordmark" href="/now" @click.prevent="room.change('now')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg> WriteTaste</a>
+      <a class="wordmark" href="/now" @click.prevent="room.change('now')"><picture><source srcset="/logo-night.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" width="2160" height="385" alt="WriteTaste"></picture></a>
       <nav aria-label="主要页面"><a v-for="[id,label] in pages" :key="id" :href="'/'+id" :aria-current="room.page===id?'page':undefined" @click.prevent="room.change(id)">{{label}}</a></nav>
       <a class="gear" href="/settings" aria-label="设置" :aria-current="room.page==='settings'?'page':undefined" @click.prevent="room.change('settings')"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.9l2 1.7-1.7 3-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-3 2-1.7v-1.9l-2-1.7 1.7-3 2.5.9 1.6-.9z" transform="translate(0 .7)"/><circle cx="12" cy="12" r="3"/></svg></a>
     </header>
@@ -179,7 +179,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
             <button v-if="data?.note" class="quiet remove" @click="removeNote">{{removing?'确认删除，不能恢复':'删除这条'}}</button>
             <button class="quiet prompt" @click="room.ask('今天，哪一刻让你觉得自在？')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17v-6M10 11C10 7 7 5.5 2.5 5.5 2.5 9.5 5.5 11.5 10 11ZM10 10c0-3.5 2.5-5.5 7.5-5.500C17.5 8.5 14.5 10.5 10 10"/></svg>今天，哪一刻让你觉得自在？</button>
           </div>
-          <div v-else-if="room.pairs.length" aria-live="polite" class="chat"><div v-for="(turn,i) in room.pairs" :key="i"><p><b>我</b> {{turn.question}}</p><p><b>✳</b> {{turn.answer}}</p></div></div>
+          <div v-else-if="room.pairs.length" aria-live="polite" class="chat"><div v-for="(turn,i) in room.pairs" :key="i"><p><b>我</b> {{turn.question}}</p><p><b><img src="/favicon.svg" width="16" height="16" alt="WriteTaste"></b> {{turn.answer}}</p></div></div>
         </section>
       </template>
       <template v-else-if="room.page==='attention'">

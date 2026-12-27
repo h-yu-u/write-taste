@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://writetaste.com/</loc></url>
+  <url><loc>https://writetaste.com/now</loc></url>
+  <url><loc>https://writetaste.com/attention</loc></url>
+  <url><loc>https://writetaste.com/taste</loc></url>
+  <url><loc>https://writetaste.com/mirror</loc></url>
+  <url><loc>https://writetaste.com/journey</loc></url>
   <url><loc>https://writetaste.com/start</loc></url>
   <url><loc>https://writetaste.com/privacy</loc></url>
 </urlset>

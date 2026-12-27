@@ -121,7 +121,7 @@ export function createApp({dir,dist,sources,runners=[],instance=token(),demo=fal
   app.get('/api/v1/journey',c=>c.json(journey(st,{unit:['week','month','year'].find(u=>u===c.req.query('unit')),key:c.req.query('key'),tz:tz(c)})));
   app.get('*',async c=>{
     const path=c.req.path, root=resolve(dist);
-    const relative=routes.has(path)?'index.html':['/lake.webp','/lake-night.webp','/hills.webp','/hills-night.webp','/favicon.svg'].includes(path)?path.slice(1):/^\/assets\/[\w.-]+\.(?:js|css|svg|woff2)$/.test(path)?path.slice(1):null;
+    const relative=routes.has(path)?'index.html':['/lake.webp','/lake-night.webp','/hills.webp','/hills-night.webp','/logo.svg','/logo-night.svg','/favicon.svg'].includes(path)?path.slice(1):/^\/assets\/[\w.-]+\.(?:js|css|svg|woff2)$/.test(path)?path.slice(1):null;
     if(!relative)return c.notFound();
     try {
       const file=await realpath(resolve(root,relative));

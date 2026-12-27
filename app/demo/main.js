@@ -7,7 +7,7 @@ import './demo.css';
 import { pages, useRoom } from './state.js';
 
 const send=message=>parent.postMessage({writetaste:message},location.origin);
-if(parent===window)location.replace('/#inside');
+if(parent===window)location.replace('/'+(pages.find(([id])=>id===location.hash.slice(1))?.[0]??'attention'));
 else{
   // 应用切换页面会改网址；窗口里不改，免得影响外层页面的后退。
   history.pushState=history.replaceState=()=>{};
