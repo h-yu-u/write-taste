@@ -169,11 +169,11 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         </section>
       </template>
       <template v-else-if="room.page==='attention'">
-        <div class="row"><h1>注意力的流向</h1><select aria-label="日期范围" v-model.number="days"><option :value="7">近 7 天</option><option :value="30">近 30 天</option><option :value="90">近 90 天</option></select></div>
+        <div class="row"><h1>注意力的流向</h1><select class="plain" aria-label="日期范围" v-model.number="days"><option :value="7">近 7 天</option><option :value="30">近 30 天</option><option :value="90">近 90 天</option></select></div>
         <p class="muted">{{data?.observation||'正在整理会话数量……'}}</p>
         <Art v-if="data?.coverage[1]" :key="days" kind="river" :data="data"/>
         <p v-else-if="data" class="empty">可以在设置中导入会话。这里不会生成示例趋势。</p>
-        <p class="chart-caption">统计口径：会话数，不代表用时。</p>
+        <p class="chart-caption">按每日会话数，不代表用时</p>
       </template>
       <template v-else-if="room.page==='taste'">
         <h1>我的品味</h1>

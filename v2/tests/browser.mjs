@@ -41,6 +41,13 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 5 段会话/).waitFor();
   assert.equal(await page.locator('svg[aria-label="按日期展示会话数量"]').count(),1);
+  const chart=page.getByRole('slider',{name:'按日期展示会话数量'});
+  await chart.focus();await page.keyboard.press('End');await page.getByText(/段/).and(page.locator('.chart-tip span')).waitFor();
+  await page.keyboard.press('Escape');assert.equal(await page.locator('.chart-tip').count(),0);
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:820});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }
   await page.getByRole('combobox',{name:'日期范围'}).selectOption('7');
   await page.getByText(/近 7 天记录了/).waitFor();
   for(const [tab,text] of [['品味','还没有足以确认的重复选择。'],['镜子','记录还不够多，先不给变化下结论。'],['足迹','这一年还没有可以确认的足迹。']]){
