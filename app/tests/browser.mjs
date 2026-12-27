@@ -49,7 +49,12 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
     await page.setViewportSize({width,height:820});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   }
-  await page.getByRole('combobox',{name:'日期范围'}).selectOption('7');
+  const range=page.getByRole('combobox',{name:'日期范围'});
+  await range.press('ArrowDown');await page.getByRole('option',{name:'近 30 天',selected:true}).waitFor();
+  await range.press('Home');await range.press('Escape');await page.getByRole('listbox').waitFor({state:'detached'});
+  assert.equal((await range.textContent()).trim(),'近 30 天');
+  await range.click();await page.getByRole('option',{name:'近 90 天'}).click();await page.getByText(/近 90 天记录了/).waitFor();
+  await range.press('Enter');await range.press('Home');await range.press('Enter');
   await page.getByText(/近 7 天记录了/).waitFor();
   await page.getByRole('link',{name:'品味',exact:true}).click();await page.getByRole('heading',{name:'灵活',exact:true}).waitFor();
   await page.locator('blockquote').getByText('关于产品设计，我希望让用户自己选择推理工具').waitFor();
