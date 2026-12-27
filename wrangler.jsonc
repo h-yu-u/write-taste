@@ -2,7 +2,8 @@
   // 官网是纯静态站点，只发布 public/。
   "name": "write-taste",
   "compatibility_date": "2026-12-17",
-  "assets": { "directory": "./public/" },
+  // 不存在的网址返回 public/404.html 和 404 状态码。
+  "assets": { "directory": "./public/", "not_found_handling": "404-page" },
   // 分支预览必须有这个块；没有单独设置时留空。
   "previews": {}
 }

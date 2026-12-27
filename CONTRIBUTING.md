@@ -1,14 +1,8 @@
 # 贡献指南
 
-文档、规则与代码改动请从最新 `main` 建分支，通过 PR 说明改动和验证结果。修订平台规则时，附官方来源与核对日期；改动脚本时，运行 `node --test tests/*.test.mjs`；改动 `skills/` 里的 Skill 时，再运行 `node scripts/build-skill-packages.mjs`，把更新后的安装包一起提交。
+请从最新 `main` 建分支，通过 PR 说明改动和验证结果。提 Issue 或 PR 时，不要贴出真实的会话内容。
 
-## 帮忙查证说法
-
-这是现在最需要的贡献，不用写代码也能参与，[提 Issue](https://github.com/h-yu-u/write-taste/issues) 就行：
-
-- **登记错了**：哪个规则库的立场写错了，附上对应文件的链接。
-- **算错了或数法不对**：说明哪一条、应该怎么数。
-- **还没查的说法**：写清哪几个规则库提到它。至少 4 家明确表态才会收进来。
-- **能比的数据**：免费、允许使用的中文语料，最好是真人和 AI 回答同一批题。
-
-想直接改数法的，按[查证一条说法](docs/ai-taste.md#查证一条说法)的步骤做：先登记说法和数法，再看结果。不要提交语料原文。
+- 改了 `app/`：先改 `app/package.json` 的版本号，再按[发布说明](docs/deployment.md#更新应用)重新打包。
+- 改了 `skills/`：运行 `node scripts/build-skill-packages.mjs`。
+- 改了官网文字：运行 `python3 scripts/build-fonts.py`，否则新出现的字会用系统字体显示。
+- 提交前运行 `node --test tests/*.test.mjs`，改了应用再到 `app/` 里运行 `npm test`。

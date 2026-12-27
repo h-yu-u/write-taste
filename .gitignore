@@ -5,5 +5,5 @@
 # Wrangler local state
 /.wrangler/
 
-# 月报的原始数据只留在本机
+# 旧版语料缓存只留在本机
 /.ai-taste/
