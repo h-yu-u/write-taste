@@ -40,9 +40,9 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.reload();await page.getByText('测试手记：给自己留一点空白。',{exact:true}).waitFor();
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 5 段会话/).waitFor();
-  assert.equal(await page.locator('svg[aria-label="按日期展示会话数量"]').count(),1);
   const chart=page.getByRole('slider',{name:'按日期展示会话数量'});
-  await chart.focus();await page.keyboard.press('End');await page.getByText(/段/).and(page.locator('.chart-tip span')).waitFor();
+  await chart.focus();await page.keyboard.press('End');await page.locator('.chart-tip').getByText(/\d 段/).first().waitFor();
+  assert.equal(await chart.locator('canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v>0);}),true);
   await page.keyboard.press('Escape');assert.equal(await page.locator('.chart-tip').count(),0);
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:820});

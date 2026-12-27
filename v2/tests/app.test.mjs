@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { createApp } from '../server/http.mjs';
 import { makeSources,clean,parseFile,inspectSources } from '../server/sources.mjs';
 import { validateAnalysis,validateAnswer,batchesFor } from '../server/reflection.mjs';
+import { smooth,layout } from '../web/river.js';
 import { mirror,taste,journey,attention } from '../server/views.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
 
@@ -107,7 +108,7 @@ test('注意力说出主题变化并标到真实日期；颜色不随范围和�
   const moved=[...Array.from({length:12},(_,i)=>[28-i,'研发']),...Array.from({length:12},(_,i)=>[12-i,i<2?'研发':'生活']),[3,'阅读']];
   const month=attention(store(moved),30,'UTC',[],now), week=attention(store(moved),7,'UTC',[],now);
   assert.equal(month.observation,'近 30 天，你从「研发」慢慢聊到了「生活」。');
-  assert.deepEqual(month.marker,{day:'2026-12-17',topic:'生活',label:'「生活」变多'});
+  assert.deepEqual(month.marker,{day:'2026-12-17',topic:'生活',label:'生活话题上升'});
   assert.ok(month.series.find(d=>d.day===month.marker.day).counts['生活']);
   const colour=(view,label)=>view.legend.find(i=>i.label===label)?.color;
   assert.ok(colour(month,'生活'));assert.equal(colour(month,'生活'),colour(week,'生活'));assert.equal(colour(month,'阅读'),colour(week,'阅读'));
@@ -164,4 +165,16 @@ test('显式授权后，分析任务经执行器合同落库；授权撤回清�
   await done(await request('imports',{sourceIds:[],runnerId:null,revision:1,key:'runner-import-002',allowEmpty:true,confirmRemove:true}));
   assert.equal((await request('jobs/'+chat.id)).body.result,null);
   assert.deepEqual((await request('taste')).body,[]);
+});
+
+test('河流厚度按平滑后的会话数成比例；缺失的日子断开，不当成零',()=>{
+  const rows=Array.from({length:30},(_,i)=>({day:'d'+i,counts:{甲:4,乙:2},gap:i>=10&&i<14}));
+  assert.equal(smooth(rows,['甲','乙'],12,1.5),null);
+  const near=smooth(rows,['甲','乙'],9,1.5);
+  assert.ok(Math.abs(near['甲']-4)<1e-9&&Math.abs(near['乙']-2)<1e-9);
+  const {bands}=layout({series:rows,legend:[{label:'甲',color:'#25482e'},{label:'乙',color:'#dca650'}]},1200,400,20);
+  const [a,b]=bands.map(band=>band.edge[20]);
+  assert.ok(Math.abs((a.bottom-a.top)/(b.bottom-b.top)-2)<1e-6);
+  assert.ok(bands[0].edge.some(e=>e.gap));
+  assert.ok(bands.every(band=>band.edge.every(e=>e.top>=19.9&&e.bottom<=400.1)));
 });

@@ -2,7 +2,7 @@ const DAY=86400000;
 const dateFmt=tz=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
 const dayString=(d)=>new Date(d).toISOString().slice(0,10);
 const sourceLabel={claude:'Claude Code',codex:'Codex'};
-const palette=['#234b37','#7d946e','#d3a753','#cc5a2b','#4a83a0','#8c4a6e'], reserved={'其他':'#a79a7d','未分类':'#cfc8b4'};
+const palette=['#25482e','#6d936f','#dca650','#d1561d','#4a83a0','#8c4a6e'], reserved={'其他':'#a79a7d','未分类':'#cfc8b4'};
 
 export function summaries(store){
   return store.q(`SELECT source,session,MIN(at) AS at FROM files JOIN events ON file=key GROUP BY source,session`);
@@ -47,7 +47,7 @@ function describe(series,names,days,classified,total){
   if(up)for(let i=1;i<series.length;i++){
     // 按两侧样本量加权，避免只凭最后几天就把变化标到末尾。
     const delta=shift(series,up,i), left=size(series.slice(0,i)), score=delta*Math.sqrt(left*(classified-left));
-    if(series[i].topics[up]&&delta>=.15&&score>best){best=score;marker={day:series[i].day,topic:up,label:'「'+up+'」变多'};}
+    if(series[i].topics[up]&&delta>=.15&&score>best){best=score;marker={day:series[i].day,topic:up,label:up+'话题上升'};}
   }
   return {observation:'近 '+days+' 天，'+text+note,marker};
 }

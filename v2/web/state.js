@@ -9,7 +9,7 @@ export async function api(path,body){
 }
 export const useRoom=defineStore('room',()=>{
   const page=ref('now'), mode=ref('note'), draft=ref(''), held=ref(''), context=ref(''), pairs=ref([]), locked=ref(false);
-  const ready=ref(false), settings=ref({ready:false,revision:0,sourceIds:[],runner:null}), problem=ref('');
+  const ready=ref(false), settings=ref({ready:false,revision:0,sourceIds:[],runner:null}), problem=ref(''), demo=ref(false);
   function change(target,replace=false){
     page.value=target; const url='/'+target;
     if(location.pathname!==url) history[replace?'replaceState':'pushState']({},'',url);
@@ -34,7 +34,7 @@ export const useRoom=defineStore('room',()=>{
         history.replaceState({},'',location.pathname);
         await api('session',{ticket});
       }
-      const next=await api('capabilities');settings.value=next.settings;
+      const next=await api('capabilities');settings.value=next.settings;demo.value=next.demo===true;
       // 第一次打开先到设置，之后可以自由切换；没有数据的页面会自己说明。
       if(next.settings.ready)applyPath();else change('settings',true);
     }catch(e){
@@ -42,7 +42,7 @@ export const useRoom=defineStore('room',()=>{
       else problem.value='没有连上本机服务。请重启 WriteTaste 后再试。';
     }finally{ready.value=true;}
   }
-  return {page,mode,draft,held,context,pairs,locked,ready,settings,problem,change,applyPath,ask,setMode,boot};
+  return {page,mode,draft,held,context,pairs,locked,ready,settings,problem,demo,change,applyPath,ask,setMode,boot};
 });
 export async function monitor(id,onStep,onLink=()=>{}){
   let stream;

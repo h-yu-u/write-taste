@@ -12,13 +12,13 @@ import { attention, taste, mirror, journey } from './views.mjs';
 const token=()=>randomBytes(32).toString('hex');
 const eq=(a,b)=>typeof a==='string'&&a.length===b.length&&Buffer.byteLength(a)===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const routes=new Set(['/','/settings','/now','/attention','/taste','/mirror','/journey']);
-const mime={js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',html:'text/html; charset=utf-8'};
+const mime={js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',html:'text/html; charset=utf-8',woff2:'font/woff2'};
 const terminal=new Set(['done','partial','failed','cancelled']);
 const headers={
   'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY',
-  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 };
-export function createApp({dir,dist,sources,runners=[],instance=token()}){
+export function createApp({dir,dist,sources,runners=[],instance=token(),demo=false}){
   const st=openStore(dir), js=jobs(st,sources,runners), app=new Hono();
   const tickets=new Map(), sessions=new Map();let origin, onStop=()=>{}, last=Date.now();
   const issue=()=>{const t=token();const now=Date.now(); for(const [key,expires] of tickets)if(expires<now)tickets.delete(key);if(tickets.size>=64)tickets.delete(tickets.keys().next().value);tickets.set(t,now+60_000);return t;};
@@ -58,7 +58,7 @@ export function createApp({dir,dist,sources,runners=[],instance=token()}){
   let lastProbe=[];
   app.get('/api/v1/capabilities',async c=>{
     lastProbe=await inspectSources(sources);
-    return c.json({sources:lastProbe,runners:runners.map(({id,label})=>({id,label})),settings:st.settings(),job:js.current()});
+    return c.json({sources:lastProbe,runners:runners.map(({id,label})=>({id,label})),settings:st.settings(),job:js.current(),demo});
   });
   app.post('/api/v1/imports',async c=>{
     const b=await c.req.json().catch(()=>null);
@@ -122,7 +122,7 @@ export function createApp({dir,dist,sources,runners=[],instance=token()}){
   });
   app.get('*',async c=>{
     const path=c.req.path, root=resolve(dist);
-    const relative=routes.has(path)?'index.html':['/lake.svg','/hills.svg'].includes(path)?path.slice(1):/^\/assets\/[\w.-]+\.(?:js|css|svg)$/.test(path)?path.slice(1):null;
+    const relative=routes.has(path)?'index.html':['/lake.svg','/hills.svg'].includes(path)?path.slice(1):/^\/assets\/[\w.-]+\.(?:js|css|svg|woff2)$/.test(path)?path.slice(1):null;
     if(!relative)return c.notFound();
     try {
       const file=await realpath(resolve(root,relative));

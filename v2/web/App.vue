@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api, monitor, useRoom, pages, tz } from './state.js';
 import Art from './Art.vue';
+import River from './River.vue';
 
 const room=useRoom();
 const caps=ref(null), picked=ref([]), runner=ref(''), consent=ref(false), removal=ref(false);
@@ -118,10 +119,11 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
 
 <template>
   <div class="app-shell">
+    <p v-if="room.demo" class="demo">演示：会话是虚构的，主题是模拟结果，不是你的记录，也不是真实 AI 分析。</p>
     <header class="top">
-      <a class="wordmark" href="/now" @click.prevent="room.change('now')"><span aria-hidden="true">✳</span> WriteTaste</a>
+      <a class="wordmark" href="/now" @click.prevent="room.change('now')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg> WriteTaste</a>
       <nav aria-label="主要页面"><a v-for="[id,label] in pages" :key="id" :href="'/'+id" :aria-current="room.page===id?'page':undefined" @click.prevent="room.change(id)">{{label}}</a></nav>
-      <a class="gear" href="/settings" aria-label="设置" :aria-current="room.page==='settings'?'page':undefined" @click.prevent="room.change('settings')">⚙</a>
+      <a class="gear" href="/settings" aria-label="设置" :aria-current="room.page==='settings'?'page':undefined" @click.prevent="room.change('settings')"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.9l2 1.7-1.7 3-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-3 2-1.7v-1.9l-2-1.7 1.7-3 2.5.9 1.6-.9z" transform="translate(0 .7)"/><circle cx="12" cy="12" r="3"/></svg></a>
     </header>
     <main :class="['screen',room.page]">
       <p v-if="!room.ready" class="empty">正在打开本机空间……</p>
@@ -170,10 +172,10 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
       </template>
       <template v-else-if="room.page==='attention'">
         <div class="row"><h1>注意力的流向</h1><select class="plain" aria-label="日期范围" v-model.number="days"><option :value="7">近 7 天</option><option :value="30">近 30 天</option><option :value="90">近 90 天</option></select></div>
-        <p class="muted">{{data?.observation||'正在整理会话数量……'}}</p>
-        <Art v-if="data?.coverage[1]" :key="days" kind="river" :data="data"/>
+        <p class="lead">{{data?.observation||'正在整理会话数量……'}}</p>
+        <River v-if="data?.coverage[1]" :data="data"/>
         <p v-else-if="data" class="empty">可以在设置中导入会话。这里不会生成示例趋势。</p>
-        <p class="chart-caption">按每日会话数，不代表用时</p>
+        <p class="chart-caption">按每日会话数，曲线已平滑</p>
       </template>
       <template v-else-if="room.page==='taste'">
         <h1>我的品味</h1>
