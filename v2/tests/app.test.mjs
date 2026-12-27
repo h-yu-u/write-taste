@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFile,mkdtemp,rm,symlink,writeFile } from 'node:fs/promises';
+import { appendFile,mkdtemp,realpath,rm,symlink,writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createApp } from '../server/http.mjs';
@@ -10,7 +10,7 @@ import { mirror,taste,journey,attention } from '../server/views.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
 
 test('统计闭环：120 个合成会话；重复归零；追加不增加会话数；撤销只清理来源',async t=>{
-  const base=await mkdtemp(join(tmpdir(),'wt-tests-')), home=join(base,'home'), dir=join(base,'db');
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-tests-'))), home=join(base,'home'), dir=join(base,'db');
   await seed(home);
   const svc=createApp({sources:makeSources(home),dir,dist:'dist'}), origin='http://127.0.0.1:40123';
   svc.bind(origin);
@@ -65,7 +65,7 @@ test('统计闭环：120 个合成会话；重复归零；追加不增加会话�
 });
 
 test('来源扫描不跟随符号链接，不纳入助手与工具回执',async t=>{
-  const root=await mkdtemp(join(tmpdir(),'wt-sources-'));t.after(()=>rm(root,{recursive:true,force:true}));
+  const root=await realpath(await mkdtemp(join(tmpdir(),'wt-sources-')));t.after(()=>rm(root,{recursive:true,force:true}));
   await seed(root,1,1);
   const sources=makeSources(root);
   const symlinked=join(sources[0].root,'some-project');await symlink(sources[1].root,symlinked);
@@ -101,7 +101,7 @@ test('注意力合计包含未分类；偏好阈值与镜子窗口不臆造',()=
 });
 
 test('显式授权后，分析任务经执行器合同落库；授权撤回清理答案及派生结果',async t=>{
-  const base=await mkdtemp(join(tmpdir(),'wt-runner-')), home=join(base,'home');
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-runner-'))), home=join(base,'home');
   await seed(home,2,0);
   let calls=0;
   const runner={id:'claude',label:'测试执行器',version:'fixture-1',async run(input){

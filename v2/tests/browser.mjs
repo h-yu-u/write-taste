@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright-core';
-import { mkdtemp,rm } from 'node:fs/promises';
+import { mkdtemp,realpath,rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join,resolve } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -12,7 +12,7 @@ import { seed } from './fixtures.mjs';
 const exec=promisify(execFile);
 
 test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',async t=>{
-  const temp=await mkdtemp(join(tmpdir(),'wt-browser-'));
+  const temp=await realpath(await mkdtemp(join(tmpdir(),'wt-browser-')));
   const home=join(temp,'home'), dir=join(temp,'db');
   await seed(home,3,2);
   const env={...process.env,WRITETASTE_SOURCE_HOME:home,WRITETASTE_DATA_DIR:dir,WRITETASTE_VERIFIED_CLAUDE_BIN:''};
@@ -25,6 +25,13 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.goto(url);await page.getByRole('heading',{name:'导入会话'}).waitFor();
   await page.getByText('本机发现 2 个可读取的 Harness').waitFor();
   assert.equal(await page.getByRole('checkbox',{name:'Claude Code'}).isChecked(),true);
+  // 还没导入也能切换标签；刷新后仍先回到设置。
+  for(const [tab,heading] of [['此刻','最近，你有好好关注自己吗？'],['注意力','注意力的流向'],['品味','我的品味'],['镜子','镜子'],['足迹','我的足迹']]){
+    await page.getByRole('link',{name:tab,exact:true}).click();
+    await page.getByRole('heading',{name:heading,exact:true}).waitFor({timeout:3000});
+  }
+  await page.goBack();await page.getByRole('heading',{name:'镜子',exact:true}).waitFor({timeout:3000});
+  await page.reload();await page.getByRole('heading',{name:'导入会话'}).waitFor();
   await page.getByRole('button',{name:'导入所选'}).click();
   await page.getByRole('heading',{name:'最近，你有好好关注自己吗？'}).waitFor();
   await page.getByRole('textbox',{name:'随手记'}).fill('测试手记：给自己留一点空白。');

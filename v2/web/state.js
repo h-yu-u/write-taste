@@ -11,7 +11,6 @@ export const useRoom=defineStore('room',()=>{
   const page=ref('now'), mode=ref('note'), draft=ref(''), held=ref(''), context=ref(''), pairs=ref([]), locked=ref(false);
   const ready=ref(false), settings=ref({ready:false,revision:0,sourceIds:[],runner:null}), problem=ref('');
   function change(target,replace=false){
-    if(!settings.value.ready&&target!=='settings')target='settings';
     page.value=target; const url='/'+target;
     if(location.pathname!==url) history[replace?'replaceState':'pushState']({},'',url);
   }
@@ -36,7 +35,8 @@ export const useRoom=defineStore('room',()=>{
         await api('session',{ticket});
       }
       const next=await api('capabilities');settings.value=next.settings;
-      applyPath();
+      // 第一次打开先到设置，之后可以自由切换；没有数据的页面会自己说明。
+      if(next.settings.ready)applyPath();else change('settings',true);
     }catch(e){
       if(['locked','invalid-ticket'].includes(e.message))locked.value=true;
       else problem.value='没有连上本机服务。请重启 WriteTaste 后再试。';
