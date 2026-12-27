@@ -1,3 +1,4 @@
+import { wishesIn } from './wishes.mjs';
 const DAY=86400000;
 const dateFmt=tz=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
 const dayString=(d)=>new Date(d).toISOString().slice(0,10);
@@ -80,17 +81,31 @@ export function attention(store,days,tz,offlineSources=[],now=Date.now()) {
     describe(topicSeries,names.filter(name=>!reserved[name]),days,classified,total);
   return {unit:'session',mode,coverage:[classified,total],legend:paint(names,everyLabel),series,observation,marker};
 }
-export function taste(store){
-  const groups=new Map();
+// 分析得到的偏好排在前面；其余从用户自己的话里找明确提过的要求。每个色块都附原话，不下结论。
+export function taste(store,tz='UTC'){
+  const fmt=dateFmt(tz), groups=new Map(), said=new Map();
   for(const row of solved(store))for(const i of row.items){
-    if(i.kind!=='preference')continue;
+    if(i.kind!=='preference'||!['for','against'].includes(i.stance))continue;
     const key=i.label+'|'+i.scope;
-    const entry=groups.get(key)??{label:i.label,scope:i.scope,text:i.text,for:new Set(),against:new Set()};
+    const entry=groups.get(key)??{label:i.label,text:i.text,for:new Set(),against:new Set()};
     entry[i.stance].add(identifier(row.source,row.session)); groups.set(key,entry);
   }
-  return [...groups.values()].filter(i=>i.for.size>=2&&!i.against.size)
-    .sort((a,b)=>b.for.size-a.for.size||a.label.localeCompare(b.label)).slice(0,5)
-    .map(i=>({label:i.label,scope:i.scope,text:i.text,weight:i.for.size}));
+  const add=(place,at,from,body)=>{
+    for(const {label,quote} of wishesIn(body)){
+      const entry=said.get(label)??{places:new Set(),quotes:new Map()};
+      entry.places.add(place);
+      if(!entry.quotes.has(quote)||entry.quotes.get(quote).at<at)entry.quotes.set(quote,{at,from});
+      said.set(label,entry);
+    }
+  };
+  for(const row of store.q('SELECT source,session,at,body FROM files JOIN events ON file=key'))add(identifier(row.source,row.session),row.at,sourceLabel[row.source]??'其他',row.body);
+  for(const note of store.q('SELECT id,at,body FROM notes'))add('note|'+note.id,note.at,'随手记',note.body.replace(/^「[^」\n]*」\n/,''));
+  const quotesOf=label=>[...said.get(label)?.quotes??[]].sort((a,b)=>b[1].at-a[1].at).slice(0,3).map(([text,{at,from}])=>({text,from,day:monthDay(fmt.format(at))}));
+  const rank=(a,b)=>b.weight-a.weight||a.label.localeCompare(b.label);
+  const known=[...groups.values()].filter(i=>i.for.size>i.against.size).map(i=>({label:i.label,text:i.text,weight:i.for.size,quotes:quotesOf(i.label)})).sort(rank);
+  const names=new Set(known.map(i=>i.label));
+  const own=[...said].filter(([label])=>!names.has(label)).map(([label,{places}])=>({label,text:'',weight:places.size,quotes:quotesOf(label)})).sort(rank);
+  return [...known,...own].slice(0,5);
 }
 const plain=(text,n)=>{const all=[...text.replace(/\s+/g,' ').trim()];return all.length>n?all.slice(0,n).join('')+'……':all.join('');};
 // 只说数得出来的事：每条都带依据，不推测原因。分析得到的主题变化排在最前。

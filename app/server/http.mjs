@@ -116,7 +116,7 @@ export function createApp({dir,dist,sources,runners=[],instance=token(),demo=fal
   const tz=c=>{const value=c.req.query('tz')||'UTC';try{new Intl.DateTimeFormat('en',{timeZone:value});return value;}catch{return 'UTC';}};
   app.get('/api/v1/attention',c=>c.json(attention(st,[7,30,90].find(n=>n===Number(c.req.query('days')))||30,tz(c),
     lastProbe.filter(s=>st.settings().sourceIds.includes(s.id)&&s.status!=='ready').map(s=>s.id))));
-  app.get('/api/v1/taste',c=>c.json(taste(st)));
+  app.get('/api/v1/taste',c=>c.json(taste(st,tz(c))));
   app.get('/api/v1/mirror',c=>c.json(mirror(st,tz(c))));
   app.get('/api/v1/journey',c=>c.json(journey(st,{unit:['week','month','year'].find(u=>u===c.req.query('unit')),key:c.req.query('key'),tz:tz(c)})));
   app.get('*',async c=>{

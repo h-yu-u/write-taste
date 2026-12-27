@@ -6,7 +6,7 @@
       "type": "archive",
       "description": "在用户自己的电脑上启动 WriteTaste（写作品味）本机应用并打开页面。用于“启动写作品味”“打开 WriteTaste”。只负责启动，不读取会话，也不代替用户选择来源或确认导入。",
       "url": "/.well-known/agent-skills/writetaste-start.zip",
-      "digest": "sha256:9a7e0793349582accf1b62d69cdb8528cce45abeb380de753007ece3d111e0ff"
+      "digest": "sha256:84fef3f0ed151cb5653b3b67de69ff7af59f078144362736daa8ec0e457468c2"
     }
   ]
 }

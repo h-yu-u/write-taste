@@ -8,6 +8,7 @@ import { makeSources,clean,parseFile,inspectSources } from '../server/sources.mj
 import { validateAnalysis,validateAnswer,batchesFor } from '../server/reflection.mjs';
 import { smooth,layout } from '../web/river.js';
 import { mirror,taste,journey,attention } from '../server/views.mjs';
+import { wishesIn } from '../server/wishes.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
 
 test('统计闭环：120 个合成会话；重复归零；追加不增加会话数；撤销只清理来源',async t=>{
@@ -91,14 +92,13 @@ test('分析只接受同批逐字证据，事件要求实际发生与日期',()=
   assert.ok(batchesFor(Array.from({length:20},(_,i)=>({event:String(i),at:0,body:'文'.repeat(3800)}))).every(b=>JSON.stringify(b).length<=8000));
 });
 
-test('注意力合计包含未分类；偏好要两个独立会话支持',()=>{
+test('注意力合计包含未分类',()=>{
   const now=Date.parse('2026-12-27T12:00:00Z'), makesession=i=>({source:'claude',session:String(i),at:now-(i<5?16:1)*86400000});
   const make=(i,topic)=>({...makesession(i),payload:JSON.stringify([{kind:'topic',label:topic},...(i===0||i===1?[{kind:'preference',label:'自主',scope:'设计',text:'让用户决定',stance:'for'}]:[])])});
   const q=text=>text.includes('analyses')?Array.from({length:8},(_,i)=>make(i,i<5?'生活':'研发')):Array.from({length:10},(_,i)=>makesession(i));
   const fake={q}, att=attention(fake,30,'UTC',[],now);
   assert.deepEqual(att.coverage,[8,10]);
   assert.equal(att.series.reduce((n,d)=>n+Object.values(d.counts).reduce((a,b)=>a+b,0),0),10);
-  assert.deepEqual(taste(fake),[{label:'自主',scope:'设计',text:'让用户决定',weight:2}]);
 });
 
 test('没有分析时，足迹用会话和随手记按周、月、年合成；空的日子不补点',async t=>{
@@ -129,6 +129,31 @@ test('没有分析时，足迹用会话和随手记按周、月、年合成；�
   assert.equal(view('year','bad').key,'2026');
   st.run('INSERT INTO analyses VALUES(?,?,?,?)','a','r','claude',JSON.stringify([{kind:'event',at:'2026-12-22',label:'去了西湖',text:'你说那天去了西湖。'}]));
   assert.deepEqual(view('week').items.map(i=>[i.id,i.events.length]),[['2026-12-21',0],['2026-12-22',1],['2026-12-23',0]]);
+});
+
+test('品味只收明确提过的要求；反面说法和贴进来的材料不算',()=>{
+  const labels=text=>wishesIn(text).map(x=>x.label);
+  for(const [text,label] of [['写得简单一点','简单'],['别太啰嗦','简单'],['太粗糙了','好看'],['足迹不要卡那么严格','灵活'],['说人话','自然'],['不够清楚','清楚'],['不确定的地方不要瞎编','真实']])assert.deepEqual(labels(text),[label],text);
+  for(const text of ['不用太详细','我不喜欢简单的回答','不要简单地复制','帮我实现一个简单的登录页','主要功能是安全扫描','更新安全补丁','- 要求简洁','更简单。'.repeat(120)])assert.deepEqual(labels(text),[],text);
+});
+
+test('没有分析时，品味用原话说明依据；分析得到的偏好排在前面',async t=>{
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-taste-'))),svc=createApp({sources:[],dir:join(base,'db'),dist:'dist'}),st=svc.st;
+  t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
+  const session=(id,at,...bodies)=>{
+    st.run('INSERT INTO files VALUES(?,?,?,?)',id,'claude','x',id);
+    bodies.forEach((body,i)=>st.run('INSERT INTO events VALUES(?,?,?,?,?,?)',id,id+i,null,Date.parse(at)+i*1000,body,id+i));
+  };
+  assert.deepEqual(taste(st),[]);
+  session('a','2026-12-20T03:00:00Z','写得简单一点','再简单一点');
+  session('b','2026-12-21T03:00:00Z','别太啰嗦。颜色有点粗糙');
+  st.run('INSERT INTO notes VALUES(?,?,?)','n1',Date.parse('2026-12-22T03:00:00Z'),'「你想要什么更简单？」\n想把日子过得更简单');
+  assert.deepEqual(taste(st),[
+    {label:'简单',text:'',weight:3,quotes:[{text:'想把日子过得更简单',from:'随手记',day:'12 月 22 日'},{text:'别太啰嗦',from:'Claude Code',day:'12 月 21 日'},{text:'再简单一点',from:'Claude Code',day:'12 月 20 日'}]},
+    {label:'好看',text:'',weight:1,quotes:[{text:'颜色有点粗糙',from:'Claude Code',day:'12 月 21 日'}]}]);
+  const prefer=(id,stance)=>st.run('INSERT OR REPLACE INTO analyses VALUES(?,?,?,?)',id,'r','claude',JSON.stringify([{kind:'preference',label:'自主',scope:'设计',text:'让用户决定',stance}]));
+  prefer('a','for');assert.deepEqual(taste(st).map(x=>[x.label,x.weight]),[['自主',1],['简单',3],['好看',1]]);
+  prefer('b','against');assert.deepEqual(taste(st).map(x=>x.label),['简单','好看'],'支持和反对一样多时不显示');
 });
 
 test('没有分析时，镜子只说数得出来的事，并写明依据',async t=>{
