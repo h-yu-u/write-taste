@@ -24,10 +24,10 @@ export function validateAnalysis(response,events) {
       if(!/^\d{4}-\d{2}-\d{2}$/.test(item.at??''))return [];
       const date=new Date(item.at);
       if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==item.at)return [];
-      // An event needs an explicit date in quoted material or an explicit same-day completed action.
+      // 日期要写在原话里；没写日期时，只接受当天说到的、已经发生的事。
       const [,mo,da]=item.at.split('-');
       const supports=item.refs.some(ref=>ref.quote.includes(item.at)||ref.quote.includes(Number(mo)+'月'+Number(da)+'日')||
-        (events.some(e=>e.id===ref.id&&new Date(e.at).toISOString().slice(0,10)===item.at)&&/今天|今日/.test(ref.quote)&&/已经|刚刚|完成了|发布了|决定了/.test(ref.quote)));
+        (events.some(e=>e.id===ref.id&&new Date(e.at).toISOString().slice(0,10)===item.at)&&/已经|刚刚|终于|今天.*了|(?:完成|发布|决定|上线|通过|结束|搞定|做完|写完|开始|去)了/.test(ref.quote)));
       if(!supports||item.refs.every(ref=>/计划|打算|想要|如果|尚未/.test(ref.quote)))return [];
     }
     return [{kind:item.kind,label,scope,text:description,at:item.kind==='event'?item.at:null,stance:item.stance,refs:item.refs.map(ref=>ref.id)}];

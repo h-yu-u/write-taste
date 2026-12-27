@@ -51,8 +51,17 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   }
   await page.getByRole('combobox',{name:'日期范围'}).selectOption('7');
   await page.getByText(/近 7 天记录了/).waitFor();
-  for(const [tab,text] of [['品味','品味需要推理工具分析，目前还没有开放。'],['镜子','镜子需要推理工具分析，目前还没有开放。'],['足迹','足迹需要推理工具分析，目前还没有开放。']]){
+  for(const [tab,text] of [['品味','品味需要推理工具分析，目前还没有开放。'],['镜子','镜子需要推理工具分析，目前还没有开放。']]){
     await page.getByRole('link',{name:tab,exact:true}).click();await page.getByText(text,{exact:true}).waitFor();
+    for(const width of [320,390,1280]){
+      await page.setViewportSize({width,height:820});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    }
+  }
+  await page.getByRole('link',{name:'足迹',exact:true}).click();
+  for(const range of ['周','年','月']){
+    await page.getByRole('button',{name:range,exact:true}).click();
+    await page.locator('.step h2').getByText(/段会话/).waitFor();
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:820});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

@@ -15,15 +15,15 @@ const wash=computed(()=>{
   return list.map((item,i)=>{const [x,y]=spots[i];return {...item,x,y,c:colors[i],path:shape(x,y,71+58*Math.sqrt(item.weight/high),i)};});
 });
 const nodes=computed(()=>{
-  const occupied=[];
+  const occupied=[], most=Math.max(1,...(props.items||[]).map(e=>e.sessions));
   return (props.items||[]).map((e,i)=>{
-    const r=15+e.month*12;let a=(i*2.39996323)+(e.month*.42), x,y;
+    const far=16+e.place*138;let a=i*2.39996323, x,y;
     for(let attempt=0;attempt<16;attempt++){
-      x=210+Math.cos(a)*r;y=185+Math.sin(a)*r*.88;
+      x=210+Math.cos(a)*far;y=185+Math.sin(a)*far*.88;
       if(occupied.every(p=>Math.hypot(p.x-x,p.y-y)>22))break;
       a+=.53;
     }
-    occupied.push({x,y});return {x,y,label:e.title};
+    occupied.push({x,y});return {x,y,r:2.8+3.6*Math.sqrt(e.sessions/most),label:e.label};
   });
 });
 </script>
@@ -37,12 +37,12 @@ const nodes=computed(()=>{
       <text :x="i.x" :y="i.y+6" text-anchor="middle">{{i.label}}</text>
     </g>
   </svg>
-  <svg v-else-if="kind==='rings'" class="rings-chart" viewBox="0 0 420 370" role="group" aria-label="按月份排列的足迹">
+  <svg v-else-if="kind==='rings'" class="rings-chart" viewBox="0 0 420 370" role="group" aria-label="按时间从内到外排列的足迹">
     <defs><filter id="ringgrain" width="115%" height="115%" x="-7%" y="-7%"><feTurbulence baseFrequency=".085" numOctaves="3" seed="22" result="p"/><feDisplacementMap in="SourceGraphic" in2="p" scale="14"/></filter></defs>
     <path v-for="(c,i) in tints" :key="c" :d="shape(210,185,182-i*26,i)" :fill="c" filter="url(#ringgrain)" :opacity=".62+i*.05"/>
     <g v-for="(n,i) in nodes" :key="i" tabindex="0" role="button" :aria-pressed="i===selected" :aria-label="n.label" @click="emit('select',i)" @keydown.enter="emit('select',i)" @keydown.space.prevent="emit('select',i)">
       <circle :cx="n.x" :cy="n.y" r="13" fill="transparent"/>
-      <circle :cx="n.x" :cy="n.y" :r="i===selected?6:3" stroke="#fff" stroke-width="1.7" :fill="i===selected?'#bc673e':'#426c56'"/>
+      <circle :cx="n.x" :cy="n.y" :r="i===selected?n.r+2:n.r" stroke="#fff" stroke-width="1.7" :fill="i===selected?'#bc673e':'#426c56'"/>
     </g>
   </svg>
 </template>

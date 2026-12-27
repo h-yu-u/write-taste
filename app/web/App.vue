@@ -7,7 +7,7 @@ import River from './River.vue';
 const room=useRoom();
 const caps=ref(null), picked=ref([]), runner=ref(''), consent=ref(false), removal=ref(false);
 const task=ref(null), importing=ref(false), writing=ref(false), notice=ref(''), readerror=ref(false);
-const data=ref(null), days=ref(30), year=ref(null), selected=ref(0), swipeX=ref(null);
+const data=ref(null), days=ref(30), unit=ref('month'), period=ref(null), selected=ref(0), swipeX=ref(null);
 const questionConsent=ref(false), showConsent=ref(false);
 const readySources=computed(()=>caps.value?.sources.filter(s=>s.status==='ready')??[]);
 const visibleSources=computed(()=>caps.value?.sources.filter(s=>s.status!=='empty'||room.settings.sourceIds.includes(s.id))??[]);
@@ -16,7 +16,7 @@ const some=computed(()=>!all.value&&readySources.value.some(s=>picked.value.incl
 const removed=computed(()=>room.settings.sourceIds.some(id=>!picked.value.includes(id)));
 const canSubmit=computed(()=>!importing.value&&(!removed.value||removal.value)&&(!runner.value||consent.value));
 const maybeRunner=computed(()=>caps.value?.runners.some(r=>r.id===room.settings.runner));
-const yearList=computed(()=>data.value?.years??[]);
+const units=[['week','周'],['month','月'],['year','年']];
 const statsOnly=computed(()=>!room.settings.runner);
 const removing=ref(false);
 const activeItem=computed(()=>data.value?.items?.[selected.value]);
@@ -44,9 +44,9 @@ async function reload(init=true){
       }
       return;
     }
-    const query='?tz='+tz+(page==='attention'?'&days='+days.value:page==='journey'&&year.value?'&year='+year.value:'');
+    const query='?tz='+tz+(page==='attention'?'&days='+days.value:page==='journey'?'&unit='+unit.value+(period.value?'&key='+period.value:''):'');
     const r=await api(page+query);
-    if(seq===requestSequence)data.value=r;
+    if(seq===requestSequence){data.value=r;if(page==='journey')selected.value=Math.max(0,r.items.length-1);}
   }catch(e){if(seq===requestSequence){if(e.message==='locked')room.locked=true;else readerror.value=true;}}
 }
 function toggleAll(event){
@@ -115,12 +115,11 @@ function shift(delta){
   if(room.page==='journey'&&data.value?.items?.length)selected.value=(selected.value+delta+data.value.items.length)%data.value.items.length;
 }
 function swipeEnd(event){if(swipeX.value===null)return;const diff=event.changedTouches[0].clientX-swipeX.value;if(Math.abs(diff)>45)shift(diff<0?1:-1);swipeX.value=null;}
-function changeYear(delta){
-  const idx=yearList.value.indexOf(data.value?.year), next=yearList.value[idx+delta];
-  if(next){year.value=next;selected.value=0;}
-}
+function setUnit(next){if(unit.value!==next){unit.value=next;period.value=null;}}
+function count(sessions,notes){return [sessions&&sessions+' 段会话',notes&&notes+' 条手记'].filter(Boolean).join('，');}
 watch(()=>room.page,()=>{selected.value=0;showConsent.value=false;removing.value=false;void reload();});
-watch([days,year],()=>void reload());
+watch(days,()=>void reload());
+watch([unit,period],()=>void reload(false));
 onMounted(async()=>{window.addEventListener('popstate',room.applyPath);await room.boot();if(!room.locked&&!room.problem)void reload();});
 onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStream?.close();});
 </script>
@@ -202,12 +201,26 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         </section>
       </template>
       <template v-else-if="room.page==='journey'">
-        <div class="row"><h1>我的足迹</h1><div class="year" v-if="data"><button class="quiet" aria-label="上一有记录年份" :disabled="yearList.indexOf(data.year)>=yearList.length-1" @click="changeYear(1)">‹</button><span>{{data.year}}</span><button class="quiet" aria-label="下一有记录年份" :disabled="yearList.indexOf(data.year)<=0" @click="changeYear(-1)">›</button></div></div>
-        <div v-if="activeItem" class="journey-content">
-          <Art kind="rings" :items="data.items" :selected="selected" @select="selected=$event"/>
-          <div aria-live="polite"><small>{{activeItem.month}} 月</small><h2>{{activeItem.title}}</h2><p>{{activeItem.text}}</p><div v-if="data.items.length>1" class="year"><button class="quiet" aria-label="上一条足迹" @click="shift(-1)">←</button><button class="quiet" aria-label="下一条足迹" @click="shift(1)">→</button></div></div>
-        </div>
-        <p v-else-if="data" class="empty">{{statsOnly?'足迹需要推理工具分析，目前还没有开放。':'这一年还没有可以确认的足迹。'}}</p>
+        <div class="row journey-head"><h1>我的足迹</h1><div class="switch" role="group" aria-label="查看范围"><button v-for="[id,label] in units" :key="id" type="button" :aria-pressed="unit===id" @click="setUnit(id)">{{label}}</button></div></div>
+        <template v-if="data?.items">
+          <div class="year period"><button class="quiet" aria-label="更早" :disabled="!data.prev" @click="period=data.prev">‹</button><span aria-live="polite">{{data.label}}</span><button class="quiet" aria-label="更近" :disabled="!data.next" @click="period=data.next">›</button></div>
+          <div v-if="activeItem" class="journey-content">
+            <Art kind="rings" :items="data.items" :selected="selected" @select="selected=$event"/>
+            <div aria-live="polite" class="step">
+              <small>{{activeItem.label}}</small>
+              <h2>{{activeItem.events[0]?.title??count(activeItem.sessions,activeItem.noteCount)}}</h2>
+              <p v-for="(event,i) in activeItem.events" :key="i"><b v-if="i">{{event.title}}</b> {{event.text}}</p>
+              <p v-if="activeItem.events.length" class="muted">{{count(activeItem.sessions,activeItem.noteCount)}}</p>
+              <blockquote v-if="activeItem.opening"><small>{{activeItem.sessions>1?'聊得最多的一段里，你说':'你说'}}</small>{{activeItem.opening}}</blockquote>
+              <blockquote v-for="(note,i) in activeItem.notes" :key="'n'+i" class="own"><small>随手记</small><span>{{note}}</span></blockquote>
+              <p v-if="activeItem.noteCount>activeItem.notes.length" class="muted">还有 {{activeItem.noteCount-activeItem.notes.length}} 条手记。</p>
+              <p v-if="activeItem.busiest" class="muted">{{activeItem.busiest.day}}聊得最多，有 {{activeItem.busiest.sessions}} 段。</p>
+              <div v-if="data.items.length>1" class="year"><button class="quiet" aria-label="上一个足迹" @click="shift(-1)">←</button><button class="quiet" aria-label="下一个足迹" @click="shift(1)">→</button></div>
+            </div>
+          </div>
+          <p v-if="activeItem" class="chart-caption">{{data.total.active}} 天留下了足迹，共 {{count(data.total.sessions,data.total.notes)||data.items.length+' 件事'}}。越靠外日子越近，圆点越大会话越多。</p>
+          <p v-else class="empty">还没有足迹。导入会话，或写一条随手记，就会出现在这里。</p>
+        </template>
       </template>
     </main>
   </div>

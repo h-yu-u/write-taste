@@ -108,10 +108,66 @@ export function mirror(store,tz,now=Date.now()){
     question:'最近，「'+x.label+'」对你有什么变化？'
   }));
 }
-export function journey(store){
-  const unique=new Map();
-  for(const row of solved(store))for(const item of row.items)if(item.kind==='event'){
-    unique.set(item.at+'|'+item.label,{day:item.at,month:Number(item.at.slice(5,7)),title:item.label,text:item.text});
+const weekdays='日一二三四五六';
+const monthDay=day=>Number(day.slice(5,7))+' 月 '+Number(day.slice(8,10))+' 日';
+const periods={
+  week:day=>{const at=Date.parse(day+'T00:00:00Z');return dayString(at-(new Date(at).getUTCDay()+6)%7*DAY);},
+  month:day=>day.slice(0,7),
+  year:day=>day.slice(0,4)
+};
+function periodDays(unit,key){
+  const start=Date.parse(unit==='week'?key:unit==='month'?key+'-01':key+'-01-01'), end=new Date(start);
+  if(unit==='week')end.setUTCDate(end.getUTCDate()+7);else if(unit==='month')end.setUTCMonth(end.getUTCMonth()+1);else end.setUTCFullYear(end.getUTCFullYear()+1);
+  return {start,count:Math.round((end-start)/DAY)};
+}
+const periodLabel=(unit,key)=>{
+  if(unit==='year')return key+' 年';
+  if(unit==='month')return key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月';
+  return monthDay(key)+' – '+monthDay(dayString(Date.parse(key)+6*DAY));
+};
+// 会话开头常是命令或一句“继续”，只取看得出在聊什么的一句。
+function opening(store,sessions){
+  for(const {source,session} of sessions.slice(0,8)){
+    for(const {body} of store.q('SELECT body FROM files JOIN events ON file=key WHERE source=? AND session=? ORDER BY at LIMIT 3',source,session)){
+      const line=body.split('\n').map(x=>x.trim()).find(x=>!/^[/<{[$#]/.test(x)&&(x.match(/[\p{L}\p{N}]/gu)?.length??0)>=6);
+      if(line)return [...line].length>64?[...line].slice(0,64).join('')+'……':line;
+    }
   }
-  return [...unique.values()].sort((a,b)=>a.day.localeCompare(b.day));
+  return null;
+}
+// 足迹先用本机记录：周和月按天、年按月合成一个点。分析得到的经历只做补充，没有也照常显示。
+export function journey(store,{unit='month',key=null,tz='UTC',now=Date.now()}={}){
+  const fmt=dateFmt(tz), days=new Map();
+  const at=day=>{if(!days.has(day))days.set(day,{sessions:[],notes:[],events:[]});return days.get(day);};
+  for(const row of store.q('SELECT source,session,MIN(at) AS at,COUNT(DISTINCT event) AS size FROM files JOIN events ON file=key GROUP BY source,session'))at(fmt.format(row.at)).sessions.push(row);
+  for(const note of store.q('SELECT at,body FROM notes ORDER BY at'))at(fmt.format(note.at)).notes.push(note.body);
+  const seen=new Set();
+  for(const row of solved(store))for(const item of row.items){
+    if(item.kind!=='event'||seen.has(item.at+'|'+item.label))continue;
+    seen.add(item.at+'|'+item.label);at(item.at).events.push({title:item.label,text:item.text});
+  }
+  const of=periods[unit], today=of(fmt.format(now));
+  const keys=[...new Set([...days.keys()].map(of))].sort();
+  const current=keys.includes(key)?key:keys.includes(today)?today:keys.at(-1)??today;
+  const {start,count}=periodDays(unit,current), buckets=new Map();
+  for(const day of [...days.keys()].filter(day=>of(day)===current).sort()){
+    const id=unit==='year'?day.slice(0,7):day;
+    if(!buckets.has(id))buckets.set(id,[]);
+    buckets.get(id).push({day,...days.get(day)});
+  }
+  const items=[...buckets].map(([id,list])=>{
+    const sessions=list.flatMap(d=>d.sessions), notes=list.flatMap(d=>d.notes);
+    const busiest=list.reduce((a,b)=>b.sessions.length>a.sessions.length?b:a);
+    return {
+      id,label:unit==='year'?Number(id.slice(5))+' 月':monthDay(id)+' · 周'+weekdays[new Date(id).getUTCDay()],
+      place:unit==='year'?(Number(id.slice(5))-1)/11:(Date.parse(id)-start)/DAY/(count-1),
+      sessions:sessions.length,notes:notes.slice(-3).reverse(),noteCount:notes.length,
+      events:list.flatMap(d=>d.events.map(event=>({...event,day:monthDay(d.day)}))),
+      opening:opening(store,sessions.sort((a,b)=>b.size-a.size||a.at-b.at)),
+      busiest:unit==='year'&&list.length>1&&busiest.sessions.length>1?{day:monthDay(busiest.day),sessions:busiest.sessions.length}:null
+    };
+  });
+  const index=keys.indexOf(current), sum=pick=>items.reduce((n,i)=>n+pick(i),0);
+  return {unit,key:current,label:periodLabel(unit,current),prev:keys[index-1]??null,next:index<0?null:keys[index+1]??null,
+    total:{active:[...days.keys()].filter(day=>of(day)===current).length,sessions:sum(i=>i.sessions),notes:sum(i=>i.noteCount)},items};
 }
