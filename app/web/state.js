@@ -8,7 +8,7 @@ export async function api(path,body){
   return r.json();
 }
 export const useRoom=defineStore('room',()=>{
-  const page=ref('now'), mode=ref('note'), draft=ref(''), held=ref(''), context=ref(''), pairs=ref([]), locked=ref(false);
+  const page=ref('now'), mode=ref('note'), draft=ref(''), held=ref(''), context=ref(''), asked=ref(''), pairs=ref([]), locked=ref(false);
   const ready=ref(false), settings=ref({ready:false,revision:0,sourceIds:[],runner:null}), problem=ref(''), demo=ref(false);
   function change(target,replace=false){
     page.value=target; const url='/'+target;
@@ -19,6 +19,8 @@ export const useRoom=defineStore('room',()=>{
     change(requested==='settings'||pages.some(([id])=>id===requested)?requested:'now',true);
   }
   function ask(question,observation=''){
+    // 没有推理工具时，问题留给自己回答：写成随手记，不丢掉正在写的内容。
+    if(!settings.value.runner){setMode('note');asked.value=question.slice(0,120);change('now');return;}
     if(draft.value.trim()&&!held.value)held.value=draft.value;
     context.value=observation;draft.value=question;mode.value='chat';change('now');
   }
@@ -42,7 +44,7 @@ export const useRoom=defineStore('room',()=>{
       else problem.value='没有连上本机服务。请重启 WriteTaste 后再试。';
     }finally{ready.value=true;}
   }
-  return {page,mode,draft,held,context,pairs,locked,ready,settings,problem,demo,change,applyPath,ask,setMode,boot};
+  return {page,mode,draft,held,context,asked,pairs,locked,ready,settings,problem,demo,change,applyPath,ask,setMode,boot};
 });
 export async function monitor(id,onStep,onLink=()=>{}){
   let stream;

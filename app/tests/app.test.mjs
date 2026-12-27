@@ -91,7 +91,7 @@ test('分析只接受同批逐字证据，事件要求实际发生与日期',()=
   assert.ok(batchesFor(Array.from({length:20},(_,i)=>({event:String(i),at:0,body:'文'.repeat(3800)}))).every(b=>JSON.stringify(b).length<=8000));
 });
 
-test('注意力合计包含未分类；偏好阈值与镜子窗口不臆造',()=>{
+test('注意力合计包含未分类；偏好要两个独立会话支持',()=>{
   const now=Date.parse('2026-12-27T12:00:00Z'), makesession=i=>({source:'claude',session:String(i),at:now-(i<5?16:1)*86400000});
   const make=(i,topic)=>({...makesession(i),payload:JSON.stringify([{kind:'topic',label:topic},...(i===0||i===1?[{kind:'preference',label:'自主',scope:'设计',text:'让用户决定',stance:'for'}]:[])])});
   const q=text=>text.includes('analyses')?Array.from({length:8},(_,i)=>make(i,i<5?'生活':'研发')):Array.from({length:10},(_,i)=>makesession(i));
@@ -99,7 +99,6 @@ test('注意力合计包含未分类；偏好阈值与镜子窗口不臆造',()=
   assert.deepEqual(att.coverage,[8,10]);
   assert.equal(att.series.reduce((n,d)=>n+Object.values(d.counts).reduce((a,b)=>a+b,0),0),10);
   assert.deepEqual(taste(fake),[{label:'自主',scope:'设计',text:'让用户决定',weight:2}]);
-  assert.deepEqual(mirror(fake,'UTC',now),[]);
 });
 
 test('没有分析时，足迹用会话和随手记按周、月、年合成；空的日子不补点',async t=>{
@@ -130,6 +129,38 @@ test('没有分析时，足迹用会话和随手记按周、月、年合成；�
   assert.equal(view('year','bad').key,'2026');
   st.run('INSERT INTO analyses VALUES(?,?,?,?)','a','r','claude',JSON.stringify([{kind:'event',at:'2026-12-22',label:'去了西湖',text:'你说那天去了西湖。'}]));
   assert.deepEqual(view('week').items.map(i=>[i.id,i.events.length]),[['2026-12-21',0],['2026-12-22',1],['2026-12-23',0]]);
+});
+
+test('没有分析时，镜子只说数得出来的事，并写明依据',async t=>{
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-mirror-'))),svc=createApp({sources:[],dir:join(base,'db'),dist:'dist'}),st=svc.st;
+  t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
+  const now=Date.parse('2026-12-27T12:00:00Z'),see=()=>mirror(st,'Asia/Shanghai',now);
+  assert.deepEqual(see(),[]);
+  const session=(id,at,...bodies)=>{
+    st.run('INSERT INTO files VALUES(?,?,?,?)',id,'claude','x',id);
+    bodies.forEach((body,i)=>st.run('INSERT INTO events VALUES(?,?,?,?,?,?)',id,id+i,null,Date.parse(at)+i*1000,body,id+i));
+  };
+  session('old','2026-10-01T03:00:00Z','怎样更快写完');
+  assert.deepEqual(see(),[]);
+  session('a','2026-12-22T03:00:00Z','帮我看看这段话');
+  assert.deepEqual(see().map(x=>x.observation),['最近两周，你和 AI 聊了 1 段。']);
+  // 上海时间 12 月 24 日凌晨 1 点和 12 月 25 日晚上 11 点半。
+  session('b','2026-12-23T17:00:00Z','能不能更快一点','尽快给我结果','继续','继续','继续');
+  session('c','2026-12-25T15:30:00Z','整理一下读书笔记');
+  for(const day of [2,3,4,5,6,7,8])session('p'+day,'2026-12-0'+day+'T03:00:00Z','前一个两周的问题');
+  st.run('INSERT INTO notes VALUES(?,?,?)','n1',Date.parse('2026-12-10T03:00:00Z'),'「今天，哪一刻让你觉得自在？」\n走路回家的时候。');
+  const seen=see();
+  assert.deepEqual(seen.map(x=>x.observation),[
+    '最近两周，你有 2 句话提到了「快一点」。','12 月 10 日，你写下：「走路回家的时候。」','最近两周，有 2 段聊天是在深夜开始的。',
+    '最近两周，你和 AI 聊得比之前少了。','最近两周说得最多的一段聊天里，你说了 5 次话。','最近两周，有 11 天没有和 AI 聊天的记录。']);
+  assert.equal(seen[3].basis,'最近两周 3 段会话，前一个两周 7 段。');
+  assert(seen.every(x=>x.basis&&x.question));
+  const topic=(id,label)=>st.run('INSERT INTO analyses VALUES(?,?,?,?)',id,'r','claude',JSON.stringify([{kind:'topic',label}]));
+  for(const day of [4,5])topic('p'+day,'研发');
+  for(const id of ['a','b','c'])topic(id,'生活');
+  assert(!see()[0].observation.startsWith('比起'),'每边不到 3 段时不说主题变化');
+  topic('p6','研发');
+  assert.match(see()[0].observation,/更常聊到「生活」/);assert.equal(see()[0].basis,'已归类的会话里，前一个两周 0 / 3 段，最近两周 3 / 3 段。');
 });
 
 test('注意力说出主题变化并标到真实日期；颜色不随范围和排名改变；样本不足不下结论',()=>{

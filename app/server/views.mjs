@@ -25,7 +25,7 @@ function paint(names,everyLabel){
     free.delete(palette[slot]);return {label,color:palette[slot]};
   });
 }
-// 与镜子同一门槛：前后各至少 5 段已归类会话，占比相差至少 15 个百分点。
+// 前后各至少 5 段已归类会话，占比相差至少 15 个百分点。
 function shift(series,label,split){
   const share=part=>{
     let all=0,hit=0;
@@ -92,21 +92,53 @@ export function taste(store){
     .sort((a,b)=>b.for.size-a.for.size||a.label.localeCompare(b.label)).slice(0,5)
     .map(i=>({label:i.label,scope:i.scope,text:i.text,weight:i.for.size}));
 }
+const plain=(text,n)=>{const all=[...text.replace(/\s+/g,' ').trim()];return all.length>n?all.slice(0,n).join('')+'……':all.join('');};
+// 只说数得出来的事：每条都带依据，不推测原因。分析得到的主题变化排在最前。
 export function mirror(store,tz,now=Date.now()){
-  const {fmt,dates}=windowDays(28,tz,now), wins=[[],[]];
-  const topics=new Map(solved(store).flatMap(row=>{const topic=row.items.find(x=>x.kind==='topic');return topic?[[identifier(row.source,row.session),topic.label]]:[];}));
-  for(const s of summaries(store)){
-    const day=fmt.format(s.at),topic=topics.get(identifier(s.source,s.session));
-    if(day>=dates[0]&&day<=dates.at(-1)&&topic)wins[day<dates[14]?0:1].push(topic);
+  const {fmt,dates}=windowDays(28,tz,now), hour=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
+  const side=at=>{const day=fmt.format(at);return day<dates[0]||day>dates.at(-1)?-1:day<dates[14]?0:1;};
+  const since=now-30*DAY, wins=[[],[]], topics=[[],[]], out=[];
+  const topicOf=new Map(solved(store).flatMap(row=>{const topic=row.items.find(x=>x.kind==='topic');return topic?[[identifier(row.source,row.session),topic.label]]:[];}));
+  for(const row of store.q('SELECT source,session,MIN(at) AS at,COUNT(DISTINCT event) AS size FROM files JOIN events ON file=key GROUP BY source,session HAVING MIN(at)>=?',since)){
+    const i=side(row.at);if(i<0)continue;
+    wins[i].push(row);const topic=topicOf.get(identifier(row.source,row.session));if(topic)topics[i].push(topic);
   }
-  if(wins.some(w=>w.length<5))return [];
-  return [...new Set(wins.flat())].map(label=>{
-    const [a,b]=wins.map(win=>win.filter(x=>x===label).length/win.length);
-    return {label,delta:b-a};
-  }).filter(x=>Math.abs(x.delta)>=.15).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,5).map(x=>({
+  const [before,recent]=wins, days=new Set(recent.map(s=>fmt.format(s.at)));
+  if(topics.every(w=>w.length>=3))out.push(...[...new Set(topics.flat())].map(label=>{
+    const [a,b]=topics.map(win=>win.filter(x=>x===label).length);
+    return {label,a,b,delta:b/topics[1].length-a/topics[0].length};
+  }).filter(x=>Math.abs(x.delta)>=.15).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,3).map(x=>({
     observation:'比起前一个两周，最近两周你'+(x.delta>0?'更常':'较少')+'聊到「'+x.label+'」。',
-    question:'最近，「'+x.label+'」对你有什么变化？'
-  }));
+    basis:'已归类的会话里，前一个两周 '+x.a+' / '+topics[0].length+' 段，最近两周 '+x.b+' / '+topics[1].length+' 段。',
+    question:'最近，「'+x.label+'」对你有什么变化？'})));
+
+  const hurry=store.q('SELECT DISTINCT source,session,event,at,body FROM files JOIN events ON file=key WHERE at>=?',since)
+    .filter(e=>side(e.at)===1&&/更快|快一点|快点|尽快|赶快|赶紧/.test(e.body)).length;
+  if(hurry>=2)out.push({observation:'最近两周，你有 '+hurry+' 句话提到了「快一点」。',basis:'也算上「更快」「尽快」「赶紧」这类说法。',question:'省下来的时间，你想怎么过？'});
+
+  const notes=store.q('SELECT at,body FROM notes WHERE at<? ORDER BY at DESC',now-DAY), note=notes.find(n=>n.at<now-7*DAY)??notes[0];
+  // 回答问题写下的手记，第一行是带「」的问题，这里只引用回答。
+  const said=note&&plain(note.body.replace(/^「[^」\n]*」\n/,''),48);
+  if(said)out.push({observation:monthDay(fmt.format(note.at))+'，你写下：「'+said+'」',basis:'来自你的随手记。',question:'现在再看，你还这么想吗？'});
+
+  const night=recent.filter(s=>{const h=Number(hour.format(s.at));return h>=23||h<5;}).length;
+  if(night>=2)out.push({observation:'最近两周，有 '+night+' 段聊天是在深夜开始的。',basis:'晚上 11 点到早上 5 点之间开始的会话。',question:'那些晚上，是什么让你还没休息？'});
+
+  const counts='最近两周 '+recent.length+' 段会话，前一个两周 '+before.length+' 段。';
+  if(before.length>=3&&Math.abs(recent.length-before.length)/Math.max(recent.length,before.length)>=.3)
+    out.push(recent.length>before.length?{observation:'最近两周，你和 AI 聊得比之前多了。',basis:counts,question:'多出来的这些，是你真正想聊的吗？'}:
+      {observation:'最近两周，你和 AI 聊得比之前少了。',basis:counts,question:'空出来的时间，去了哪里？'});
+  else if(recent.length)out.push({observation:'最近两周，你和 AI 聊了 '+recent.length+' 段。',basis:before.length?counts:'按会话开始的日期计算。',question:'其中哪一段，你现在还记得？'});
+
+  const longest=recent.reduce((a,b)=>!a||b.size>a.size?b:a,null);
+  if(longest?.size>=5){
+    const line=opening(store,[longest]);
+    out.push({observation:'最近两周说得最多的一段聊天里，你说了 '+longest.size+' 次话。',basis:line?'那天你说：「'+plain(line,40)+'」':'按你发出的消息数计算。',question:'那件事，后来怎么样了？'});
+  }
+  const weekend=recent.filter(s=>[0,6].includes(new Date(fmt.format(s.at)).getUTCDay())).length;
+  if(weekend>=2)out.push({observation:'最近两周的周末，你也聊了 '+weekend+' 段。',basis:'周六和周日开始的会话。',question:'周末的时间，你想留给什么？'});
+  if(days.size>=3&&14-days.size>=3)out.push({observation:'最近两周，有 '+(14-days.size)+' 天没有和 AI 聊天的记录。',basis:'只看已导入的来源。',question:'那几天，你过得怎么样？'});
+  return out.slice(0,6);
 }
 const weekdays='日一二三四五六';
 const monthDay=day=>Number(day.slice(5,7))+' 月 '+Number(day.slice(8,10))+' 日';
