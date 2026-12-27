@@ -1,15 +1,17 @@
 <script setup>
 import { computed,onMounted,onUnmounted,ref,watch,nextTick } from 'vue';
-import { layout,paint } from './river.js';
+import { layout,lift,paint } from './river.js';
 const props=defineProps({data:{type:Object,required:true}});
 const frame=ref(null), canvas=ref(null), size=ref({w:0,h:0}), day=ref(null);
+const night=window.matchMedia('(prefers-color-scheme: dark)'), dark=ref(night.matches), follow=()=>{dark.value=night.matches;};
+const shown=computed(()=>dark.value?{...props.data,legend:props.data.legend.map(i=>({...i,color:lift(i.color)}))}:props.data);
 const rows=computed(()=>props.data.series);
-const river=computed(()=>size.value.w?layout(props.data,size.value.w,size.value.h,props.data.marker?54:18):null);
+const river=computed(()=>size.value.w?layout(shown.value,size.value.w,size.value.h,props.data.marker?54:18):null);
 const ticks=computed(()=>[...new Set((size.value.w<480?[0,.5,1]:rows.value.length<=7?[0,1/3,2/3,1]:[0,.25,.5,.75,1]).map(n=>Math.round(n*(rows.value.length-1))))]);
 const unnamed=computed(()=>river.value?.bands.filter(b=>!b.tag)??[]);
 const detail=computed(()=>{
   const row=rows.value[day.value];if(!row)return null;
-  const items=props.data.legend.filter(i=>row.counts[i.label]).map(i=>({...i,n:row.counts[i.label]}));
+  const items=shown.value.legend.filter(i=>row.counts[i.label]).map(i=>({...i,n:row.counts[i.label]}));
   const text=row.gap?'来源当前不可用，记录可能不完整':items.map(i=>i.label+' '+i.n+' 段').join('，')||'0 段会话';
   return {day:row.day,items:row.gap?[]:items,text};
 });
@@ -30,9 +32,9 @@ watch(river,()=>nextTick(draw));
 const outside=event=>{if(!frame.value?.contains(event.target))day.value=null;};
 onMounted(()=>{
   measure();watcher=new ResizeObserver(measure);watcher.observe(frame.value);
-  window.addEventListener('resize',measure);document.addEventListener('pointerdown',outside);
+  night.addEventListener('change',follow);window.addEventListener('resize',measure);document.addEventListener('pointerdown',outside);
 });
-onUnmounted(()=>{watcher?.disconnect();window.removeEventListener('resize',measure);document.removeEventListener('pointerdown',outside);});
+onUnmounted(()=>{watcher?.disconnect();night.removeEventListener('change',follow);window.removeEventListener('resize',measure);document.removeEventListener('pointerdown',outside);});
 function step(delta){const last=rows.value.length-1;day.value=Math.min(last,Math.max(0,day.value===null?last:day.value+delta));}
 function point(event){
   const box=frame.value.getBoundingClientRect(),i=Math.round((event.clientX-box.left)/box.width*(rows.value.length-1));

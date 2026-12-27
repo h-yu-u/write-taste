@@ -12,7 +12,11 @@ const address = name => site + '/' + (name === 'index.html' ? '' : name.replace(
 const published = path => path === '/' || existsSync(file('public' + path)) || existsSync(file('public' + path + '.html'));
 
 test('links and assets on every page exist', () => {
-  for (const page of pages) for (const [, path] of read('public/' + page).matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert(published(path), page + ': ' + path);
+  for (const page of pages) for (const [, path] of read('public/' + page).matchAll(/(?:href|src|srcset)="(\/[^"]*)"/g)) {
+    const [target, id] = path.split('#');
+    assert(published(target), page + ': ' + path);
+    if (id) assert(read('public/index.html').includes(`id="${id}"`), page + ': ' + path);
+  }
   for (const [, path] of read('public/site.css').matchAll(/url\(([^)]+)\)/g)) assert(published(path), path);
   for (const [, path] of read('public/llms.txt').matchAll(/\]\(https:\/\/writetaste\.com([^)]*)\)/g)) assert(published(path), path);
 });

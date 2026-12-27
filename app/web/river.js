@@ -65,6 +65,8 @@ function place(band,w,avoid){
 }
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(hex,to,t)=>rgb(hex).map((c,i)=>Math.round(c+(to[i]-c)*t)).join(',');
+// 暗色页面上，太深的色带会陷进背景里，提亮一些；颜色和标签的对应不变。
+export const lift=hex=>'#'+mix(hex,[150,205,165],Math.max(0,.34-Math.max(...rgb(hex))/255*.36)).split(',').map(n=>Number(n).toString(16).padStart(2,'0')).join('');
 const runs=edge=>{const out=[];let run=[];for(const e of edge){if(e.gap){if(run.length>1)out.push(run);run=[];}else run.push(e);}if(run.length>1)out.push(run);return out;};
 const curve=(ctx,points)=>{points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));};
 

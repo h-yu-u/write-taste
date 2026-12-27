@@ -8,5 +8,5 @@ html{overflow:hidden}
 .screen.mirror{padding-top:56px}
 .mirror-question{margin-top:28px}
 .lake{margin-top:20px}
-#tip{position:absolute;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:6px 16px;border-radius:20px;background:#f3e2bd;color:#4b3a17;font-size:.88rem}
+#tip{position:absolute;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:6px 16px;border-radius:20px;background:var(--tip);color:var(--tip-ink);font-size:.88rem}
 #tip[hidden]{display:none}
