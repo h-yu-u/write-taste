@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api, monitor, useRoom, pages, tz } from './state.js';
 import Art from './Art.vue';
+import Pick from './Pick.vue';
 import River from './River.vue';
 
 const room=useRoom();
@@ -16,6 +17,8 @@ const some=computed(()=>!all.value&&readySources.value.some(s=>picked.value.incl
 const removed=computed(()=>room.settings.sourceIds.some(id=>!picked.value.includes(id)));
 const canSubmit=computed(()=>!importing.value&&(!removed.value||removal.value)&&(!runner.value||consent.value));
 const maybeRunner=computed(()=>caps.value?.runners.some(r=>r.id===room.settings.runner));
+const ranges=[7,30,90].map(value=>({value,label:'近 '+value+' 天'}));
+const runnerOptions=computed(()=>[{value:'',label:'仅统计'},...(caps.value?.runners??[]).map(r=>({value:r.id,label:r.label}))]);
 const units=[['week','周'],['month','月'],['year','年']];
 const statsOnly=computed(()=>!room.settings.runner);
 const removing=ref(false);
@@ -118,7 +121,7 @@ function swipeEnd(event){if(swipeX.value===null)return;const diff=event.changedT
 function setUnit(next){if(unit.value!==next){unit.value=next;period.value=null;}}
 function count(sessions,notes){return [sessions&&sessions+' 段会话',notes&&notes+' 条手记'].filter(Boolean).join('，');}
 watch(()=>room.page,()=>{selected.value=0;showConsent.value=false;removing.value=false;void reload();});
-watch(days,()=>void reload());
+watch(days,()=>void reload(false));
 watch([unit,period],()=>void reload(false));
 onMounted(async()=>{window.addEventListener('popstate',room.applyPath);await room.boot();if(!room.locked&&!room.problem)void reload();});
 onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStream?.close();});
@@ -148,7 +151,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
             <label v-for="s in visibleSources" :key="s.id" class="source"><span><input type="checkbox" v-model="picked" :value="s.id" :disabled="s.status!=='ready'&&!picked.includes(s.id)"> {{s.label}}</span><small>{{s.status==='ready'?s.count:'暂不可读'}}</small></label>
             <p v-if="!visibleSources.length" class="muted">没有找到可读的会话。也可以先从一条随手记开始。</p>
           </fieldset>
-          <div class="row runner"><label for="runner">推理工具</label><select id="runner" v-model="runner" :disabled="importing"><option value="">仅统计</option><option v-for="i in caps.runners" :key="i.id" :value="i.id">{{i.label}}</option></select></div>
+          <div class="row runner"><label for="runner">推理工具</label><Pick id="runner" v-model="runner" :options="runnerOptions" :disabled="importing"/></div>
           <p v-if="!caps.runners.length" class="muted">当前环境没有通过验证的推理工具。仅统计不会把内容发到云端。</p>
           <label v-if="runner" class="approval"><input type="checkbox" v-model="consent"> 我知道使用所选工具分析时，脱敏片段可能被发到云端并消耗额度。</label>
           <label v-if="removed" class="approval"><input type="checkbox" v-model="removal"> 清除取消选择的来源及其关联分析。本机原会话与手记不会删除。</label>
@@ -180,7 +183,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         </section>
       </template>
       <template v-else-if="room.page==='attention'">
-        <div class="row"><h1>注意力的流向</h1><select class="plain" aria-label="日期范围" v-model.number="days"><option :value="7">近 7 天</option><option :value="30">近 30 天</option><option :value="90">近 90 天</option></select></div>
+        <div class="row"><h1>注意力的流向</h1><Pick plain label="日期范围" v-model="days" :options="ranges"/></div>
         <p class="lead">{{data?.observation||'正在整理会话数量……'}}</p>
         <River v-if="data?.coverage[1]" :data="data"/>
         <p v-else-if="data" class="empty">可以在设置中导入会话。这里不会生成示例趋势。</p>
