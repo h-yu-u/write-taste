@@ -1,13 +1,26 @@
 ---
 name: writetaste-start
-description: 在用户指定的电脑上启动 WriteTaste V2 本机应用，打开设置或「此刻」。适用于“启动写作品味”“打开 WriteTaste V2”，不代替用户扫描会话、选择来源、确认导入或授权推理。
+description: 在用户自己的电脑上启动 WriteTaste（写作品味）本机应用并打开页面。用于“启动写作品味”“打开 WriteTaste”。只负责启动，不读取会话，也不代替用户选择来源或确认导入。
 ---
 
-# 启动 WriteTaste V2
+# 启动 WriteTaste
 
-在用户要运行的电脑上执行，不把云端的 127.0.0.1 当作用户电脑。不要打开、读取、列举或转交任何历史会话或数据库内容。
+WriteTaste 在用户自己的电脑上运行，帮用户看看最近和 AI 聊了什么。请在用户要使用的那台电脑上执行；云端环境里的 127.0.0.1 不是用户的电脑，遇到这种情况请直接说明。
 
-- 优先用用户已安装且可确认版本的 CLI：`writetaste start --open --json`。只读返回的状态、版本和端口。
-- 本仓库预览版可以在经用户确认的 Git checkout 或安装包中使用。在仓库的 `v2/` 目录，使用 Node.js 24 执行 `npm ci && npm run build`，再运行 `node bin/writetaste.mjs start --open --json`。
-- 如果找不到已安装版本和可信 checkout，明确说当前预览版需要仓库源代码；不要猜测包名、下载地址或执行远端脚本文本。若环境不能打开浏览器，请让用户在目标电脑终端运行 `writetaste start --foreground`；不要在聊天里转发任何一次性链接。
-- 告诉用户在本机页面自行选来源、推理工具与授权。只启动，不代表同意导入或外发。
+1. 运行 `node --version`。需要 Node.js 24 或更新版本；没有安装或版本太低时，告诉用户去 https://nodejs.org 安装，不要自行更换用户的 Node 版本。
+2. 启动并打开浏览器：
+
+   ```sh
+   npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.2.tgz start --open --json
+   ```
+
+3. 返回里有 `state`、`version` 和 `port`。状态正常时，告诉用户页面已经打开，由用户自己在页面里选择来源并确认导入。
+4. 如果 `state` 是 `open-unavailable`，说明没能打开浏览器，请用户在自己的终端运行下面的命令，再把终端里的链接粘贴到同一台电脑的浏览器。链接只能用一次，不要让用户发到聊天里，也不要转述：
+
+   ```sh
+   npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.2.tgz start --foreground
+   ```
+
+停止时把命令里的 `start --open --json` 换成 `stop --json`。
+
+不要打开、列举或转述用户的历史会话和 `~/.writetaste-v2` 里的内容。启动不代表用户同意导入，也不代表同意把内容发给任何工具。

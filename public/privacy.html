@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WriteTaste 写作品味的隐私说明</title>
+  <meta name="description" content="写作品味在本机读取什么、保存在哪里、会不会上传，以及怎样删除。">
+  <link rel="canonical" href="https://writetaste.com/privacy">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WriteTaste 写作品味">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="WriteTaste 写作品味的隐私说明">
+  <meta property="og:description" content="写作品味在本机读取什么、保存在哪里、会不会上传，以及怎样删除。">
+  <meta property="og:url" content="https://writetaste.com/privacy">
+  <meta property="og:image" content="https://writetaste.com/assets/brand/writetaste-share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="把注意力，还给自己。一个人坐在湖边的松树下看日出。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#fcf8f3">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg><b>WriteTaste</b><span>写作品味</span></a>
+    <a href="https://github.com/h-yu-u/write-taste">GitHub <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M5 2h9v9"/></svg></a>
+  </header>
+  <main class="page">
+    <h1>隐私说明</h1>
+    <p>写作品味在你自己的电脑上运行。当前版本不会把你的会话或随手记发送到任何地方。</p>
+    <h2>它读取什么</h2>
+    <p>打开设置页时，它会查看 Claude Code 和 Codex 在本机的会话文件夹，显示各有多少个文件。只有你选中来源并点“导入所选”，它才会保存内容。以后启动时，它会同步你上次选中的来源。</p>
+    <p>导入时只保留你发出的消息，不保留 AI 的回答，也不改动原始会话文件。保存前会尽量去掉密钥一类的敏感内容，但不能保证全部识别。</p>
+    <h2>保存在哪里</h2>
+    <p>导入的副本和随手记都在你个人文件夹的 <code>.writetaste-v2</code> 里，只有你的系统账户可以读取。数据库本身没有加密，建议打开系统的磁盘加密。</p>
+    <p>页面只在本机地址上提供，同一网络里的其他设备访问不到。</p>
+    <h2>怎样删除</h2>
+    <ul>
+      <li><b>某个来源：</b>在设置里取消选择并确认，对应的副本会被清除，随手记保留。</li>
+      <li><b>一条随手记：</b>在“此刻”页面点“删除这条”。</li>
+      <li><b>全部：</b>先停止应用，再删除 <code>.writetaste-v2</code> 文件夹。</li>
+    </ul>
+    <h2>AI 助手和这个网站</h2>
+    <p>如果你让 AI 助手帮忙启动，你和助手的对话由那个助手的提供方处理。启动 Skill 要求助手不读取你的会话内容。</p>
+    <p>这个网站没有登录，也没有统计脚本。它由 Cloudflare 托管，安装包也从这里下载，Cloudflare 会像处理其他网站一样处理访问请求。</p>
+    <h2>有疑问</h2>
+    <p>代码是公开的，可以在 <a href="https://github.com/h-yu-u/write-taste">GitHub</a> 查看或提问。提问时请不要贴出自己的会话内容。</p>
+  </main>
+  <footer class="foot"><a href="/start">使用说明</a><a href="/privacy">隐私</a><span>macOS 预览版，需要 Node.js 24</span></footer>
+</body>
+</html>
