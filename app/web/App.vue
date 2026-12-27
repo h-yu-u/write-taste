@@ -91,7 +91,7 @@ async function submit(){
   writing.value=true; const mode=room.mode, context=room.context;
   try{
     if(mode==='note'){
-      await api('notes',{body:value});
+      await api('notes',{body:room.asked?'「'+room.asked.replace(/[「」\n]+/g,' ').trim()+'」\n'+value:value});room.asked='';
       if(room.draft.trim()===value)room.draft='';
       await reload(false);notice.value='已保存在本机。';
     }else{
@@ -163,15 +163,16 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
       <template v-else-if="room.page==='now'">
         <section class="now-card">
           <h1>最近，你有好好关注自己吗？</h1>
+          <p v-if="room.asked&&room.mode==='note'" class="asked"><span>{{room.asked}}</span><button class="quiet" aria-label="不回答这个问题" @click="room.asked=''">×</button></p>
           <form class="editor" @submit.prevent="submit">
-            <textarea v-model="room.draft" :placeholder="room.mode==='note'?'写下此刻脑海里的任何东西……':'你想问过去的自己什么？'" :aria-label="room.mode==='note'?'随手记':'聊一聊'" :maxlength="room.mode==='note'?6000:1200" @keydown.ctrl.enter.prevent="submit"></textarea>
+            <textarea v-model="room.draft" :placeholder="room.mode==='note'?'写下此刻脑海里的任何东西……':'你想问过去的自己什么？'" :aria-label="room.mode==='note'?'随手记':'聊一聊'" :maxlength="room.mode==='note'?5800:1200" @keydown.ctrl.enter.prevent="submit"></textarea>
             <div class="editor-bar"><div class="switch" aria-label="写作方式"><button type="button" :aria-pressed="room.mode==='note'" @click="room.setMode('note')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16ZM12 5.5 14.5 8"/></svg>随手记</button><button type="button" :aria-pressed="room.mode==='chat'" @click="room.setMode('chat')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.4L4 16.500l.9-3C3.7 12.5 3 11.1 3 9.500c0-3.4 3-6 7-6ZM7 9.500h0M10 9.500h0M13 9.500h0"/></svg>聊一聊</button></div><button type="submit" class="send" :disabled="!room.draft.trim()||writing" aria-label="提交"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M5 9l5-5 5 5"/></svg></button></div>
           </form>
           <p v-if="room.context&&room.mode==='chat'" class="muted">带入观察：{{room.context}}</p>
           <p v-if="room.mode==='chat'&&showConsent" class="notice">相关脱敏片段可能经所选工具发往云端。<button class="quiet" @click="questionConsent=true;submit()">确认发送</button></p>
           <p v-if="notice" class="notice" role="status">{{notice}}</p>
           <div v-if="room.mode==='note'" class="prompts">
-            <button v-if="data?.note" class="quiet note" @click="room.ask(data.note.body.slice(0,1200))"><small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.300l2.8 1.6"/></svg>过去的我</small><span>{{data.note.body}}</span></button>
+            <button v-if="data?.note" class="quiet note" @click="room.ask(statsOnly?'再看这条手记：'+data.note.body.replace(/\s+/g,' ').slice(0,60):data.note.body.slice(0,1200))"><small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.300l2.8 1.6"/></svg>过去的我</small><span>{{data.note.body}}</span></button>
             <button v-if="data?.note" class="quiet remove" @click="removeNote">{{removing?'确认删除，不能恢复':'删除这条'}}</button>
             <button class="quiet prompt" @click="room.ask('今天，哪一刻让你觉得自在？')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17v-6M10 11C10 7 7 5.5 2.5 5.5 2.5 9.5 5.5 11.5 10 11ZM10 10c0-3.5 2.5-5.5 7.5-5.500C17.5 8.5 14.5 10.5 10 10"/></svg>今天，哪一刻让你觉得自在？</button>
           </div>
@@ -193,11 +194,12 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
       </template>
       <template v-else-if="room.page==='mirror'">
         <section class="mirror-body" @touchstart.passive="swipeX=$event.touches[0].clientX" @touchend.passive="swipeEnd" @keydown.left="shift(-1)" @keydown.right="shift(1)">
-          <h1 v-if="activeMirror" aria-live="polite">{{activeMirror.observation}}</h1><h1 v-else>镜子</h1>
-          <img src="/lake.svg" alt="" class="lake">
+          <div v-if="activeMirror" aria-live="polite"><h1>{{activeMirror.observation}}</h1><p class="muted">{{activeMirror.basis}}</p></div><h1 v-else>镜子</h1>
           <button v-if="activeMirror" class="mirror-question" @click="room.ask(activeMirror.question,activeMirror.observation)">{{activeMirror.question}}</button>
-          <p v-else-if="data" class="muted">{{statsOnly?'镜子需要推理工具分析，目前还没有开放。':'记录还不够多，先不给变化下结论。'}}</p>
-          <div v-if="data?.length>1" class="dots"><button v-for="(x,i) in data" :key="i" :aria-pressed="selected===i" :aria-label="'第 '+(i+1)+' 条观察'" @click="selected=i"></button></div>
+          <p v-else-if="data" class="muted">还没有最近的记录。导入会话，或写几条随手记，再来照一照。</p>
+          <div v-if="data?.length>1" class="dots"><button class="step-by" aria-label="上一条观察" @click="shift(-1)">‹</button><button class="dot" v-for="(x,i) in data" :key="i" :aria-pressed="selected===i" :aria-label="'第 '+(i+1)+' 条观察'" @click="selected=i"></button><button class="step-by" aria-label="下一条观察" @click="shift(1)">›</button></div>
+          <img src="/lake.webp" alt="" width="1585" height="302" class="lake">
+          <p v-if="activeMirror" class="chart-caption">只数本机的会话和随手记，不推测原因。</p>
         </section>
       </template>
       <template v-else-if="room.page==='journey'">

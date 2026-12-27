@@ -51,13 +51,24 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   }
   await page.getByRole('combobox',{name:'日期范围'}).selectOption('7');
   await page.getByText(/近 7 天记录了/).waitFor();
-  for(const [tab,text] of [['品味','品味需要推理工具分析，目前还没有开放。'],['镜子','镜子需要推理工具分析，目前还没有开放。']]){
+  for(const [tab,text] of [['品味','品味需要推理工具分析，目前还没有开放。']]){
     await page.getByRole('link',{name:tab,exact:true}).click();await page.getByText(text,{exact:true}).waitFor();
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:820});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
   }
+  await page.getByRole('link',{name:'镜子',exact:true}).click();
+  await page.locator('.mirror-question').waitFor();const seen=await page.locator('.mirror-body h1').textContent();
+  await page.getByRole('button',{name:'下一条观察'}).click();assert.notEqual(await page.locator('.mirror-body h1').textContent(),seen);
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:820});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }
+  const question=await page.locator('.mirror-question').textContent();
+  await page.locator('.mirror-question').click();await page.locator('.asked').getByText(question).waitFor();
+  await page.getByRole('textbox',{name:'随手记'}).fill('这是我的回答。');await page.getByRole('button',{name:'提交'}).click();
+  await page.getByText('已保存在本机。').waitFor();assert.equal(await page.locator('.note span').textContent(),'「'+question+'」\n这是我的回答。');
   await page.getByRole('link',{name:'足迹',exact:true}).click();
   for(const range of ['周','年','月']){
     await page.getByRole('button',{name:range,exact:true}).click();

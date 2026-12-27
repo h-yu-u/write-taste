@@ -17,7 +17,7 @@ const dir=resolve(process.env.WRITETASTE_DATA_DIR||join(homedir(),'.writetaste-v
 const statePath=join(dir,'service.json'), lockPath=join(dir,'service.lock');
 const {version}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
-const out=(state,port)=>console.log(json?JSON.stringify({state,version,port}):'WriteTaste '+version+' · '+state+(port?' · '+port:''));
+const out=(state,port,running=version)=>console.log(json?JSON.stringify({state,version:running,port}):'WriteTaste '+running+' · '+state+(port?' · '+port:''));
 const safePort=s=>Number.isSafeInteger(s?.port)&&s.port>=1024&&s.port<=65535&&/^[a-f0-9]{64}$/.test(s.instance??'');
 async function readState(){
   try {const s=JSON.parse(await readFile(statePath,'utf8'));return safePort(s)?s:null;}catch{return null;}
@@ -46,11 +46,11 @@ async function show(s,state){
   if(flags.has('--open')){
     const url=await link(s);
     if(!(await browser(url))){
-      if(json){out('open-unavailable',s.port);return;}
+      if(json){out('open-unavailable',s.port,s.version);return;}
       console.log('将这个一次性地址粘贴到本机浏览器：\n'+url);return;
     }
   }else if(!json)console.log('在本机浏览器打开（链接 60 秒内有效）：\n'+await link(s));
-  out(state,s.port);
+  out(state,s.port,s.version);
 }
 async function acquire(){
   for(let n=0;n<80;n++){
@@ -113,7 +113,7 @@ try{
   if(command==='status'||command==='stop'){
     const s=await online();
     if(!s)out('stopped');
-    else if(command==='status')out('running',s.port);
+    else if(command==='status')out('running',s.port,s.version);
     else {
       if(!(await request(s,'/stop','POST')).ok)throw Error('本机服务未确认身份，未停止。');
       for(let i=0;i<50&&await online();i++)await wait(100);
