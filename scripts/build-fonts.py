@@ -15,7 +15,7 @@ from fontTools.merge import Merger
 root = Path(__file__).resolve().parent.parent
 source = root / 'app/node_modules/@fontsource/noto-serif-sc/files'
 target = root / 'public/fonts'
-pages = [p.read_text('utf8') for p in sorted((root / 'public').glob('*.html'))] + [(root / 'public/site.js').read_text('utf8')]
+pages = [p.read_text('utf8') for p in sorted((root / 'public').glob('*.html'))] + [(root / 'public' / name).read_text('utf8') for name in ('site.js', 'see.js')]
 text = unescape(re.sub(r'<script type="application/ld\+json">.*?</script>', '', ''.join(pages)))
 latin = {c for c in map(chr, range(0x20, 0x7f))} | set('“”‘’…·—')
 demo = ''.join(p.read_text('utf8') for p in [root / 'public/demo/index.html', *sorted((root / 'public/demo/assets').glob('*.js'))])

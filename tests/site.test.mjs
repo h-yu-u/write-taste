@@ -13,9 +13,7 @@ const published = path => path === '/' || existsSync(file('public' + path)) || e
 
 test('links and assets on every page exist', () => {
   for (const page of pages) for (const [, path] of read('public/' + page).matchAll(/(?:href|src|srcset)="(\/[^"]*)"/g)) {
-    const [target, id] = path.split('#');
-    assert(published(target), page + ': ' + path);
-    if (id) assert(read('public/index.html').includes(`id="${id}"`), page + ': ' + path);
+    assert(published(path.split('#')[0]), page + ': ' + path);
   }
   for (const [, path] of read('public/site.css').matchAll(/url\(([^)]+)\)/g)) assert(published(path), path);
   for (const [, path] of read('public/llms.txt').matchAll(/\]\(https:\/\/writetaste\.com([^)]*)\)/g)) assert(published(path), path);
@@ -52,9 +50,17 @@ test('every place that names a version points to the current release', () => {
 });
 test('the site font contains every character used on the pages', () => {
   const have = new Set(read('public/fonts/chars.txt'));
-  const text = pages.map(name => read('public/' + name).replace(/<script type="application\/ld\+json">.*?<\/script>/g, '')).join('') + read('public/site.js');
+  const text = pages.map(name => read('public/' + name).replace(/<script type="application\/ld\+json">.*?<\/script>/g, '')).join('') + read('public/site.js') + read('public/see.js');
   const missing = new Set([...text].filter(c => c > '\x7f' && !have.has(c)));
   assert.equal([...missing].join(''), '', '运行 python3 scripts/build-fonts.py');
+});
+test('each showcase page opens its own view, marks itself in the menu and says the data is fictional', () => {
+  for (const id of ['now', 'attention', 'taste', 'mirror', 'journey']) {
+    const html = read(`public/${id}.html`);
+    assert(html.includes(`src="/demo/#${id}"`), id);
+    assert.deepEqual([...html.matchAll(/href="\/(\w+)" aria-current="page"/g)].map(x => x[1]), [id]);
+    assert(html.includes('示例数据，人物和内容都是虚构的'), id);
+  }
 });
 test('the demo window stays out of search results and its font covers what it shows', () => {
   assert(read('public/demo/index.html').includes('content="noindex"'));

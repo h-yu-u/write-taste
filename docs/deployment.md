@@ -40,7 +40,7 @@ node scripts/build-skill-packages.mjs --check  # 只检查是否同步
 
 ## 搜索引擎和 AI 搜索
 
-- 可收录的页面只有 `/`、`/start` 和 `/privacy`，都写在 `sitemap.xml` 里，并各有 canonical。
+- 可收录的页面只有 `/`、五个展示页（`/now`、`/attention`、`/taste`、`/mirror`、`/journey`）、`/start` 和 `/privacy`，都写在 `sitemap.xml` 里，并各有 canonical。
 - 旧的 `/ai-taste/*` 没有对应的新内容，直接返回 404，不跳转到首页。Google 会把这类跳转当成软 404。
 - `robots.txt` 允许所有抓取。`llms.txt` 用文字说明应用是什么、现在能用什么。改了功能范围，要同时改 `/start`、`llms.txt` 和 `README.md`。
 
