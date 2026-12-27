@@ -17,7 +17,9 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="把注意力，还给自己。一个人坐在湖边的松树下看日出。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#fcf8f3">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcf8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141c17" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,7 +28,8 @@
 <body>
   <header class="top">
     <a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg><b>WriteTaste</b><span>写作品味</span></a>
-    <a href="https://github.com/h-yu-u/write-taste">GitHub <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M5 2h9v9"/></svg></a>
+    <button class="menu" type="button" popovertarget="menu" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    <nav id="menu" popover aria-label="主导航"><div class="tabs"><a href="/#see-now">此刻</a><a href="/#see-attention">注意力</a><a href="/#see-taste">品味</a><a href="/#see-mirror">镜子</a><a href="/#see-journey">足迹</a></div><a class="out" href="https://github.com/h-yu-u/write-taste">GitHub <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M5 2h9v9"/></svg></a></nav>
   </header>
   <main class="page">
     <h1>隐私说明</h1>
