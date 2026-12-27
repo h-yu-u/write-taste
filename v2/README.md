@@ -23,6 +23,7 @@ node bin/writetaste.mjs start --open
 
 - `bin/`：启动、复用和停止仅绑定回环地址的服务；`server/`：事务与分析任务、会话来源、证据规则和页面数据；`web/`：Vue 3、Pinia 和 Vite，图表用本地 SVG；`website/`：新版官网预览，不读本地会话、不探测端口。
 - `npm test`：用 72 + 48 + 16 个合成样本验证选择范围、重复导入、半行、追加、撤销、票据和授权。未支持的 16 个样本不读入。把自建 Chromium 的可执行文件填到 `CHROMIUM_PATH`，可运行 `node --test tests/browser.mjs`。
+- `npm run build && node tests/demo.mjs` 用虚构会话和模拟主题打开一个独立演示，页面顶部会标明；不读取本机会话，停止后删除数据。
 - 从这个目录执行 `python3 -m http.server 8080 --bind 127.0.0.1 --directory website` 可看双屏官网。首屏复制交给 Agent 的指令；第二屏没有操作入口。预览有 noindex，不进入旧官网的部署。
 - 已知限制：文件变化后按单会话重读并事务替换，未做大文件字节级续读和全量容量测试；未对 Apple Silicon、真实历史的分支/压缩覆盖率或正式安装分发做验收。SQLite 目前只有首版 schema，后续迁移需先实现备份与恢复测试。
 
