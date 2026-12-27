@@ -14,6 +14,13 @@
       "description": "用 WriteTaste 创作并审稿，或给知乎、公众号、小红书、掘金和 X 的稿件打分、核事实和权益、判定发布前是否通过。用户问‘打几分’‘能不能发’‘参考一篇文章改写’时使用。",
       "url": "/.well-known/agent-skills/writetaste-review.zip",
       "digest": "sha256:defee23773f506d2665673c4aaecf669ca023909d1bc82cbfd7d4a9e5af8302a"
+    },
+    {
+      "name": "writetaste-start",
+      "type": "archive",
+      "description": "在用户指定的电脑上启动 WriteTaste V2 本机应用，打开设置或「此刻」。适用于“启动写作品味”“打开 WriteTaste V2”，不代替用户扫描会话、选择来源、确认导入或授权推理。",
+      "url": "/.well-known/agent-skills/writetaste-start.zip",
+      "digest": "sha256:2a89b71b254c9523081f7a85ecb72abe90e310d622698877f7094e532785f930"
     }
   ]
 }

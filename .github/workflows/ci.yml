@@ -21,3 +21,20 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --test tests/*.test.mjs
+
+  v2-preview:
+    name: V2 preview / Node 24
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
