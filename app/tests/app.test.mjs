@@ -168,7 +168,7 @@ test('没有分析时，镜子只说数得出来的事，并写明依据',async 
   session('old','2026-10-01T03:00:00Z','怎样更快写完');
   assert.deepEqual(see(),[]);
   session('a','2026-12-22T03:00:00Z','帮我看看这段话');
-  assert.deepEqual(see().map(x=>x.observation),['最近两周，你和 AI 聊了 1 段。']);
+  assert.deepEqual(see().map(x=>x.observation),['你和 AI 聊了 1 段']);
   // 上海时间 12 月 24 日凌晨 1 点和 12 月 25 日晚上 11 点半。
   session('b','2026-12-23T17:00:00Z','能不能更快一点','尽快给我结果','继续','继续','继续');
   session('c','2026-12-25T15:30:00Z','整理一下读书笔记');
@@ -176,14 +176,15 @@ test('没有分析时，镜子只说数得出来的事，并写明依据',async 
   st.run('INSERT INTO notes VALUES(?,?,?)','n1',Date.parse('2026-12-10T03:00:00Z'),'「今天，哪一刻让你觉得自在？」\n走路回家的时候。');
   const seen=see();
   assert.deepEqual(seen.map(x=>x.observation),[
-    '最近两周，你有 2 句话提到了「快一点」。','12 月 10 日，你写下：「走路回家的时候。」','最近两周，有 2 段聊天是在深夜开始的。',
-    '最近两周，你和 AI 聊得比之前少了。','最近两周说得最多的一段聊天里，你说了 5 次话。','最近两周，有 11 天没有和 AI 聊天的记录。']);
+    '你 2 次提到「快一点」','12 月 10 日，你写下这句话','有 2 段聊天从深夜开始',
+    '你和 AI 聊得比之前少了','最长的一段，你说了 5 次话','有 11 天没和 AI 聊天']);
+  assert.equal(seen[1].basis,'随手记：「走路回家的时候。」');
   assert.equal(seen[3].basis,'最近两周 3 段会话，前一个两周 7 段。');
-  assert(seen.every(x=>x.basis&&x.question));
+  assert(seen.every(x=>x.question&&/最近两周|随手记/.test(x.basis)),'标题不写时间范围，依据里要写');
   const topic=(id,label)=>st.run('INSERT INTO analyses VALUES(?,?,?,?)',id,'r','claude',JSON.stringify([{kind:'topic',label}]));
   for(const day of [4,5])topic('p'+day,'研发');
   for(const id of ['a','b','c'])topic(id,'生活');
-  assert(!see()[0].observation.startsWith('比起'),'每边不到 3 段时不说主题变化');
+  assert(!see()[0].observation.includes('聊到'),'每边不到 3 段时不说主题变化');
   topic('p6','研发');
   assert.match(see()[0].observation,/更常聊到「生活」/);assert.equal(see()[0].basis,'已归类的会话里，前一个两周 0 / 3 段，最近两周 3 / 3 段。');
 });

@@ -24,6 +24,7 @@ document.addEventListener('click',event=>{
   const link=event.target.closest('a');
   if(!link||event.button||event.metaKey||event.ctrlKey||event.shiftKey||link.origin!==location.origin||!pages.includes(link.pathname))return;
   event.preventDefault();
+  if(link.pathname===here())scrollTo(0,0);
   void show(link.pathname,{push:link.pathname!==here()});
 });
 window.addEventListener('popstate',()=>void show(here()));
