@@ -24,7 +24,7 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid va
 /* 导航：宽屏排在一行，窄屏收进菜单按钮。用 popover，不依赖脚本。 */
 .top{display:grid;grid-template-columns:1fr auto 1fr}
 .menu{display:none}
-#menu{display:contents}
+#menu{display:contents;color:inherit}
 .tabs{display:flex;gap:clamp(18px,2.9vw,46px)}
 .top .tabs a{position:relative;padding:10px 0;white-space:nowrap}
 .tabs a::after{content:"";position:absolute;inset:auto 0 4px;height:2px;background:var(--mark);transform:scaleX(0);transition:transform .22s}
