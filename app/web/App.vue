@@ -188,9 +188,20 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
       </template>
       <template v-else-if="room.page==='taste'">
         <h1>我的品味</h1>
-        <template v-if="data?.length"><Art kind="taste" :items="data" :selected="selected" @select="selected=$event"/><p class="art-caption" aria-live="polite">{{selectedTaste?.text}}</p></template>
-        <p v-else-if="data&&statsOnly" class="empty">品味需要推理工具分析，目前还没有开放。</p>
-        <div v-else-if="data" class="empty"><p>还没有足以确认的重复选择。</p><p class="muted">至少在两个独立会话中出现，并且没有相反证据，才会显示。</p></div>
+        <template v-if="selectedTaste">
+          <div class="journey-content">
+            <Art kind="taste" :items="data" :selected="selected" @select="selected=$event"/>
+            <div aria-live="polite" class="step">
+              <small>在 {{selectedTaste.weight}} 段会话或手记里提过</small>
+              <h2>{{selectedTaste.label}}</h2>
+              <p v-if="selectedTaste.text">{{selectedTaste.text}}</p>
+              <blockquote v-for="quote in selectedTaste.quotes" :key="quote.text" :class="{own:quote.from==='随手记'}"><small>{{quote.day}} · {{quote.from}}</small>{{quote.text}}</blockquote>
+              <button class="mirror-question" @click="room.ask('说到「'+selectedTaste.label+'」，你现在还在意吗？')">你现在还在意吗？</button>
+            </div>
+          </div>
+          <p class="chart-caption">只归拢你自己明确提过的要求，色块越大提得越多。</p>
+        </template>
+        <div v-else-if="data" class="empty"><p>还没有找到你明确提过的要求。</p><p class="muted">在会话或随手记里说过「简单一点」「别太啰嗦」这类话，就会出现在这里。</p></div>
       </template>
       <template v-else-if="room.page==='mirror'">
         <section class="mirror-body" @touchstart.passive="swipeX=$event.touches[0].clientX" @touchend.passive="swipeEnd" @keydown.left="shift(-1)" @keydown.right="shift(1)">
