@@ -47,8 +47,10 @@ export function clean(input) {
     .replace(/-----BEGIN [^-]+-----[\s\S]*?-----END [^-]+-----/g,'[已移除]')
     .replace(/https?:\/\/[^\s)\]>"'，。；！？、]+/gi,'[链接]')
     .replace(/\b(?:sk-[\w-]{12,}|gh[pousr]_[\w]{12,}|AKIA[A-Z0-9]{16}|Bearer\s+[\w.+/-]{8,})/gi,'[凭证]')
-    .replace(/((?:token|secret|password|api[_-]?key|authorization|cookie)\s*[:=]\s*)["']?[^\s,;]+/gi,'$1[凭证]')
+    .replace(/((?:token|secret|password|api[_-]?key|authorization|cookie)\s*[:：=]\s*)["']?[^\s,;，；。]+/gi,'$1[凭证]')
+    .replace(/((?:密码|口令|密钥|令牌)\s*(?:是|为|[:：=])\s*)["'“]?[\x21-\x7e]{4,}/g,'$1[凭证]')
     .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[邮箱]')
+    .replace(/(?<!\d)(?:\d{17}[\dXx]|1[3-9]\d{9})(?!\d)/g,'[号码]')
     .trim().slice(0,4000);
 }
 function userEvent(row, id) {

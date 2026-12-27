@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { stat } from 'node:fs/promises';
-import { filesFor, hash, createParser } from './sources.mjs';
+import { filesFor, hash, clean, createParser } from './sources.mjs';
 import { batchesFor, retrieve, validateAnalysis, validateAnswer } from './reflection.mjs';
 
 const activeStates=['queued','running'];
@@ -132,7 +132,8 @@ export function jobs(st,sources,runners){
     const runner=authorizedRunner();if(!runner)return null;
     return enqueue('chat',async(_,signal)=>{
       const rows=st.q('SELECT at,body FROM events ORDER BY at DESC LIMIT 5000').concat(st.q('SELECT at,body FROM notes ORDER BY at DESC LIMIT 500'));
-      const evidence=retrieve(question,rows);
+      // 手记在本机保存原文；交给推理工具之前与导入内容一样先脱敏。
+      const evidence=retrieve(question,rows.map(row=>({...row,body:clean(row.body)})).filter(row=>row.body));
       if(!evidence.length)return {answer:'已有记录不足，无法判断。'};
       return {answer:validateAnswer(await runner.run({type:'question',question,context,events:evidence},signal),evidence)};
     });

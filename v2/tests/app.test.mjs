@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFile,mkdtemp,rm,symlink,writeFile } from 'node:fs/promises';
+import { appendFile,mkdtemp,realpath,rm,symlink,writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createApp } from '../server/http.mjs';
@@ -10,7 +10,7 @@ import { mirror,taste,journey,attention } from '../server/views.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
 
 test('统计闭环：120 个合成会话；重复归零；追加不增加会话数；撤销只清理来源',async t=>{
-  const base=await mkdtemp(join(tmpdir(),'wt-tests-')), home=join(base,'home'), dir=join(base,'db');
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-tests-'))), home=join(base,'home'), dir=join(base,'db');
   await seed(home);
   const svc=createApp({sources:makeSources(home),dir,dist:'dist'}), origin='http://127.0.0.1:40123';
   svc.bind(origin);
@@ -65,7 +65,7 @@ test('统计闭环：120 个合成会话；重复归零；追加不增加会话�
 });
 
 test('来源扫描不跟随符号链接，不纳入助手与工具回执',async t=>{
-  const root=await mkdtemp(join(tmpdir(),'wt-sources-'));t.after(()=>rm(root,{recursive:true,force:true}));
+  const root=await realpath(await mkdtemp(join(tmpdir(),'wt-sources-')));t.after(()=>rm(root,{recursive:true,force:true}));
   await seed(root,1,1);
   const sources=makeSources(root);
   const symlinked=join(sources[0].root,'some-project');await symlink(sources[1].root,symlinked);
@@ -100,13 +100,29 @@ test('注意力合计包含未分类；偏好阈值与镜子窗口不臆造',()=
   assert.deepEqual(journey(fake),[]);
 });
 
+test('注意力说出主题变化并标到真实日期；颜色不随范围和排名改变；样本不足不下结论',()=>{
+  const now=Date.parse('2026-12-27T12:00:00Z'), day=86400000;
+  const store=list=>({q:text=>text.includes('analyses')?list.map(([,topic],i)=>({source:'claude',session:String(i),payload:JSON.stringify([{kind:'topic',label:topic}])})):
+    list.map(([ago],i)=>({source:'claude',session:String(i),at:now-ago*day}))});
+  const moved=[...Array.from({length:12},(_,i)=>[28-i,'研发']),...Array.from({length:12},(_,i)=>[12-i,i<2?'研发':'生活']),[3,'阅读']];
+  const month=attention(store(moved),30,'UTC',[],now), week=attention(store(moved),7,'UTC',[],now);
+  assert.equal(month.observation,'近 30 天，你从「研发」慢慢聊到了「生活」。');
+  assert.deepEqual(month.marker,{day:'2026-12-17',topic:'生活',label:'「生活」变多'});
+  assert.ok(month.series.find(d=>d.day===month.marker.day).counts['生活']);
+  const colour=(view,label)=>view.legend.find(i=>i.label===label)?.color;
+  assert.ok(colour(month,'生活'));assert.equal(colour(month,'生活'),colour(week,'生活'));assert.equal(colour(month,'阅读'),colour(week,'阅读'));
+  assert.equal(new Set(month.legend.map(i=>i.color)).size,month.legend.length);
+  const few=attention(store([[20,'研发'],[2,'生活']]),30,'UTC',[],now);
+  assert.equal(few.marker,null);assert.equal(few.observation,'近 30 天，记录了 2 段会话。');
+});
+
 test('显式授权后，分析任务经执行器合同落库；授权撤回清理答案及派生结果',async t=>{
-  const base=await mkdtemp(join(tmpdir(),'wt-runner-')), home=join(base,'home');
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-runner-'))), home=join(base,'home');
   await seed(home,2,0);
-  let calls=0;
+  let calls=0;const sent=[];
   const runner={id:'claude',label:'测试执行器',version:'fixture-1',async run(input){
-    calls++;
-    const refs=[{id:input.events[0].id,quote:'让用户自己选择推理工具'}];
+    calls++;sent.push(JSON.stringify(input));
+    const refs=[{id:input.events.find(e=>e.body.includes('让用户自己选择推理工具')).id,quote:'让用户自己选择推理工具'}];
     return {items:[{kind:'preference',label:'自主选择',scope:'产品设计',text:'你把推理工具的选择留给用户。',stance:'for',refs},
        {kind:'topic',label:'产品设计',scope:'产品设计',text:'关于产品的决定',stance:'neutral',refs}],
     answer:'这些记录里，你希望让用户自行选择推理工具。'};
@@ -137,8 +153,14 @@ test('显式授权后，分析任务经执行器合同落库；授权撤回清�
   assert.equal((await request('taste')).body[0].weight,2);
   await done(await request('analysis',{consent:true}));assert.equal(calls,2);
   assert.equal((await request('chat',{question:'推理工具'})).status,422);
+  // 手记在本机保留原文，发给推理工具的只有脱敏后的内容。
+  const secret='推理工具的密码是 hunter2abc，联系 me@example.com 或 13800138000，password：qwerty99';
+  assert.equal((await request('notes',{body:secret})).status,201);
+  assert.equal((await request('now')).body.note.body,secret);
   const chat=await done(await request('chat',{question:'推理工具',consent:true}));
   assert.match(chat.result.answer,/自行选择/);
+  assert.match(sent.at(-1),/推理工具的密码是 \[凭证\]，联系 \[邮箱\] 或 \[号码\]/);
+  assert.doesNotMatch(sent.at(-1),/hunter2abc|me@example|13800138000|qwerty99/);
   await done(await request('imports',{sourceIds:[],runnerId:null,revision:1,key:'runner-import-002',allowEmpty:true,confirmRemove:true}));
   assert.equal((await request('jobs/'+chat.id)).body.result,null);
   assert.deepEqual((await request('taste')).body,[]);
