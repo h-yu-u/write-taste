@@ -25,16 +25,17 @@ npx skills add https://writetaste.com -g
 也可以直接在终端启动：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.2.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.3.tgz start --open
 ```
 
 ## 现在能用什么
 
 - 导入本机的 Claude Code 和 Codex 会话，不改动原始文件。
 - 查看近 7、30 或 90 天每天的会话数量。
+- 按周、月或年回看足迹：哪些日子聊过、写过什么。
 - 写随手记和删除随手记。
 
-按主题归类、品味、镜子、足迹和聊一聊需要 AI 分析，还没有开放。
+按主题归类、品味、镜子和聊一聊需要 AI 分析，还没有开放。
 
 ## 仓库里有什么
 

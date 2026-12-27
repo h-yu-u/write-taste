@@ -41,25 +41,28 @@
     <p>在<a href="/">首页</a>点“复制 Skill 指令”，粘贴给能在你电脑上运行命令的 AI 助手，例如 Claude Code 或 Codex。也可以自己先装好 Skill，再对助手说“启动写作品味”：</p>
     <pre><code>npx skills add https://writetaste.com -g</code></pre>
     <h3>自己在终端运行</h3>
-    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.2.tgz start --open</code></pre>
+    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.3.tgz start --open</code></pre>
     <p>浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入也可以直接写随手记。</p>
     <h2>现在能用什么</h2>
     <ul>
       <li><b>导入会话：</b>读取本机的 Claude Code 和 Codex 会话记录。不改动原始文件。</li>
       <li><b>注意力：</b>按来源显示近 7、30 或 90 天每天的会话数量。一段会话算一次，不代表花了多少时间。</li>
+      <li><b>足迹：</b>按周、月或年回看哪些日子聊过、写过什么，附上当时说过的一句话和随手记。</li>
       <li><b>随手记：</b>写下此刻的想法，只存在本机，也可以删除。</li>
     </ul>
     <h2>还没有开放什么</h2>
-    <p>按主题归类、品味、镜子、足迹和聊一聊都需要 AI 分析，目前没有开放。这些页面能看到入口，但不会有内容。</p>
+    <p>按主题归类、品味、镜子和聊一聊都需要 AI 分析，目前没有开放。这些页面能看到入口，但不会有内容。</p>
     <h2>常见问题</h2>
     <h3>网页版的 ChatGPT 或 Claude 能帮我启动吗？</h3>
     <p>不能。它们不能在你的电脑上运行命令，也读不到本机会话。请用 Claude Code 这类装在电脑上的助手，或者自己在终端运行。</p>
     <h3>Windows 和 Linux 能用吗？</h3>
     <p>Linux 上通过了自动测试，但没有在真实桌面上验证。Windows 没有测试过。</p>
+    <h3>提示需要 Node.js 24 怎么办？</h3>
+    <p>说明当前用的 Node.js 版本太低。用 nvm 的话，先运行 <code>nvm install 24</code>，再运行 <code>nvm use 24</code>，然后重新启动。也可以从 <a href="https://nodejs.org/">Node.js 官网</a>安装新版本。</p>
     <h3>页面提示打开链接已失效怎么办？</h3>
     <p>打开链接只能用一次，而且很快过期。再运行一次启动命令，就会得到新的页面。</p>
     <h3>怎样停止和卸载？</h3>
-    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.2.tgz stop</code></pre>
+    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.3.tgz stop</code></pre>
     <p>停止后，删除个人文件夹里的 <code>.writetaste-v2</code>，导入的副本和随手记就都清除了。原始会话不受影响。</p>
     <h3>以前的“去 AI 味”查证和改稿 Skills 去哪了？</h3>
     <p>写作品味已经换了方向，那些页面不再提供。已经装好的旧 Skills 仍然可以在本机使用，旧代码保留在 <a href="https://github.com/h-yu-u/write-taste/tree/a360871">GitHub 的历史版本</a>里。</p>

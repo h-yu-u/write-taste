@@ -118,11 +118,7 @@ export function createApp({dir,dist,sources,runners=[],instance=token(),demo=fal
     lastProbe.filter(s=>st.settings().sourceIds.includes(s.id)&&s.status!=='ready').map(s=>s.id))));
   app.get('/api/v1/taste',c=>c.json(taste(st)));
   app.get('/api/v1/mirror',c=>c.json(mirror(st,tz(c))));
-  app.get('/api/v1/journey',c=>{
-    const all=journey(st),years=[...new Set(all.map(e=>Number(e.day.slice(0,4))))].reverse();
-    const year=Number(c.req.query('year'))||years[0]||Number(new Intl.DateTimeFormat('sv-SE',{timeZone:tz(c),year:'numeric'}).format());
-    return c.json({year,years,items:all.filter(e=>e.day.startsWith(String(year)+'-'))});
-  });
+  app.get('/api/v1/journey',c=>c.json(journey(st,{unit:['week','month','year'].find(u=>u===c.req.query('unit')),key:c.req.query('key'),tz:tz(c)})));
   app.get('*',async c=>{
     const path=c.req.path, root=resolve(dist);
     const relative=routes.has(path)?'index.html':['/lake.svg','/hills.webp','/favicon.svg'].includes(path)?path.slice(1):/^\/assets\/[\w.-]+\.(?:js|css|svg|woff2)$/.test(path)?path.slice(1):null;
