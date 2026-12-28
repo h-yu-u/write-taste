@@ -13,7 +13,7 @@ async function show(path,{push=false,ask=true}={}){
     if(mine!==turn)return;
     if(push)history.pushState(null,'',path);
     shown=path;document.title=page.title;
-    for(const part of ['.intro','.next'])document.querySelector(part).replaceWith(page.querySelector(part));
+    for(const part of ['.intro','.continue-link'])document.querySelector(part).replaceWith(page.querySelector(part));
     document.querySelector('link[rel=canonical]').href=page.querySelector('link[rel=canonical]').href;
     tabs.forEach(tab=>{if(tab.pathname===path)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');});
     if(ask)tell();

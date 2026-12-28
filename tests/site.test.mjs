@@ -87,3 +87,13 @@ test('the shared footer keeps copyright and leaves runtime requirements to the i
   }
   assert.match(read('public/start.html'), /Node\.js 24/);
 });
+test('each showcase has one optional link to a related view, not a numbered next step', () => {
+  const routes = { now: 'journey', journey: 'attention', attention: 'taste', taste: 'mirror', mirror: 'now' };
+  for (const [page, target] of Object.entries(routes)) {
+    const html = read(`public/${page}.html`);
+    const links = [...html.matchAll(/<a class="continue-link" href="([^"]+)">([^<]+)<span aria-hidden="true">→<\/span><\/a>/g)];
+    assert.deepEqual(links.map(link => link[1]), ['/' + target], page);
+    assert.doesNotMatch(links[0][2], /下一个|下一页/, page);
+    assert.doesNotMatch(html, /class="next"/, page);
+  }
+});

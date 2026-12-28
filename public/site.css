@@ -68,13 +68,20 @@ h1,h2,h3{margin:0;font-weight:700}
 .leaf{flex:none;width:100%;height:min(19.04vw,34svh);background:var(--leaf-wide) center bottom/cover no-repeat;mask-image:linear-gradient(transparent,#000 14%)}
 /* 同一页面边距连接导航、示例和页脚；长文页仍保持独立的阅读宽度。 */
 .see,.foot{width:calc(100% - 2*var(--page-gutter));margin-inline:auto}
-.see{padding:32px 0 12px}
+.see{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 24px;padding:32px 0 12px}
 .see .intro{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sample{margin:12px 0 0;color:var(--soft);font-size:14px;letter-spacing:.025em}
-.next{display:inline-block;margin-top:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;text-decoration:none}
-@media(min-width:961px){.next{display:none}}
+.sample{margin:0;color:var(--soft);font-size:14px;letter-spacing:.025em}
+/* 每个示例只保留一条可选的延伸链接，桌面与示例说明同行。 */
+.continue-link{display:inline-flex;align-items:center;justify-self:end;gap:.5em;min-height:44px;font-size:14px;font-weight:700;color:var(--green);text-decoration:none;white-space:nowrap}
+.continue-link span{color:var(--mark)}
+.continue-link:hover,.continue-link:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+  .see{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .sample{margin-top:6px}
+  .continue-link{justify-self:start}
+}
 @media(prefers-reduced-motion:reduce){.top *,#menu{transition:none!important}}
-#demo{display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+#demo{grid-column:1/-1;display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 /* 比设计稿更扁的窗口：画面按高度缩放，不裁掉松树。 */
 @media(min-aspect-ratio:19/10){.lake{background-size:auto 112%;mask-image:linear-gradient(transparent,#000 12%)}}
 @media(max-aspect-ratio:1/1){
