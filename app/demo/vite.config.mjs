@@ -27,7 +27,10 @@ const demo={
         if(!code.includes(heading))this.error('官网示例标题未找到：'+from);
         code=code.replace(heading,'<h1>'+to+'</h1>');
       }
-      return code;
+      // 网页支持悬停预览同一组观察；点击和键盘操作保持原样。
+      const mirrorDot = 'class="dot" v-for="(x,i) in data"';
+      if(!code.includes(mirrorDot))this.error('官网示例的镜子圆点未找到');
+      return code.replace(mirrorDot, mirrorDot + " @pointerenter=\"$event.pointerType==='mouse' && (selected=i)\"");
     }
   }
 };
