@@ -78,3 +78,12 @@ test('the deploy config publishes only public/, serves real 404s and keeps branc
   assert.deepEqual(config.assets, { directory: './public/', not_found_handling: '404-page' });
   assert.deepEqual(config.previews, {});
 });
+test('the shared footer keeps copyright and leaves runtime requirements to the install guide', () => {
+  for (const page of pages) {
+    const footer = read('public/' + page).match(/<footer class="foot">([\s\S]*?)<\/footer>/)?.[1];
+    assert(footer, page);
+    assert.match(footer, /© 2026 WriteTaste 写作品味/);
+    assert.doesNotMatch(footer, /Node\.js 24|macOS 预览版/);
+  }
+  assert.match(read('public/start.html'), /Node\.js 24/);
+});
