@@ -97,3 +97,13 @@ test('each showcase has one optional link to a related view, not a numbered next
     assert.doesNotMatch(html, /class="next"/, page);
   }
 });
+test('the site shares the leaf brand and home-screen icon across pages', () => {
+  const apple = readFileSync(file('public/apple-touch-icon.png'));
+  assert.deepEqual([apple.readUInt32BE(16), apple.readUInt32BE(20)], [180, 180]);
+  for (const name of pages) {
+    const html = read('public/' + name);
+    assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png"/);
+    assert.match(html, /writetaste-logo-night\.svg" media="\(prefers-color-scheme: dark\)"/);
+    if (indexed.includes(name)) assert.match(html, /og:image:alt" content="[^"]*秋叶[^"]*"/);
+  }
+});
