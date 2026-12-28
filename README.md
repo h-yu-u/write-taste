@@ -25,8 +25,10 @@ npx skills add https://writetaste.com -g
 也可以直接在终端启动：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.9.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.10.tgz start --open
 ```
+
+默认数据保存在本机的 `~/.writetaste/`。
 
 ## 现在能用什么
 
