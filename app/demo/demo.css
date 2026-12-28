@@ -44,3 +44,9 @@ html{overflow:hidden}
 
 /* 官网足迹：日期由左上角切换，单条记录直接在年轮上选。 */
 .screen.journey .journey-content .step > .year{display:none}
+
+/* 焦点沿手记卡片的圆角外沿；旧浏览器仍保留输入框原有提示。 */
+@supports selector(.editor:has(> textarea:focus)){
+  .screen.now .editor:has(> textarea:focus){border-color:var(--mark)}
+  .screen.now .editor > textarea:focus{outline:none}
+}
