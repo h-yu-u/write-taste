@@ -10,3 +10,21 @@ html{overflow:hidden}
 .lake{margin-top:20px}
 #tip{position:absolute;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:6px 16px;border-radius:20px;background:var(--tip);color:var(--tip-ink);font-size:.88rem}
 #tip[hidden]{display:none}
+
+/* 展开背景和图形，文字仍保持易读的行宽。不影响本机应用。 */
+@media(min-width:761px){
+  .screen.now{min-height:590px;padding-top:32px;padding-bottom:160px}
+  .screen.now::after{height:150px;background-size:100% auto}
+  .now-card{margin-top:36px}
+  .screen.attention{padding:28px 4.4% 22px}
+  .screen.attention .lead{font-size:1rem}
+  .screen.attention h1,.screen.taste>h1,.screen.journey h1{font-size:clamp(24px,2.3vw,38px)}
+  .screen.taste,.screen.journey{max-width:none;padding:32px 7% 26px}
+  .taste .journey-content{grid-template-columns:minmax(0,1.65fr) minmax(230px,.85fr);gap:7%}
+  .screen.journey .journey-content{grid-template-columns:minmax(0,1.35fr) minmax(240px,.85fr);gap:9%}
+  .journey-content .step{max-width:420px}
+  .journey-content .rings-chart{max-width:530px}
+  .screen.mirror{max-width:none;padding:45px 0 20px}
+  .mirror-body .lake{width:100%;max-width:none;height:auto}
+  .mirror-body .stack{max-width:820px;margin-inline:auto}
+}

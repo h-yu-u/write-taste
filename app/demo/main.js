@@ -12,7 +12,7 @@ else{
   // 应用切换页面会改网址；窗口里不改，免得影响外层页面的后退。
   history.pushState=history.replaceState=()=>{};
   // 窗口高度跟着内容走，注意力的河流不能反过来再跟着窗口高度变。
-  Object.defineProperty(window,'innerHeight',{get:()=>800});
+  Object.defineProperty(window,'innerHeight',{get:()=>window.innerWidth>760?752:800});
   const pinia=createPinia(), app=createApp(App).use(pinia), room=useRoom(pinia), tip=document.querySelector('#tip'), root=document.querySelector('#app');
   const show=id=>{if(pages.some(([page])=>page===id)){tip.hidden=true;room.change(id);}};
   show(location.hash.slice(1));
