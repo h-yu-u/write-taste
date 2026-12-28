@@ -28,3 +28,9 @@ html{overflow:hidden}
   .mirror-body .lake{width:100%;max-width:none;height:auto}
   .mirror-body .stack{max-width:820px;margin-inline:auto}
 }
+.screen.attention .river-note{font-size:clamp(12px,1.4vw,23px)}
+.screen.attention .river-name{text-shadow:0 1px 2px #172719,0 0 5px #172719a6;letter-spacing:.045em}
+@media(max-width:499px){
+  .screen.attention .river-note{right:7px!important;left:auto!important}
+  .screen.attention .river-name{letter-spacing:.015em}
+}

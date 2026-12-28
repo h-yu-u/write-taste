@@ -13,11 +13,13 @@ const demo={
   name:'writetaste-demo',enforce:'pre',
   resolveId(id,from){
     if(id==='virtual:demo-data')return '\0demo-data';
+    if(id==='./river.js'&&from?.split('?')[0]===here('../web/River.vue'))return here('topic-river.js');
     if(id==='./state.js'&&from?.split('?')[0]===here('../web/App.vue'))return here('state.js');
   },
   load(id){if(id==='\0demo-data')return 'export default '+JSON.stringify(demoData());},
   // 应用自带完整字体，官网只用裁剪过的，见 scripts/build-fonts.py。
   transform(code,id){
+    if(id===here('../web/River.vue'))return code.replace('[0,.25,.5,.75,1]', '(props.data.showcase?[0,7/29,14/29,21/29,1]:[0,.25,.5,.75,1])');
     if(id===here('../web/style.css'))return code.replace(/@font-face\{[^}]*\}/g,'');
     if(id===here('../web/App.vue')){
       for(const [from,to] of showcaseHeadings){
