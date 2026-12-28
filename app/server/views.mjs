@@ -108,7 +108,7 @@ export function taste(store,tz='UTC'){
   return [...known,...own].slice(0,5);
 }
 const plain=(text,n)=>{const all=[...text.replace(/\s+/g,' ').trim()];return all.length>n?all.slice(0,n).join('')+'……':all.join('');};
-// 只说数得出来的事：每条都带依据，不推测原因。分析得到的主题变化排在最前。
+// 只说数得出来的事：每条都带依据，不推测原因。标题要短到手机上一行放得下，时间范围和原话写在依据里。分析得到的主题变化排在最前。
 export function mirror(store,tz,now=Date.now()){
   const {fmt,dates}=windowDays(28,tz,now), hour=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
   const side=at=>{const day=fmt.format(at);return day<dates[0]||day>dates.at(-1)?-1:day<dates[14]?0:1;};
@@ -123,36 +123,36 @@ export function mirror(store,tz,now=Date.now()){
     const [a,b]=topics.map(win=>win.filter(x=>x===label).length);
     return {label,a,b,delta:b/topics[1].length-a/topics[0].length};
   }).filter(x=>Math.abs(x.delta)>=.15).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)||y.delta-x.delta).slice(0,3).map(x=>({
-    observation:'比起前一个两周，最近两周你'+(x.delta>0?'更常':'较少')+'聊到「'+x.label+'」。',
+    observation:'你'+(x.delta>0?'更常':'较少')+'聊到「'+x.label+'」',
     basis:'已归类的会话里，前一个两周 '+x.a+' / '+topics[0].length+' 段，最近两周 '+x.b+' / '+topics[1].length+' 段。',
     question:'最近，「'+x.label+'」对你有什么变化？'})));
 
   const hurry=store.q('SELECT DISTINCT source,session,event,at,body FROM files JOIN events ON file=key WHERE at>=?',since)
     .filter(e=>side(e.at)===1&&/更快|快一点|快点|尽快|赶快|赶紧/.test(e.body)).length;
-  if(hurry>=2)out.push({observation:'最近两周，你有 '+hurry+' 句话提到了「快一点」。',basis:'也算上「更快」「尽快」「赶紧」这类说法。',question:'省下来的时间，你想怎么过？'});
+  if(hurry>=2)out.push({observation:'你 '+hurry+' 次提到「快一点」',basis:'最近两周，也算上「更快」「尽快」「赶紧」。',question:'省下来的时间，你想怎么过？'});
 
   const notes=store.q('SELECT at,body FROM notes WHERE at<? ORDER BY at DESC',now-DAY), note=notes.find(n=>n.at<now-7*DAY)??notes[0];
   // 回答问题写下的手记，第一行是带「」的问题，这里只引用回答。
-  const said=note&&plain(note.body.replace(/^「[^」\n]*」\n/,''),48);
-  if(said)out.push({observation:monthDay(fmt.format(note.at))+'，你写下：「'+said+'」',basis:'来自你的随手记。',question:'现在再看，你还这么想吗？'});
+  const said=note&&plain(note.body.replace(/^「[^」\n]*」\n/,''),40);
+  if(said)out.push({observation:monthDay(fmt.format(note.at))+'，你写下这句话',basis:'随手记：「'+said+'」',question:'现在再看，你还这么想吗？'});
 
   const night=recent.filter(s=>{const h=Number(hour.format(s.at));return h>=23||h<5;}).length;
-  if(night>=2)out.push({observation:'最近两周，有 '+night+' 段聊天是在深夜开始的。',basis:'晚上 11 点到早上 5 点之间开始的会话。',question:'那些晚上，是什么让你还没休息？'});
+  if(night>=2)out.push({observation:'有 '+night+' 段聊天从深夜开始',basis:'最近两周，晚上 11 点到早上 5 点之间开始的。',question:'那些晚上，是什么让你还没休息？'});
 
   const counts='最近两周 '+recent.length+' 段会话，前一个两周 '+before.length+' 段。';
   if(before.length>=3&&Math.abs(recent.length-before.length)/Math.max(recent.length,before.length)>=.3)
-    out.push(recent.length>before.length?{observation:'最近两周，你和 AI 聊得比之前多了。',basis:counts,question:'多出来的这些，是你真正想聊的吗？'}:
-      {observation:'最近两周，你和 AI 聊得比之前少了。',basis:counts,question:'空出来的时间，去了哪里？'});
-  else if(recent.length)out.push({observation:'最近两周，你和 AI 聊了 '+recent.length+' 段。',basis:before.length?counts:'按会话开始的日期计算。',question:'其中哪一段，你现在还记得？'});
+    out.push(recent.length>before.length?{observation:'你和 AI 聊得比之前多了',basis:counts,question:'多出来的这些，是你真正想聊的吗？'}:
+      {observation:'你和 AI 聊得比之前少了',basis:counts,question:'空出来的时间，去了哪里？'});
+  else if(recent.length)out.push({observation:'你和 AI 聊了 '+recent.length+' 段',basis:before.length?counts:'最近两周，按会话开始的日期计算。',question:'其中哪一段，你现在还记得？'});
 
   const longest=recent.reduce((a,b)=>!a||b.size>a.size?b:a,null);
   if(longest?.size>=5){
     const line=opening(store,[longest]);
-    out.push({observation:'最近两周说得最多的一段聊天里，你说了 '+longest.size+' 次话。',basis:line?'那天你说：「'+plain(line,40)+'」':'按你发出的消息数计算。',question:'那件事，后来怎么样了？'});
+    out.push({observation:'最长的一段，你说了 '+longest.size+' 次话',basis:'最近两周说得最多的一段'+(line?'，你说：「'+plain(line,26)+'」':'，按你发出的消息数计算。'),question:'那件事，后来怎么样了？'});
   }
   const weekend=recent.filter(s=>[0,6].includes(new Date(fmt.format(s.at)).getUTCDay())).length;
-  if(weekend>=2)out.push({observation:'最近两周的周末，你也聊了 '+weekend+' 段。',basis:'周六和周日开始的会话。',question:'周末的时间，你想留给什么？'});
-  if(days.size>=3&&14-days.size>=3)out.push({observation:'最近两周，有 '+(14-days.size)+' 天没有和 AI 聊天的记录。',basis:'只看已导入的来源。',question:'那几天，你过得怎么样？'});
+  if(weekend>=2)out.push({observation:'周末，你也聊了 '+weekend+' 段',basis:'最近两周，周六和周日开始的会话。',question:'周末的时间，你想留给什么？'});
+  if(days.size>=3&&14-days.size>=3)out.push({observation:'有 '+(14-days.size)+' 天没和 AI 聊天',basis:'最近两周，只看已导入的来源。',question:'那几天，你过得怎么样？'});
   return out.slice(0,6);
 }
 const weekdays='日一二三四五六';

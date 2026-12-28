@@ -28,8 +28,9 @@
 <body>
   <header class="top">
     <a class="brand" href="/"><picture><source srcset="/assets/brand/writetaste-logo-night.svg" media="(prefers-color-scheme: dark)"><img src="/assets/brand/writetaste-logo.svg" width="2160" height="385" alt="WriteTaste"></picture><span>写作品味</span></a>
+    <nav id="menu" popover aria-label="主导航"><div class="tabs"><a href="/now">此刻</a><a href="/attention">注意力</a><a href="/taste">品味</a><a href="/mirror">镜子</a><a href="/journey">足迹</a></div></nav>
+    <a class="github" href="https://github.com/h-yu-u/write-taste" aria-label="GitHub 仓库" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg></a>
     <button class="menu" type="button" popovertarget="menu" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-    <nav id="menu" popover aria-label="主导航"><div class="tabs"><a href="/now">此刻</a><a href="/attention">注意力</a><a href="/taste">品味</a><a href="/mirror">镜子</a><a href="/journey">足迹</a></div><a class="out" href="https://github.com/h-yu-u/write-taste">GitHub <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2M5 2h9v9"/></svg></a></nav>
   </header>
   <main class="page">
     <h1>怎么用写作品味</h1>
@@ -44,7 +45,7 @@
     <p>在<a href="/">首页</a>点“复制 Skill 指令”，粘贴给能在你电脑上运行命令的 AI 助手，例如 Claude Code 或 Codex。也可以自己先装好 Skill，再对助手说“启动写作品味”：</p>
     <pre><code>npx skills add https://writetaste.com -g</code></pre>
     <h3>自己在终端运行</h3>
-    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.8.tgz start --open</code></pre>
+    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.9.tgz start --open</code></pre>
     <p>浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入也可以直接写随手记。</p>
     <h2>现在能用什么</h2>
     <ul>
@@ -67,11 +68,22 @@
     <h3>页面提示打开链接已失效怎么办？</h3>
     <p>打开链接只能用一次，而且很快过期。再运行一次启动命令，就会得到新的页面。</p>
     <h3>怎样停止和卸载？</h3>
-    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.8.tgz stop</code></pre>
+    <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.9.tgz stop</code></pre>
     <p>停止后，删除个人文件夹里的 <code>.writetaste-v2</code>，导入的副本和随手记就都清除了。原始会话不受影响。</p>
     <h3>以前的“去 AI 味”查证和改稿 Skills 去哪了？</h3>
     <p>写作品味已经换了方向，那些页面不再提供。已经装好的旧 Skills 仍然可以在本机使用，旧代码保留在 <a href="https://github.com/h-yu-u/write-taste/tree/a360871">GitHub 的历史版本</a>里。</p>
   </main>
-  <footer class="foot"><a href="/start">使用说明</a><a href="/privacy">隐私</a><span>macOS 预览版，需要 Node.js 24</span></footer>
+  <footer class="foot">
+    <div class="foot-brand">
+      <a href="/"><picture><source srcset="/assets/brand/writetaste-logo-night.svg" media="(prefers-color-scheme: dark)"><img src="/assets/brand/writetaste-logo.svg" width="2160" height="385" alt="WriteTaste" loading="lazy"></picture></a>
+      <p>把注意力，还给自己。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div><h2>产品</h2><ul><li><a href="/now">此刻</a></li><li><a href="/attention">注意力</a></li><li><a href="/taste">品味</a></li><li><a href="/mirror">镜子</a></li><li><a href="/journey">足迹</a></li></ul></div>
+      <div><h2>帮助</h2><ul><li><a href="/start">使用说明</a></li><li><a href="/privacy">隐私说明</a></li><li><a href="https://github.com/h-yu-u/write-taste/issues">反馈问题</a></li></ul></div>
+      <div><h2>开源</h2><ul><li><a href="https://github.com/h-yu-u/write-taste">源代码</a></li><li><a href="https://github.com/h-yu-u/write-taste/blob/main/CONTRIBUTING.md">参与贡献</a></li><li><a href="https://github.com/h-yu-u/write-taste/blob/main/LICENSE">MIT 许可</a></li></ul></div>
+    </nav>
+    <p class="foot-end"><span>© 2026 WriteTaste 写作品味</span><span>macOS 预览版，需要 Node.js 24</span></p>
+  </footer>
 </body>
 </html>

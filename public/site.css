@@ -9,7 +9,7 @@
   --lake-wide:url(/assets/art/lake-wide-night.webp);--lake-tall:url(/assets/art/lake-tall-night.webp);--leaf-wide:url(/assets/art/leaf-wide-night.webp);--leaf-tall:url(/assets/art/leaf-tall-night.webp)}}
 *{box-sizing:border-box}
 html{background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
-body{margin:0;font:500 17px/1.8 "WT Serif","Songti SC","Noto Serif CJK SC",serif}
+body{display:flex;flex-direction:column;min-height:100svh;margin:0;font:500 17px/1.8 "WT Serif","Songti SC","Noto Serif CJK SC",serif}
 a{color:inherit}
 svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--mark);outline-offset:4px}
@@ -18,7 +18,6 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid va
 .top a{display:flex;align-items:center;text-decoration:none;font-size:max(15px,calc(23*var(--u)))}
 .brand span{margin-left:calc(28*var(--u));font-size:max(14px,calc(25*var(--u)));letter-spacing:.12em}
 .brand img{display:block;width:auto;height:max(27px,calc(41*var(--u)))}
-.arrow{width:.7em;margin-left:.4em;stroke-width:1.6}
 
 /* 导航：宽屏排在一行，窄屏收进菜单按钮。用 popover，不依赖脚本。 */
 .top{display:grid;grid-template-columns:1fr auto 1fr}
@@ -28,13 +27,18 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid va
 .top .tabs a{position:relative;padding:10px 0;white-space:nowrap}
 .tabs a::after{content:"";position:absolute;inset:auto 0 4px;height:2px;background:var(--mark);transform:scaleX(0);transition:transform .22s}
 .tabs a:hover::after,.tabs [aria-current]::after{transform:none}
-.top .out{justify-self:end}
+main{flex:1 0 auto;width:100%}
+/* GitHub 官方图标，取自 @primer/octicons 的 mark-github，不改形状。 */
+.top .github{display:grid;place-items:center;justify-self:end;width:44px;height:44px;margin-right:-9px;border-radius:50%}
+.github svg{width:26px;fill:currentColor;stroke:none}
+.top .github:hover{background:var(--tint)}
 @media(max-width:960px){
-  .top{grid-template-columns:1fr auto}
+  .top{grid-template-columns:1fr auto auto;column-gap:4px}
+  .top .github{margin:0}
   .menu{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
   .menu svg{width:26px;stroke-width:1.8}
   .menu path{transition:d .2s}
-  .menu:has(+ #menu:popover-open){background:var(--tint)}
+  #menu:popover-open~.menu{background:var(--tint)}
   #menu{display:none}
   #menu:popover-open{display:block;position:fixed;inset:calc(max(56px,var(--bar,56px)) + 6px) 12px auto auto;width:min(270px,calc(100vw - 24px));margin:0;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:inherit;box-shadow:0 16px 44px var(--shade);transform-origin:100% 0;transition:opacity .18s,transform .2s}
   @starting-style{#menu:popover-open{opacity:0;transform:translateY(-6px) scale(.97)}}
@@ -42,7 +46,6 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid va
   .top #menu a{padding:9px 14px;border-radius:10px;font-size:18px}
   .top #menu a:hover,.top .tabs [aria-current]{background:var(--tint)}
   .top .tabs a::after{display:none}
-  .top #menu .out{justify-self:stretch;margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 }
 .home .top{position:fixed;inset:0 0 auto}
 .home section{position:relative;isolation:isolate;overflow:hidden;min-height:100svh}
@@ -66,7 +69,8 @@ h1,h2,h3{margin:0;font-weight:700}
 .see{max-width:1208px;margin:0 auto;padding:clamp(20px,3.4vw,44px) 24px 40px;text-align:center}
 .intro{max-width:680px;margin:0 auto 24px}
 .intro h1{color:var(--green);font-size:clamp(26px,2.6vw,34px);line-height:1.4;letter-spacing:.06em}
-.intro p{margin:6px 0 0;text-wrap:balance}
+/* 说明固定留两行（窄屏三行），切换页面时下面的窗口不跟着移动。 */
+.intro p{min-height:3.6em;margin:6px 0 0;text-wrap:balance}
 .sample{margin:20px 0 0;color:var(--soft);font-size:14px}
 .next{display:inline-block;margin-top:20px;padding:8px 20px;border:1px solid var(--line);border-radius:24px;font-size:16px;font-weight:700;text-decoration:none}
 @media(min-width:961px){.next{display:none}}
@@ -96,7 +100,7 @@ h1,h2,h3{margin:0;font-weight:700}
   .leaf{height:57vw;background-image:var(--leaf-tall)}
 }
 
-@media(max-width:600px){.see{padding:16px 12px 32px}.intro{padding:0 12px}}
+@media(max-width:600px){.see{padding:16px 12px 32px}.intro{padding:0 12px}.intro p{min-height:5.4em}}
 
 .page{max-width:720px;margin:0 auto;padding:56px 24px 40px}
 .page h1{margin-bottom:22px;color:var(--green);font-size:clamp(30px,5vw,42px);line-height:1.35;letter-spacing:.03em}
@@ -112,6 +116,21 @@ h1,h2,h3{margin:0;font-weight:700}
 figure{margin:28px 0}
 figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
 figcaption{margin-top:8px;color:var(--soft);font-size:14px}
-.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;padding:18px 24px 22px;color:var(--soft);font-size:14px}
+.foot{display:grid;grid-template-columns:1fr auto;gap:40px 64px;width:100%;max-width:1208px;margin:40px auto 0;padding:0 24px 28px;color:var(--soft);font-size:15px;line-height:1.6}
+.foot::before{content:"";grid-column:1/-1;height:1px;background:var(--line)}
 .foot a{text-decoration:none}
-.foot a:hover{text-decoration:underline}
+.foot a:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.foot-brand a{display:inline-block}
+.foot-brand img{display:block;width:auto;height:30px}
+.foot p,.foot ul{margin:0;padding:0;list-style:none}
+.foot-brand p{margin-top:12px}
+.foot nav{display:grid;grid-template-columns:repeat(3,auto);gap:32px clamp(40px,6vw,88px)}
+.foot h2{margin-bottom:8px;color:var(--ink);font-size:15px}
+.foot li a{display:block;padding:4px 0}
+.foot .foot-end{padding-top:20px;display:flex;flex-wrap:wrap;grid-column:1/-1;justify-content:space-between;gap:4px 24px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:350px){.intro p{min-height:7.2em}}
+@media(max-width:760px){
+  .foot{grid-template-columns:1fr;gap:32px;margin-top:24px}
+  .foot nav{grid-template-columns:repeat(3,1fr);gap:16px}
+  .foot li a{padding:8px 0}
+}

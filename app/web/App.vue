@@ -208,9 +208,15 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
       </template>
       <template v-else-if="room.page==='mirror'">
         <section class="mirror-body" @touchstart.passive="swipeX=$event.touches[0].clientX" @touchend.passive="swipeEnd" @keydown.left="shift(-1)" @keydown.right="shift(1)">
-          <div v-if="activeMirror" aria-live="polite"><h1>{{activeMirror.observation}}</h1><p class="muted">{{activeMirror.basis}}</p></div><h1 v-else>镜子</h1>
-          <button v-if="activeMirror" class="mirror-question" @click="room.ask(activeMirror.question,activeMirror.observation)">{{activeMirror.question}}</button>
-          <p v-else-if="data" class="muted">还没有最近的记录。导入会话，或写几条随手记，再来照一照。</p>
+          <template v-if="activeMirror">
+            <div aria-live="polite">
+              <div class="stack"><h1 v-for="(x,i) in data" :key="i" :class="{on:selected===i}">{{x.observation}}</h1></div>
+              <div class="stack"><p v-for="(x,i) in data" :key="i" :class="['muted',{on:selected===i}]">{{x.basis}}</p></div>
+            </div>
+            <div class="stack"><button class="mirror-question on" @click="room.ask(activeMirror.question,activeMirror.observation+'。'+activeMirror.basis)">{{activeMirror.question}}</button><span v-for="(x,i) in data" :key="i" class="mirror-question" aria-hidden="true">{{x.question}}</span></div>
+          </template>
+          <h1 v-else>镜子</h1>
+          <p v-if="data&&!activeMirror" class="muted">还没有最近的记录。导入会话，或写几条随手记，再来照一照。</p>
           <div v-if="data?.length>1" class="dots"><button class="step-by" aria-label="上一条观察" @click="shift(-1)">‹</button><button class="dot" v-for="(x,i) in data" :key="i" :aria-pressed="selected===i" :aria-label="'第 '+(i+1)+' 条观察'" @click="selected=i"></button><button class="step-by" aria-label="下一条观察" @click="shift(1)">›</button></div>
           <picture><source srcset="/lake-night.webp" media="(prefers-color-scheme: dark)"><img src="/lake.webp" alt="" width="1585" height="302" class="lake"></picture>
           <p v-if="activeMirror" class="chart-caption">只数本机的会话和随手记，不推测原因。</p>
