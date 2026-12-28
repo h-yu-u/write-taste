@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>怎么用 WriteTaste 写作品味：安装、要求和常见问题</title>
-  <meta name="description" content="在 macOS 上安装并启动写作品味：把一段指令交给 AI 助手，或在终端运行一条命令。说明现在能用什么、还不能用什么，以及怎样停止和卸载。">
+  <meta name="description" content="安装并启动写作品味：把一段指令交给 AI 助手，或在终端运行一条命令。说明现在能用什么、还不能用什么，以及怎样停止和卸载。">
   <link rel="canonical" href="https://writetaste.com/start">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WriteTaste 写作品味">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="怎么用 WriteTaste 写作品味：安装、要求和常见问题">
-  <meta property="og:description" content="在 macOS 上安装并启动写作品味：把一段指令交给 AI 助手，或在终端运行一条命令。说明现在能用什么、还不能用什么，以及怎样停止和卸载。">
+  <meta property="og:description" content="安装并启动写作品味：把一段指令交给 AI 助手，或在终端运行一条命令。说明现在能用什么、还不能用什么，以及怎样停止和卸载。">
   <meta property="og:url" content="https://writetaste.com/start">
   <meta property="og:image" content="https://writetaste.com/assets/brand/writetaste-share.png">
   <meta property="og:image:width" content="1200">
@@ -41,7 +41,7 @@
       <figcaption>“注意力”页面。图里是虚构的示例数据。</figcaption>
     </figure>
     <h2>安装和启动</h2>
-    <p>目前只在 macOS 上验证过，需要 <a href="https://nodejs.org/">Node.js 24</a> 或更新版本。</p>
+    <p>需要 <a href="https://nodejs.org/">Node.js 24</a> 或更新版本。</p>
     <h3>交给 AI 助手</h3>
     <p>在<a href="/">首页</a>点“复制 Skill 指令”，粘贴给能在你电脑上运行命令的 AI 助手，例如 Claude Code 或 Codex。也可以自己先装好 Skill，再对助手说“启动写作品味”：</p>
     <pre><code>npx skills add https://writetaste.com -g</code></pre>
@@ -62,17 +62,11 @@
     <h2>常见问题</h2>
     <h3>网页版的 ChatGPT 或 Claude 能帮我启动吗？</h3>
     <p>不能。它们不能在你的电脑上运行命令，也读不到本机会话。请用 Claude Code 这类装在电脑上的助手，或者自己在终端运行。</p>
-    <h3>Windows 和 Linux 能用吗？</h3>
-    <p>Linux 上通过了自动测试，但没有在真实桌面上验证。Windows 没有测试过。</p>
     <h3>提示需要 Node.js 24 怎么办？</h3>
     <p>说明当前用的 Node.js 版本太低。用 nvm 的话，先运行 <code>nvm install 24</code>，再运行 <code>nvm use 24</code>，然后重新启动。也可以从 <a href="https://nodejs.org/">Node.js 官网</a>安装新版本。</p>
-    <h3>页面提示打开链接已失效怎么办？</h3>
-    <p>打开链接只能用一次，而且很快过期。再运行一次启动命令，就会得到新的页面。</p>
     <h3>怎样停止和卸载？</h3>
     <pre><code>npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.9.tgz stop</code></pre>
     <p>停止后，删除个人文件夹里的 <code>.writetaste-v2</code>，导入的副本和随手记就都清除了。原始会话不受影响。</p>
-    <h3>以前的“去 AI 味”查证和改稿 Skills 去哪了？</h3>
-    <p>写作品味已经换了方向，那些页面不再提供。已经装好的旧 Skills 仍然可以在本机使用，旧代码保留在 <a href="https://github.com/h-yu-u/write-taste/tree/a360871">GitHub 的历史版本</a>里。</p>
   </main>
   <footer class="foot">
     <div class="foot-brand">
