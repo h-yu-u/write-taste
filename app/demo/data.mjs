@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openStore } from '../server/store.mjs';
-import { attention, taste, mirror, journey } from '../server/views.mjs';
+import { taste, mirror, journey } from '../server/views.mjs';
+import { topicAttention } from './topic-data.mjs';
 
 const tz='Asia/Shanghai', time=(day,hour=10,minute=0)=>Date.parse(`2026-${day}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00+08:00`);
 const now=time('12-27',20);
@@ -115,7 +116,7 @@ export function demoData(){
   try{
     fill(st);
     const out={now:{note:st.row('SELECT id,body,at FROM notes ORDER BY at DESC LIMIT 1'),runner:null},taste:taste(st,tz),mirror:mirror(st,tz,now)};
-    for(const days of [7,30,90])out['attention?days='+days]=attention(st,days,tz,[],now);
+    for(const days of [7,30,90])out['attention?days='+days]=topicAttention(days);
     for(const unit of ['week','month','year']){
       let page=out['journey?unit='+unit]=journey(st,{unit,tz,now});
       out['journey?unit='+unit+'&key='+page.key]=page;
