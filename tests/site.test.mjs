@@ -107,3 +107,16 @@ test('the site shares the leaf brand and home-screen icon across pages', () => {
     if (indexed.includes(name)) assert.match(html, /og:image:alt" content="[^"]*秋叶[^"]*"/);
   }
 });
+test('the README uses current screenshots and the unversioned data directory', () => {
+  const readme=read('README.md');
+  for(const path of ['home','attention','journey']){
+    const image='docs/images/writetaste-'+path+'.webp';
+    assert(readme.includes(image));
+    assert.equal(readFileSync(file(image)).subarray(8,12).toString(),'WEBP');
+  }
+  assert.doesNotMatch(readme,/public\/assets\/app-attention\.webp|仅在 macOS|只在 macOS/);
+  for(const path of ['README.md','app/README.md','public/start.html','public/privacy.html','skills/writetaste-start/SKILL.md']){
+    assert(read(path).includes('.writetaste'),path);
+    assert.doesNotMatch(read(path),/\.writetaste-v\d+/,path);
+  }
+});

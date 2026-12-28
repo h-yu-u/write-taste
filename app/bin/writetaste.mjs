@@ -3,37 +3,36 @@ import { serve } from '@hono/node-server';
 import { randomBytes } from 'node:crypto';
 import { access, chmod, mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/http.mjs';
 import { makeSources } from '../server/sources.mjs';
 import { claudeRunner } from '../server/reflection.mjs';
-import { dataDirectory } from './data-directory.mjs';
 
 if(Number(process.versions.node.split('.')[0])<24){console.error('WriteTaste 需要 Node.js 24 或更新版本。');process.exit(1);}
 const root=dirname(dirname(fileURLToPath(import.meta.url))), dist=join(root,'dist');
 const args=process.argv.slice(2), command=args[0]||'start', flags=new Set(args.slice(1)), json=flags.has('--json');
-let dir;
-const stateFile=directory=>join(directory,'service.json'), lockFile=directory=>join(directory,'service.lock');
+const dir=resolve(process.env.WRITETASTE_DATA_DIR||join(homedir(),'.writetaste'));
+const statePath=join(dir,'service.json'),lockPath=join(dir,'service.lock');
 const {version}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 const out=(state,port,running=version)=>console.log(json?JSON.stringify({state,version:running,port}):'WriteTaste '+running+' · '+state+(port?' · '+port:''));
 const safePort=s=>Number.isSafeInteger(s?.port)&&s.port>=1024&&s.port<=65535&&/^[a-f0-9]{64}$/.test(s.instance??'');
-async function readState(directory=dir){
-  try {const s=JSON.parse(await readFile(stateFile(directory),'utf8'));return safePort(s)?s:null;}catch{return null;}
+async function readState(){
+  try {const s=JSON.parse(await readFile(statePath,'utf8'));return safePort(s)?s:null;}catch{return null;}
 }
 const address=s=>'http://127.0.0.1:'+s.port;
 const request=(s,path,method='GET')=>fetch(address(s)+path,{method,headers:{'x-writetaste-instance':s.instance},signal:AbortSignal.timeout(1200)});
-async function online(directory=dir){
-  const s=await readState(directory);
+async function online(){
+  const s=await readState();
   if(s)try {if((await request(s,'/health')).ok)return s;}catch{}
   return null;
 }
-async function stopService(s,directory=dir){
+async function stopService(s){
   if(!(await request(s,'/stop','POST')).ok)throw Error('本机服务未确认身份，未停止。');
-  for(let i=0;i<50&&await online(directory);i++)await wait(100);
-  if(await online(directory))throw Error('服务未确认停止。');
+  for(let i=0;i<50&&await online();i++)await wait(100);
+  if(await online())throw Error('服务未确认停止。');
 }
 async function link(s){
   const r=await request(s,'/launch','POST');
@@ -58,12 +57,11 @@ async function show(s,state){
   }else if(!json)console.log('在本机浏览器打开（链接 60 秒内有效）：\n'+await link(s));
   out(state,s.port,s.version);
 }
-async function acquire(directory=dir){
-  const lockPath=lockFile(directory);
+async function acquire(){
   for(let n=0;n<80;n++){
     try{await writeFile(lockPath,String(process.pid),{flag:'wx',mode:0o600});return true;}
     catch(e){if(e.code!=='EEXIST')throw e;}
-    if(await online(directory))return false;
+    if(await online())return false;
     try{
       const pid=Number(await readFile(lockPath,'utf8'));
       if(Number.isSafeInteger(pid)&&pid>1)try{process.kill(pid,0);}catch(e){
@@ -90,7 +88,6 @@ function runners(){
 }
 async function startService() {
   if(!await acquire())return;
-  const statePath=stateFile(dir),lockPath=lockFile(dir);
   const instance=randomBytes(32).toString('hex');
   let service,server,timer;
   const close=async()=>{
@@ -118,7 +115,6 @@ async function startService() {
 try{
   if(!['start','serve','status','stop'].includes(command))throw Error('用法：writetaste start [--open] [--json] [--foreground] | status | stop');
   if(command==='start'||command==='serve')await access(join(dist,'index.html')).catch(()=>{throw Error('缺少界面文件。从源码运行时，请先在 app 目录执行 npm ci && npm run build。');});
-  dir=await dataDirectory({home:homedir(),override:process.env.WRITETASTE_DATA_DIR,command,online,stop:stopService,acquire});
   if(command==='status'||command==='stop'){
     const s=await online();
     if(!s)out('stopped');
