@@ -13,7 +13,7 @@ npm run build
 node bin/writetaste.mjs start --open
 ```
 
-如果环境不能打开浏览器，可用 `node bin/writetaste.mjs start --foreground`，把终端显示的一次性链接直接粘贴在同一台电脑的浏览器里。不要把这个链接发给别人。CLI 另提供 `status --json`、`stop --json`；机器可读输出不会包含打开票据。默认数据目录是当前账户的 `~/.writetaste-v2/`，SQLite 无静态加密，建议使用系统磁盘加密。
+如果环境不能打开浏览器，可用 `node bin/writetaste.mjs start --foreground`，把终端显示的一次性链接直接粘贴在同一台电脑的浏览器里。不要把这个链接发给别人。CLI 另提供 `status --json`、`stop --json`；机器可读输出不会包含打开票据。默认数据目录是当前账户的 `~/.writetaste/`，SQLite 无静态加密，建议使用系统磁盘加密。首次升级时会接续旧版数据；若新旧目录都已有数据，不会自动覆盖或合并。可用 `WRITETASTE_DATA_DIR` 明确指定要使用的目录。
 
 首次进入设置。可多选来源，不筛目录；可先不导入，只写一条随手记。后续启动只同步上次确认的来源。撤销来源会清除此应用中的相应副本、派生内容和缓存答案，不改原始会话、不删手记，也无法撤回已经发送给外部工具的内容。
 
