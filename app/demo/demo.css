@@ -50,3 +50,31 @@ html{overflow:hidden}
   .screen.now .editor:has(> textarea:focus){border-color:var(--mark)}
   .screen.now .editor > textarea:focus{outline:none}
 }
+
+/* 纸上的年轮：暖色留在木芯，外圈收敛成淡灰绿，尽量让记录本身更醒目。 */
+.rings-chart .ring-center{stop-color:#dfb77f;stop-opacity:.78}
+.rings-chart .ring-mid{stop-color:#e9d2a9;stop-opacity:.64}
+.rings-chart .ring-edge{stop-color:#b8c1a5;stop-opacity:.39}
+.rings-chart .ring-end{stop-color:#a6b493;stop-opacity:.33}
+.rings-chart .ring-ink{fill:none;stroke:#806338;stroke-width:.64}
+.rings-chart .ring-major{stroke:#8e6f42;stroke-width:.82}
+.rings-chart .ring-grain{fill:none;stroke:#977c51;stroke-width:.4;stroke-linecap:round}
+.rings-chart .ring-node{stroke-width:1.4;transition:fill .17s ease}
+.rings-chart .ring-signal{stroke:#b8643d;stroke-width:.9;opacity:.66}
+.rings-chart [role=button]{-webkit-tap-highlight-color:transparent}
+@media(prefers-color-scheme:dark){
+  .rings-chart .ring-center{stop-color:#806245;stop-opacity:.76}
+  .rings-chart .ring-mid{stop-color:#5d5037;stop-opacity:.72}
+  .rings-chart .ring-edge{stop-color:#4c5943;stop-opacity:.48}
+  .rings-chart .ring-end{stop-color:#424f40;stop-opacity:.40}
+  .rings-chart .ring-ink,.rings-chart .ring-major,.rings-chart .ring-grain{stroke:#dcb884}
+  .rings-chart .ring-signal{stroke:#ed9a66}
+}
+@media(prefers-reduced-motion:reduce){.rings-chart .ring-node{transition:none}}
+
+/* 窄屏用短图注，不缩字号，也不牺牲放大文字后的自然换行。 */
+.taste .taste-caption-small{display:none}
+@media(max-width:680px){
+  .taste .taste-caption-wide{display:none}
+  .taste .taste-caption-small{display:inline}
+}
