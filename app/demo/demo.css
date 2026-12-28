@@ -41,3 +41,6 @@ html{overflow:hidden}
 .mirror-body .step-by{position:relative;font-size:0}
 .mirror-body .step-by::before{content:"";position:absolute;inset:0;margin:auto;width:6px;height:6px;border-top:1.35px solid currentColor;border-right:1.35px solid currentColor;transform:rotate(45deg)}
 .mirror-body .step-by:first-child::before{transform:rotate(-135deg)}
+
+/* 官网足迹：日期由左上角切换，单条记录直接在年轮上选。 */
+.screen.journey .journey-content .step > .year{display:none}
