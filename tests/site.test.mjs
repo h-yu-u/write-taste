@@ -129,3 +129,15 @@ test('every page links to the story behind the product, which marks itself and e
   assert(html.includes('<a class="origin" href="/why" aria-current="page">'));
   assert.equal(html.match(/<body>([\s\S]*)<\/body>/)[1].split('把注意力，还给自己。').length, 2);
 });
+
+test('see.js only takes over links to pages that have the demo window', () => {
+  assert.match(read('public/see.js'), /querySelectorAll\('\.tabs a:not\(\.origin\)'\)/);
+  for (const name of ['now', 'attention', 'taste', 'mirror', 'journey']) {
+    const tabs = [...read(`public/${name}.html`).match(/<div class="tabs">(.+?)<\/div>/)[1].matchAll(/<a ([^>]+)>/g)].map(x => x[1]);
+    assert.equal(tabs.length, 6);
+    for (const tab of tabs) {
+      const page = read(`public${tab.match(/href="([^"]+)"/)[1]}.html`);
+      assert.equal(page.includes('id="demo"'), !tab.includes('class="origin"'), tab);
+    }
+  }
+});

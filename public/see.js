@@ -1,6 +1,6 @@
 // 此刻、注意力、品味、镜子、足迹五页共用一个示例窗口：切换时只换说明文字和窗口里的页面，不重新载入。
-// 没有脚本时，每一页都是能直接打开的普通网页。
-const demo=document.querySelector('#demo'), menu=document.querySelector('#menu'), tabs=[...document.querySelectorAll('.tabs a')];
+// 没有脚本时，每一页都是能直接打开的普通网页。“初心”没有示例窗口，直接打开。
+const demo=document.querySelector('#demo'), menu=document.querySelector('#menu'), tabs=[...document.querySelectorAll('.tabs a:not(.origin)')];
 const pages=tabs.map(tab=>tab.pathname), here=()=>location.pathname.replace(/\/$/,'');
 let shown=here(), turn=0;
 const tell=()=>demo.contentWindow?.postMessage({writetaste:{page:shown.slice(1)}},location.origin);

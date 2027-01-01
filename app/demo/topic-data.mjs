@@ -1,8 +1,8 @@
 // 数字是视觉示例，不是访客记录。四条色带的形态来自已提供的设计图。
 export const topics=[
-  {label:'研发效率',color:'#254833'},
-  {label:'产品探索',color:'#70926c'},
-  {label:'阅读',color:'#d69b45'},
+  {label:'开发',color:'#254833'},
+  {label:'设计',color:'#70926c'},
+  {label:'写作',color:'#d69b45'},
   {label:'生活',color:'#bb5422'}
 ];
 export const contours=[
@@ -33,7 +33,7 @@ export function topicAttention(days){
   return {
     series,coverage:[series.length,series.length],legend:topics,showcase:days===30,
     marker:series.some(d=>d.day===marker.day)?marker:null,
-    observation:days===30?'这个月，你从讨论效率，慢慢聊到了生活。':
-      days===7?'最近几天，聊得更多的是生活。':'这段时间，聊天从研发效率慢慢延伸到生活。'
+    observation:days===30?'这个月，你从讨论开发，慢慢聊到了生活。':
+      days===7?'最近几天，聊得更多的是生活。':'这段时间，聊天从开发慢慢延伸到生活。'
   };
 }

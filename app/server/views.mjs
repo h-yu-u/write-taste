@@ -1,9 +1,10 @@
 import { wishesIn } from './wishes.mjs';
+import { topicNames, topicOf as guess } from './topics.mjs';
 const DAY=86400000;
 const dateFmt=tz=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
 const dayString=(d)=>new Date(d).toISOString().slice(0,10);
 const sourceLabel={claude:'Claude Code',codex:'Codex'};
-const palette=['#25482e','#6d936f','#dca650','#d1561d','#4a83a0','#8c4a6e'], reserved={'其他':'#a79a7d','未分类':'#cfc8b4'};
+const palette=['#25482e','#6d936f','#dca650','#d1561d','#4a83a0','#8c4a6e'], reserved={'其他':'#a79a7d','未分类':'#b5ab92'};
 
 export function summaries(store){
   return store.q(`SELECT source,session,MIN(at) AS at FROM files JOIN events ON file=key GROUP BY source,session`);
@@ -52,10 +53,19 @@ function describe(series,names,days,classified,total){
   }
   return {observation:'近 '+days+' 天，'+text+note,marker};
 }
+// 没有 AI 分析时，按用户自己话里的常见词在本机归类。
+function guessed(store,from){
+  const said=new Map();
+  for(const {source,session,body} of store.q('SELECT source,session,body,MIN(at) AS at FROM files JOIN events ON file=key WHERE at>=? GROUP BY source,session,event ORDER BY at',from)){
+    const id=identifier(source,session);if(!said.has(id))said.set(id,[]);said.get(id).push(body);
+  }
+  return new Map([...said].flatMap(([id,messages])=>{const label=guess(messages);return label?[[id,label]]:[];}));
+}
 export function attention(store,days,tz,offlineSources=[],now=Date.now()) {
   const {fmt,dates}=windowDays(days,tz,now);
   const slots=new Map(dates.map(day=>[day,{}]));
-  const topics=new Map(solved(store).flatMap(row=>{const topic=row.items.find(x=>x.kind==='topic');return topic?[[identifier(row.source,row.session),topic.label]]:[];}));
+  const analysed=new Map(solved(store).flatMap(row=>{const topic=row.items.find(x=>x.kind==='topic');return topic?[[identifier(row.source,row.session),topic.label]]:[];}));
+  const local=!analysed.size, topics=local?guessed(store,Date.parse(dates[0])-DAY):analysed;
   const mode=topics.size?'topic':'source', tally={}; let total=0, classified=0;
   function add(counts,label){counts[label]=(Object.hasOwn(counts,label)?counts[label]:0)+1;}
   for(const row of summaries(store)){
@@ -66,8 +76,8 @@ export function attention(store,days,tz,offlineSources=[],now=Date.now()) {
     if(!['__proto__','constructor','prototype'].includes(label)){add(counts,label);add(tally,label);}
     else {add(counts,'其他');add(tally,'其他');}
   }
-  const everyLabel=mode==='source'?Object.values(sourceLabel):[...new Set(summaries(store).sort((a,b)=>a.at-b.at||a.session.localeCompare(b.session)).map(row=>topics.get(identifier(row.source,row.session))).filter(Boolean))];
-  const names=Object.entries(tally).filter(([name])=>!reserved[name]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,4).map(([name])=>name)
+  const everyLabel=mode==='source'?Object.values(sourceLabel):local?topicNames:[...new Set(summaries(store).sort((a,b)=>a.at-b.at||a.session.localeCompare(b.session)).map(row=>topics.get(identifier(row.source,row.session))).filter(Boolean))];
+  const names=Object.entries(tally).filter(([name])=>!reserved[name]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,local?6:4).map(([name])=>name)
     .sort((a,b)=>everyLabel.indexOf(a)-everyLabel.indexOf(b));
   const mainNames=new Set(names);if(Object.keys(tally).some(name=>!mainNames.has(name)&&name!=='未分类'))names.push('其他');
   if(tally['未分类'])names.push('未分类');
@@ -77,9 +87,9 @@ export function attention(store,days,tz,offlineSources=[],now=Date.now()) {
   });
   const topicSeries=[...slots].map(([day,counts])=>({day,topics:Object.fromEntries(Object.entries(counts).filter(([name])=>name!=='未分类'))}));
   const {observation,marker}=!total?{observation:'这段时间还没有可统计的会话。',marker:null}:
-    mode==='source'?{observation:'近 '+days+' 天记录了 '+total+' 段会话。还没有主题分析，先按来源显示。',marker:null}:
+    mode==='source'?{observation:'近 '+days+' 天记录了 '+total+' 段会话。还看不出主题，先按来源显示。',marker:null}:
     describe(topicSeries,names.filter(name=>!reserved[name]),days,classified,total);
-  return {unit:'session',mode,coverage:[classified,total],legend:paint(names,everyLabel),series,observation,marker};
+  return {unit:'session',mode,local,coverage:[classified,total],legend:paint(names,everyLabel),series,observation,marker};
 }
 // 分析得到的偏好排在前面；其余从用户自己的话里找明确提过的要求。每个色块都附原话，不下结论。
 export function taste(store,tz='UTC'){
