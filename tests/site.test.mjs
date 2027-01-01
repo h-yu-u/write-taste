@@ -151,5 +151,10 @@ test('hovered links are prepared in advance, and motion can be turned off', () =
     // 五个产品页之间不重新打开页面，不用提前准备。
     assert.equal(urls.some(url => demos.includes(url)), !html.includes('id="demo"'), name);
   }
-  for (const path of ['public/site.css', 'app/web/style.css']) assert.match(read(path), /@media\(prefers-reduced-motion:reduce\)\{[^@]*(?:@view-transition\{navigation:none\})?\*,\*::before,\*::after\{animation:none!important;transition:none!important\}/, path);
+  // 开关要在样式文件之前读到，写进 site.css 时线上大多数换页都没有过渡。
+  const pages = readdirSync(new URL('../public/', import.meta.url)).filter(name => name.endsWith('.html') && read(`public/${name}`).includes('href="/site.css"'));
+  assert(pages.length >= 10);
+  for (const name of pages) assert.match(read(`public/${name}`), /<style>@media\(prefers-reduced-motion:no-preference\)\{@view-transition\{navigation:auto\}\}<\/style>\s*<link rel="stylesheet" href="\/site\.css">/, name);
+  assert.doesNotMatch(read('public/site.css'), /@view-transition\s*\{/);
+  for (const path of ['public/site.css', 'app/web/style.css']) assert.match(read(path), /@media\(prefers-reduced-motion:reduce\)\{[^@]*\*,\*::before,\*::after\{animation:none!important;transition:none!important\}/, path);
 });
