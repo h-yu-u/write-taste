@@ -59,22 +59,17 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('link',{name:'品味',exact:true}).click();await page.getByRole('heading',{name:'灵活',exact:true}).waitFor();
   await page.locator('blockquote').getByText('关于产品设计，我希望让用户自己选择推理工具').waitFor();
   await page.getByRole('link',{name:'镜子',exact:true}).click();
-  await page.locator('.mirror-question.on').waitFor();const seen=await page.locator('.mirror-body h1.on').textContent();
-  await page.getByRole('button',{name:'下一条观察'}).click();assert.notEqual(await page.locator('.mirror-body h1.on').textContent(),seen);
+  await page.locator('.mirror-question').waitFor();assert.equal(await page.locator('.mirror-body h1').count(),1);
+  const seen=await page.locator('.mirror-body h1').textContent();
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:820});
-    // 标题都在一行内，切换观察时按钮、圆点和画面不动。
-    const places=new Set();
-    for(let i=await page.locator('.dot').count();i--;){
-      await page.locator('.dot').nth(i).click();
-      places.add(await page.evaluate(()=>['.mirror-question.on','.dots','.lake'].map(x=>document.querySelector(x).getBoundingClientRect().top).join()));
-    }
-    assert.equal(places.size,1);
-    assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.stack h1')].every(h=>h.offsetHeight<parseFloat(getComputedStyle(h).lineHeight)*1.5)),true);
+    assert.equal(await page.evaluate(()=>{const h=document.querySelector('.mirror-body h1');return h.offsetHeight<parseFloat(getComputedStyle(h).lineHeight)*1.5;}),true,'标题在一行内');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   }
-  const question=await page.locator('.mirror-question.on').textContent();
-  await page.locator('.mirror-question.on').click();await page.locator('.asked').getByText(question).waitFor();
+  await page.getByRole('link',{name:'足迹',exact:true}).click();await page.getByRole('link',{name:'镜子',exact:true}).click();
+  await page.locator('.mirror-question').waitFor();assert.equal(await page.locator('.mirror-body h1').textContent(),seen,'同一天再打开还是同一条');
+  const question=await page.locator('.mirror-question').textContent();
+  await page.locator('.mirror-question').click();await page.locator('.asked').getByText(question).waitFor();
   await page.getByRole('textbox',{name:'随手记'}).fill('想把日子过得更简单。');await page.getByRole('button',{name:'提交'}).click();
   await page.getByText('已保存在本机。').waitFor();assert.equal(await page.locator('.note span').textContent(),'「'+question+'」\n想把日子过得更简单。');
   await page.getByRole('link',{name:'品味',exact:true}).click();await page.getByRole('button',{name:'简单',exact:true}).click();

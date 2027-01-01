@@ -2,10 +2,10 @@
 
 > 一个在用户自己电脑上运行的开源应用：把和 Claude Code、Codex 聊过的会话整理成每天的注意力分布，也可以写随手记。免费，当前版本不上传内容。
 
-- 现在能用：导入本机的 Claude Code 和 Codex 会话、按来源查看近 7／30／90 天每天的会话数量、按周／月／年回看足迹、看最近两周的变化、归拢自己明确提过的要求、写随手记。
+- 现在能用：导入本机的 Claude Code 和 Codex 会话、按来源查看近 7／30／90 天每天的会话数量、按周／月／年回看足迹、看最近一个月的一条观察、归拢自己明确提过的要求、写随手记。
 - 还没有开放：按主题归类、由 AI 提炼偏好和经历、聊一聊。
 - 要求：macOS（Linux 仅通过自动测试，Windows 没有测试），Node.js 24 或更新版本。
-- 版本：2.0.0-preview.11（预览版）
+- 版本：2.0.0-preview.12（预览版）
 - 以前的“去 AI 味”查证页面和改稿 Skills 已经下线，不再代表这个项目。
 
 ## 页面
@@ -16,7 +16,7 @@
 - [此刻](https://writetaste.com/now)：想到什么就写一条随手记，下次打开还能看到过去的自己写了什么。随手记只存在你自己的电脑上。
 - [注意力](https://writetaste.com/attention)：把和 Claude Code、Codex 的会话按天画成一条河，看看哪几天聊得多。现在按来源分色，按主题分色还没有开放。
 - [品味](https://writetaste.com/taste)：你反复提过的要求，比如“希望读起来更自然”，会归在一起，附上原话和日期。只归拢你自己说过的话，不替你下结论。
-- [镜子](https://writetaste.com/mirror)：只说数得出来的变化，写明依据，再问你一个问题。比如“省下来的时间，你想怎么过？”
+- [镜子](https://writetaste.com/mirror)：只说一条数得出来的观察，写明依据，再问你一个问题。比如“今晚，你想把时间留给谁？”
 - [足迹](https://writetaste.com/journey)：按周、月、年翻看过去的日子，每个圆点是一天或一个月，点开能看到当时说过的话。
 - [使用说明](https://writetaste.com/start)：安装、启动、现在能用什么、常见问题
 - [隐私说明](https://writetaste.com/privacy)：读取什么、保存在哪里、怎样删除
@@ -24,7 +24,7 @@
 ## 安装
 
 - 安装启动 Skill：`npx skills add https://writetaste.com -g`
-- 直接启动：`npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.11.tgz start --open`
+- 直接启动：`npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz start --open`
 
 ## 源代码
 

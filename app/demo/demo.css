@@ -7,7 +7,7 @@ html{overflow:hidden}
 .now-card{margin-top:24px}
 .screen.mirror{padding-top:56px}
 .mirror-question{margin-top:28px}
-.lake{margin-top:20px}
+.lake{margin-top:67px}
 #tip{position:absolute;left:0;right:0;width:max-content;max-width:90%;margin:auto;padding:6px 16px;border-radius:20px;background:var(--tip);color:var(--tip-ink);font-size:.88rem}
 #tip[hidden]{display:none}
 
@@ -26,7 +26,6 @@ html{overflow:hidden}
   .journey-content .rings-chart{max-width:530px}
   .screen.mirror{max-width:none;padding:45px 0 20px}
   .mirror-body .lake{width:100%;max-width:none;height:auto}
-  .mirror-body .stack{max-width:820px;margin-inline:auto}
 }
 .screen.attention .river-note{font-size:clamp(12px,1.4vw,23px)}
 .screen.attention .river-name{text-shadow:0 1px 2px #172719,0 0 5px #172719a6;letter-spacing:.045em}
@@ -34,13 +33,6 @@ html{overflow:hidden}
   .screen.attention .river-note{right:7px!important;left:auto!important}
   .screen.attention .river-name{letter-spacing:.015em}
 }
-
-/* 镜子圆点和箭头共享同一条中线，箭头不依赖字形基线。 */
-.mirror-body .dots{align-items:center}
-.mirror-body .dots button{width:clamp(24px,7vw,32px);height:32px;padding:0;flex:none;-webkit-tap-highlight-color:transparent}
-.mirror-body .step-by{position:relative;font-size:0}
-.mirror-body .step-by::before{content:"";position:absolute;inset:0;margin:auto;width:6px;height:6px;border-top:1.35px solid currentColor;border-right:1.35px solid currentColor;transform:rotate(45deg)}
-.mirror-body .step-by:first-child::before{transform:rotate(-135deg)}
 
 /* 官网足迹：日期由左上角切换，单条记录直接在年轮上选。 */
 .screen.journey .journey-content .step > .year{display:none}

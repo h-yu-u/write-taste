@@ -8,7 +8,7 @@ import River from './River.vue';
 const room=useRoom();
 const caps=ref(null), picked=ref([]), runner=ref(''), consent=ref(false), removal=ref(false);
 const task=ref(null), importing=ref(false), writing=ref(false), notice=ref(''), readerror=ref(false);
-const data=ref(null), days=ref(30), unit=ref('month'), period=ref(null), selected=ref(0), swipeX=ref(null);
+const data=ref(null), days=ref(30), unit=ref('month'), period=ref(null), selected=ref(0);
 const questionConsent=ref(false), showConsent=ref(false);
 const readySources=computed(()=>caps.value?.sources.filter(s=>s.status==='ready')??[]);
 const visibleSources=computed(()=>caps.value?.sources.filter(s=>s.status!=='empty'||room.settings.sourceIds.includes(s.id))??[]);
@@ -23,7 +23,7 @@ const units=[['week','周'],['month','月'],['year','年']];
 const statsOnly=computed(()=>!room.settings.runner);
 const removing=ref(false);
 const activeItem=computed(()=>data.value?.items?.[selected.value]);
-const activeMirror=computed(()=>Array.isArray(data.value)?data.value[selected.value]:null);
+const activeMirror=computed(()=>room.page==='mirror'&&data.value?.observation?data.value:null);
 const selectedTaste=computed(()=>Array.isArray(data.value)?data.value[selected.value]:null);
 let requestSequence=0;
 let viewStream=null;
@@ -114,10 +114,8 @@ async function removeNote(){
   catch{notice.value='没能删除，请重试。';}
 }
 function shift(delta){
-  if(room.page==='mirror'&&data.value?.length)selected.value=(selected.value+delta+data.value.length)%data.value.length;
   if(room.page==='journey'&&data.value?.items?.length)selected.value=(selected.value+delta+data.value.items.length)%data.value.items.length;
 }
-function swipeEnd(event){if(swipeX.value===null)return;const diff=event.changedTouches[0].clientX-swipeX.value;if(Math.abs(diff)>45)shift(diff<0?1:-1);swipeX.value=null;}
 function setUnit(next){if(unit.value!==next){unit.value=next;period.value=null;}}
 function count(sessions,notes){return [sessions&&sessions+' 段会话',notes&&notes+' 条手记'].filter(Boolean).join('，');}
 watch(()=>room.page,()=>{selected.value=0;showConsent.value=false;removing.value=false;void reload();});
@@ -207,17 +205,14 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         <div v-else-if="data" class="empty"><p>还没有找到你明确提过的要求。</p><p class="muted">在会话或随手记里说过「简单一点」「别太啰嗦」这类话，就会出现在这里。</p></div>
       </template>
       <template v-else-if="room.page==='mirror'">
-        <section class="mirror-body" @touchstart.passive="swipeX=$event.touches[0].clientX" @touchend.passive="swipeEnd" @keydown.left="shift(-1)" @keydown.right="shift(1)">
+        <section class="mirror-body">
           <template v-if="activeMirror">
-            <div aria-live="polite">
-              <div class="stack"><h1 v-for="(x,i) in data" :key="i" :class="{on:selected===i}">{{x.observation}}</h1></div>
-              <div class="stack"><p v-for="(x,i) in data" :key="i" :class="['muted',{on:selected===i}]">{{x.basis}}</p></div>
-            </div>
-            <div class="stack"><button class="mirror-question on" @click="room.ask(activeMirror.question,activeMirror.observation+'。'+activeMirror.basis)">{{activeMirror.question}}</button><span v-for="(x,i) in data" :key="i" class="mirror-question" aria-hidden="true">{{x.question}}</span></div>
+            <h1>{{activeMirror.observation}}</h1>
+            <p class="muted">{{activeMirror.basis}}</p>
+            <button class="mirror-question" @click="room.ask(activeMirror.question,activeMirror.observation+'。'+activeMirror.basis)">{{activeMirror.question}}</button>
           </template>
           <h1 v-else>镜子</h1>
           <p v-if="data&&!activeMirror" class="muted">还没有最近的记录。导入会话，或写几条随手记，再来照一照。</p>
-          <div v-if="data?.length>1" class="dots"><button class="step-by" aria-label="上一条观察" @click="shift(-1)">‹</button><button class="dot" v-for="(x,i) in data" :key="i" :aria-pressed="selected===i" :aria-label="'第 '+(i+1)+' 条观察'" @click="selected=i"></button><button class="step-by" aria-label="下一条观察" @click="shift(1)">›</button></div>
           <picture><source srcset="/lake-night.webp" media="(prefers-color-scheme: dark)"><img src="/lake.webp" alt="" width="1585" height="302" class="lake"></picture>
           <p v-if="activeMirror" class="chart-caption">只数本机的会话和随手记，不推测原因。</p>
         </section>
