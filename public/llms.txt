@@ -18,6 +18,7 @@
 - [品味](https://writetaste.com/taste)：你反复提过的要求，比如“希望读起来更自然”，会归在一起，附上原话和日期。只归拢你自己说过的话，不替你下结论。
 - [镜子](https://writetaste.com/mirror)：只说一条数得出来的观察，写明依据，再问你一个问题。比如“今晚，你想把时间留给谁？”
 - [足迹](https://writetaste.com/journey)：按周、月、年翻看过去的日子，每个圆点是一天或一个月，点开能看到当时说过的话。
+- [初心](https://writetaste.com/why)：为什么做写作品味
 - [使用说明](https://writetaste.com/start)：安装、启动、现在能用什么、常见问题
 - [隐私说明](https://writetaste.com/privacy)：读取什么、保存在哪里、怎样删除
 
