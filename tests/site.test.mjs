@@ -44,8 +44,9 @@ test('every place that names a version points to the current release', () => {
   const { version } = JSON.parse(read('app/package.json'));
   assert(existsSync(file(`public/releases/writetaste-${version}.tgz`)));
   for (const path of ['README.md', 'skills/writetaste-start/SKILL.md', 'public/start.html', 'public/llms.txt', 'public/index.html']) {
-    const found = [...read(path).matchAll(/\d+\.\d+\.\d+-preview\.\d+/g)].map(x => x[0]);
+    const found = [...read(path).matchAll(/(?:writetaste-|"softwareVersion":"|版本：)(\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?)/g)].map(x => x[1]);
     assert(found.length > 0 && found.every(x => x === version), path);
+    assert.doesNotMatch(read(path), /预览版/, path);
   }
 });
 test('the site font contains every character used on the pages', () => {
@@ -107,14 +108,16 @@ test('the site shares the leaf brand and home-screen icon across pages', () => {
     if (indexed.includes(name)) assert.match(html, /og:image:alt" content="[^"]*秋叶[^"]*"/);
   }
 });
-test('the README uses current screenshots and the unversioned data directory', () => {
+test('the README shows every screenshot in light and dark, and the unversioned data directory', () => {
   const readme=read('README.md');
-  for(const path of ['home','attention','journey']){
-    const image='docs/images/writetaste-'+path+'.webp';
-    assert(readme.includes(image));
-    assert.equal(readFileSync(file(image)).subarray(8,12).toString(),'WEBP');
+  const shown=[...readme.matchAll(/docs\/images\/([\w-]+\.webp)/g)].map(x=>x[1]);
+  assert.deepEqual([...shown].sort(),readdirSync(file('docs/images')).sort());
+  for(const name of shown){
+    assert.equal(readFileSync(file('docs/images/'+name)).subarray(8,12).toString(),'WEBP');
+    if(!name.includes('-night'))assert(shown.includes(name.replace('.webp','-night.webp')),name);
   }
-  assert.doesNotMatch(readme,/public\/assets\/app-attention\.webp|仅在 macOS|只在 macOS/);
+  for(const [,path] of readme.matchAll(/(?:\]\(|src="|srcset=")(?!https?:)([^)"#]+)/g))assert(existsSync(file(path)),path);
+  assert.doesNotMatch(readme,/仅在 macOS|只在 macOS/);
   for(const path of ['README.md','app/README.md','public/start.html','public/privacy.html','skills/writetaste-start/SKILL.md']){
     assert(read(path).includes('.writetaste'),path);
     assert.doesNotMatch(read(path),/\.writetaste-v\d+/,path);
