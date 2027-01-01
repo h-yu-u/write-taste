@@ -44,8 +44,9 @@ test('every place that names a version points to the current release', () => {
   const { version } = JSON.parse(read('app/package.json'));
   assert(existsSync(file(`public/releases/writetaste-${version}.tgz`)));
   for (const path of ['README.md', 'skills/writetaste-start/SKILL.md', 'public/start.html', 'public/llms.txt', 'public/index.html']) {
-    const found = [...read(path).matchAll(/\d+\.\d+\.\d+-preview\.\d+/g)].map(x => x[0]);
+    const found = [...read(path).matchAll(/(?:writetaste-|"softwareVersion":"|版本：)(\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?)/g)].map(x => x[1]);
     assert(found.length > 0 && found.every(x => x === version), path);
+    assert.doesNotMatch(read(path), /预览版/, path);
   }
 });
 test('the site font contains every character used on the pages', () => {

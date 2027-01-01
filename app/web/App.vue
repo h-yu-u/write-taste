@@ -149,8 +149,8 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
             <label v-for="s in visibleSources" :key="s.id" class="source"><span><input type="checkbox" v-model="picked" :value="s.id" :disabled="s.status!=='ready'&&!picked.includes(s.id)"> {{s.label}}</span><small>{{s.status==='ready'?s.count:'暂不可读'}}</small></label>
             <p v-if="!visibleSources.length" class="muted">没有找到可读的会话。也可以先从一条随手记开始。</p>
           </fieldset>
-          <div class="row runner"><label for="runner">推理工具</label><Pick id="runner" v-model="runner" :options="runnerOptions" :disabled="importing"/></div>
-          <p v-if="!caps.runners.length" class="muted">当前环境没有通过验证的推理工具。仅统计不会把内容发到云端。</p>
+          <div v-if="caps.runners.length" class="row runner"><label for="runner">推理工具</label><Pick id="runner" v-model="runner" :options="runnerOptions" :disabled="importing"/></div>
+          <p v-else class="muted">只在本机统计，不会把内容发到云端。</p>
           <label v-if="runner" class="approval"><input type="checkbox" v-model="consent"> 我知道使用所选工具分析时，脱敏片段可能被发到云端并消耗额度。</label>
           <label v-if="removed" class="approval"><input type="checkbox" v-model="removal"> 清除取消选择的来源及其关联分析。本机原会话与手记不会删除。</label>
           <div class="row footer-actions"><small class="muted">已选 {{picked.length}} 个 · {{visibleSources.filter(s=>picked.includes(s.id)).reduce((n,s)=>n+(s.count||0),0)}} 个会话文件</small>
@@ -167,7 +167,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <p v-if="room.asked&&room.mode==='note'" class="asked"><span>{{room.asked}}</span><button class="quiet" aria-label="不回答这个问题" @click="room.asked=''">×</button></p>
           <form class="editor" @submit.prevent="submit">
             <textarea v-model="room.draft" :placeholder="room.mode==='note'?'写下此刻脑海里的任何东西……':'你想问过去的自己什么？'" :aria-label="room.mode==='note'?'随手记':'聊一聊'" :maxlength="room.mode==='note'?5800:1200" @keydown.ctrl.enter.prevent="submit"></textarea>
-            <div class="editor-bar"><div class="switch" aria-label="写作方式"><button type="button" :aria-pressed="room.mode==='note'" @click="room.setMode('note')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16ZM12 5.5 14.5 8"/></svg>随手记</button><button type="button" :aria-pressed="room.mode==='chat'" @click="room.setMode('chat')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.4L4 16.500l.9-3C3.7 12.5 3 11.1 3 9.500c0-3.4 3-6 7-6ZM7 9.500h0M10 9.500h0M13 9.500h0"/></svg>聊一聊</button></div><button type="submit" class="send" :disabled="!room.draft.trim()||writing" aria-label="提交"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M5 9l5-5 5 5"/></svg></button></div>
+            <div class="editor-bar"><div class="switch" aria-label="写作方式"><button type="button" :aria-pressed="room.mode==='note'" @click="room.setMode('note')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16ZM12 5.5 14.5 8"/></svg>随手记</button><button v-if="!statsOnly" type="button" :aria-pressed="room.mode==='chat'" @click="room.setMode('chat')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.4L4 16.500l.9-3C3.7 12.5 3 11.1 3 9.500c0-3.4 3-6 7-6ZM7 9.500h0M10 9.500h0M13 9.500h0"/></svg>聊一聊</button></div><button type="submit" class="send" :disabled="!room.draft.trim()||writing" aria-label="提交"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M5 9l5-5 5 5"/></svg></button></div>
           </form>
           <p v-if="room.context&&room.mode==='chat'" class="muted">带入观察：{{room.context}}</p>
           <p v-if="room.mode==='chat'&&showConsent" class="notice">相关脱敏片段可能经所选工具发往云端。<button class="quiet" @click="questionConsent=true;submit()">确认发送</button></p>

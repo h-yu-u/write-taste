@@ -34,7 +34,7 @@
 需要 [Node.js](https://nodejs.org/) 24 或更新版本。在终端运行：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz start --open
 ```
 
 浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入，也可以直接写随手记。
@@ -62,7 +62,7 @@ npx skills add https://writetaste.com -g
 页面闲置 15 分钟后，服务会自己停止。也可以手动停止：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz stop
+npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz stop
 ```
 
 停止后删除 `~/.writetaste/`，导入的副本和随手记就都清除了。原始会话不受影响。
@@ -124,7 +124,7 @@ npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz stop
 
 ## 目前的边界
 
-写作品味还是预览版，有些事做不到，或者做得还不够好：
+有些事它现在做不到，或者做得还不够好：
 
 - **注意力只按来源分色**，还不能按主题看，也就还回答不了“时间花在了哪件事上”。
 - **会话数不是时长**，一段会话无论长短都算一次。
@@ -157,4 +157,4 @@ node bin/writetaste.mjs start --open
 
 ## 许可
 
-代码使用 [MIT](LICENSE) 许可，思源宋体使用 [SIL OFL 1.1](public/fonts/OFL.txt) 许可。
+[MIT](LICENSE)

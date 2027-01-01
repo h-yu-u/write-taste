@@ -5,7 +5,7 @@
 - 现在能用：导入本机的 Claude Code 和 Codex 会话、按来源查看近 7／30／90 天每天的会话数量、按周／月／年回看足迹、看最近一个月的一条观察、归拢自己明确提过的要求、写随手记。
 - 还没有开放：按主题归类、由 AI 提炼偏好和经历、聊一聊。
 - 要求：macOS（Linux 仅通过自动测试，Windows 没有测试），Node.js 24 或更新版本。
-- 版本：2.0.0-preview.12（预览版）
+- 版本：1.0.0
 - 以前的“去 AI 味”查证页面和改稿 Skills 已经下线，不再代表这个项目。
 
 ## 页面
@@ -25,7 +25,7 @@
 ## 安装
 
 - 安装启动 Skill：`npx skills add https://writetaste.com -g`
-- 直接启动：`npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz start --open`
+- 直接启动：`npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz start --open`
 
 ## 源代码
 
