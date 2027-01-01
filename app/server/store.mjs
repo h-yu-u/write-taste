@@ -24,6 +24,8 @@ export function openStore(dir) {
     CREATE TABLE analyses(session TEXT NOT NULL, revision TEXT NOT NULL, source TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(source,session));
     PRAGMA user_version=1;
     COMMIT;`);
+  // 镜子里哪类观察哪天看过，不含会话内容。不改版本号，旧版本仍能打开同一份数据。
+  db.exec('CREATE TABLE IF NOT EXISTS seen(key TEXT PRIMARY KEY, day TEXT NOT NULL)');
   const q = (sql,...args)=>db.prepare(sql).all(...args);
   const row = (sql,...args)=>db.prepare(sql).get(...args);
   const run = (sql,...args)=>db.prepare(sql).run(...args);

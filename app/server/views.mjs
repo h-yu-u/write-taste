@@ -108,52 +108,80 @@ export function taste(store,tz='UTC'){
   return [...known,...own].slice(0,5);
 }
 const plain=(text,n)=>{const all=[...text.replace(/\s+/g,' ').trim()];return all.length>n?all.slice(0,n).join('')+'……':all.join('');};
-// 只说数得出来的事：每条都带依据，不推测原因。标题要短到手机上一行放得下，时间范围和原话写在依据里。分析得到的主题变化排在最前。
-export function mirror(store,tz,now=Date.now()){
-  const {fmt,dates}=windowDays(28,tz,now), hour=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
-  const side=at=>{const day=fmt.format(at);return day<dates[0]||day>dates.at(-1)?-1:day<dates[14]?0:1;};
-  const since=now-30*DAY, wins=[[],[]], topics=[[],[]], out=[];
+// 只说数得出来的事：每条都带依据，不推测原因。标题要短到手机上一行放得下，时间范围和原话写在依据里。
+// 按先后排好所有说得出的观察，最该看见的在前；打开镜子时由 mirror 从里面挑一条。
+export function observations(store,tz,now=Date.now()){
+  const {fmt,dates}=windowDays(30,tz,now), clock=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const inside=at=>{const day=fmt.format(at);return day>=dates[0]&&day<=dates.at(-1);};
+  const since=now-32*DAY, halves=[[],[]], topics=[[],[]], recent=[], out=[];
   const topicOf=new Map(solved(store).flatMap(row=>{const topic=row.items.find(x=>x.kind==='topic');return topic?[[identifier(row.source,row.session),topic.label]]:[];}));
   for(const row of store.q('SELECT source,session,MIN(at) AS at,COUNT(DISTINCT event) AS size FROM files JOIN events ON file=key GROUP BY source,session HAVING MIN(at)>=?',since)){
-    const i=side(row.at);if(i<0)continue;
-    wins[i].push(row);const topic=topicOf.get(identifier(row.source,row.session));if(topic)topics[i].push(topic);
+    if(!inside(row.at))continue;
+    const i=fmt.format(row.at)<dates[15]?0:1;
+    recent.push(row);halves[i].push(row);const topic=topicOf.get(identifier(row.source,row.session));if(topic)topics[i].push(topic);
   }
-  const [before,recent]=wins, days=new Set(recent.map(s=>fmt.format(s.at)));
+  const said=store.q('SELECT DISTINCT source,session,event,at,body FROM files JOIN events ON file=key WHERE at>=?',since).filter(e=>inside(e.at));
+
+  // 看每句话的时间，不看会话从几点开始：晚上十点聊到凌晨两点也算。凌晨的话归到前一晚。
+  const nights=new Map();
+  for(const {at} of said){
+    const [h,m]=clock.format(at).split(':').map(Number);if(h>=5&&h<23)continue;
+    const night=h<5?dayString(Date.parse(fmt.format(at))-DAY):fmt.format(at), late=(h+1)%24*60+m;
+    if(night>=dates[0]&&!(nights.get(night)?.late>=late))nights.set(night,{late,day:fmt.format(at),time:(h<5?'凌晨 ':'晚上 ')+h+':'+String(m).padStart(2,'0')});
+  }
+  if(nights.size>=2){
+    const last=[...nights.values()].reduce((a,b)=>b.late>a.late?b:a);
+    out.push({key:'night',observation:'你有 '+nights.size+' 晚聊到了深夜',basis:'最近 30 天，晚上 11 点后还在聊。最晚一次是 '+monthDay(last.day)+last.time+'。',question:'今晚，你想把时间留给谁？'});
+  }
+
   if(topics.every(w=>w.length>=3))out.push(...[...new Set(topics.flat())].map(label=>{
     const [a,b]=topics.map(win=>win.filter(x=>x===label).length);
     return {label,a,b,delta:b/topics[1].length-a/topics[0].length};
   }).filter(x=>Math.abs(x.delta)>=.15).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)||y.delta-x.delta).slice(0,3).map(x=>({
-    observation:'你'+(x.delta>0?'更常':'较少')+'聊到「'+x.label+'」',
-    basis:'已归类的会话里，前一个两周 '+x.a+' / '+topics[0].length+' 段，最近两周 '+x.b+' / '+topics[1].length+' 段。',
+    key:'topic',observation:'你'+(x.delta>0?'更常':'较少')+'聊到「'+x.label+'」',
+    basis:'已归类的会话里，前 15 天 '+x.a+' / '+topics[0].length+' 段，最近 15 天 '+x.b+' / '+topics[1].length+' 段。',
     question:'最近，「'+x.label+'」对你有什么变化？'})));
 
-  const hurry=store.q('SELECT DISTINCT source,session,event,at,body FROM files JOIN events ON file=key WHERE at>=?',since)
-    .filter(e=>side(e.at)===1&&/更快|快一点|快点|尽快|赶快|赶紧/.test(e.body)).length;
-  if(hurry>=2)out.push({observation:'你 '+hurry+' 次提到「快一点」',basis:'最近两周，也算上「更快」「尽快」「赶紧」。',question:'省下来的时间，你想怎么过？'});
+  const hurry=said.filter(e=>/更快|快一点|快点|尽快|赶快|赶紧/.test(e.body)).length;
+  if(hurry>=2)out.push({key:'hurry',observation:'你 '+hurry+' 次提到「快一点」',basis:'最近 30 天，也算上「更快」「尽快」「赶紧」。',question:'省下来的时间，你想怎么过？'});
 
-  const notes=store.q('SELECT at,body FROM notes WHERE at<? ORDER BY at DESC',now-DAY), note=notes.find(n=>n.at<now-7*DAY)??notes[0];
+  const notes=store.q('SELECT id,at,body FROM notes WHERE at<? ORDER BY at DESC',now-DAY), note=notes.find(n=>n.at<now-7*DAY)??notes[0];
   // 回答问题写下的手记，第一行是带「」的问题，这里只引用回答。
-  const said=note&&plain(note.body.replace(/^「[^」\n]*」\n/,''),40);
-  if(said)out.push({observation:monthDay(fmt.format(note.at))+'，你写下这句话',basis:'随手记：「'+said+'」',question:'现在再看，你还这么想吗？'});
+  const wrote=note&&plain(note.body.replace(/^「[^」\n]*」\n/,''),40);
+  if(wrote)out.push({key:'note|'+note.id,observation:monthDay(fmt.format(note.at))+'，你写下这句话',basis:'随手记：「'+wrote+'」',question:'现在再看，你还这么想吗？'});
 
-  const night=recent.filter(s=>{const h=Number(hour.format(s.at));return h>=23||h<5;}).length;
-  if(night>=2)out.push({observation:'有 '+night+' 段聊天从深夜开始',basis:'最近两周，晚上 11 点到早上 5 点之间开始的。',question:'那些晚上，是什么让你还没休息？'});
+  // 记录不满一个月时，从有记录那天算起，不把更早的日子说成没聊天。
+  const first=store.row('SELECT MIN(at) AS at FROM events')?.at, begin=first?fmt.format(first):null, days=new Set(said.map(e=>fmt.format(e.at)));
+  const span=begin?dates.filter(day=>day>=begin).length:0, off=span-days.size;
+  if(days.size>=3&&off>=3)out.push({key:'off',observation:'你有 '+off+' 天没和 AI 聊天',basis:(span<30?'从 '+monthDay(begin)+'有记录算起':'最近 30 天')+'，只看已导入的来源。',question:'那几天，你过得怎么样？'});
 
-  const counts='最近两周 '+recent.length+' 段会话，前一个两周 '+before.length+' 段。';
-  if(before.length>=3&&Math.abs(recent.length-before.length)/Math.max(recent.length,before.length)>=.3)
-    out.push(recent.length>before.length?{observation:'你和 AI 聊得比之前多了',basis:counts,question:'多出来的这些，是你真正想聊的吗？'}:
-      {observation:'你和 AI 聊得比之前少了',basis:counts,question:'空出来的时间，去了哪里？'});
-  else if(recent.length)out.push({observation:'你和 AI 聊了 '+recent.length+' 段',basis:before.length?counts:'最近两周，按会话开始的日期计算。',question:'其中哪一段，你现在还记得？'});
+  const weekend=recent.filter(s=>[0,6].includes(new Date(fmt.format(s.at)).getUTCDay())).length;
+  if(weekend>=2)out.push({key:'weekend',observation:'周末，你也聊了 '+weekend+' 段',basis:'最近 30 天，周六和周日开始的会话。',question:'周末的时间，你想留给什么？'});
+
+  const [before,after]=halves.map(x=>x.length), counts='最近 15 天 '+after+' 段会话，前 15 天 '+before+' 段。';
+  if(before>=3&&Math.abs(after-before)/Math.max(after,before)>=.3)
+    out.push(after>before?{key:'pace',observation:'你和 AI 聊得比之前多了',basis:counts,question:'多出来的这些，是你真正想聊的吗？'}:
+      {key:'pace',observation:'你和 AI 聊得比之前少了',basis:counts,question:'空出来的时间，去了哪里？'});
 
   const longest=recent.reduce((a,b)=>!a||b.size>a.size?b:a,null);
   if(longest?.size>=5){
     const line=opening(store,[longest]);
-    out.push({observation:'最长的一段，你说了 '+longest.size+' 次话',basis:'最近两周说得最多的一段'+(line?'，你说：「'+plain(line,26)+'」':'，按你发出的消息数计算。'),question:'那件事，后来怎么样了？'});
+    out.push({key:'longest',observation:'最长的一段，你说了 '+longest.size+' 次话',basis:'最近 30 天说得最多的一段'+(line?'，你说：「'+plain(line,26)+'」':'，按你发出的消息数计算。'),question:'那件事，后来怎么样了？'});
   }
-  const weekend=recent.filter(s=>[0,6].includes(new Date(fmt.format(s.at)).getUTCDay())).length;
-  if(weekend>=2)out.push({observation:'周末，你也聊了 '+weekend+' 段',basis:'最近两周，周六和周日开始的会话。',question:'周末的时间，你想留给什么？'});
-  if(days.size>=3&&14-days.size>=3)out.push({observation:'有 '+(14-days.size)+' 天没和 AI 聊天',basis:'最近两周，只看已导入的来源。',question:'那几天，你过得怎么样？'});
-  return out.slice(0,6);
+  if(recent.length)out.push({key:'count',observation:'你和 AI 聊了 '+recent.length+' 段',basis:'最近 30 天，按会话开始的日期计算。',question:'其中哪一段，你现在还记得？'});
+  return out;
+}
+// 打开只给一条。同一天里不换；看过的一周内不再出现，都看过了就给最久没见的那条。
+export function mirror(store,tz,now=Date.now()){
+  const list=observations(store,tz,now), today=dateFmt(tz).format(now);
+  if(!list.length)return {};
+  return store.tx(()=>{
+    store.run('DELETE FROM seen WHERE day<=?',dayString(Date.parse(today)-7*DAY));
+    const seen=new Map(store.q('SELECT key,day FROM seen').map(x=>[x.key,x.day])), shown=x=>seen.get(x.key)??'';
+    const {key,...item}=list.find(x=>shown(x)===today)??list.reduce((a,b)=>shown(b)<shown(a)?b:a);
+    store.run('INSERT OR REPLACE INTO seen VALUES(?,?)',key,today);
+    return item;
+  });
 }
 const weekdays='日一二三四五六';
 const monthDay=day=>Number(day.slice(5,7))+' 月 '+Number(day.slice(8,10))+' 日';

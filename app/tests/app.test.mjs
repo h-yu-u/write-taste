@@ -7,7 +7,7 @@ import { createApp } from '../server/http.mjs';
 import { makeSources,clean,parseFile,inspectSources } from '../server/sources.mjs';
 import { validateAnalysis,validateAnswer,batchesFor } from '../server/reflection.mjs';
 import { smooth,layout } from '../web/river.js';
-import { mirror,taste,journey,attention } from '../server/views.mjs';
+import { mirror,observations,taste,journey,attention } from '../server/views.mjs';
 import { wishesIn } from '../server/wishes.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
 
@@ -159,7 +159,7 @@ test('没有分析时，品味用原话说明依据；分析得到的偏好排�
 test('没有分析时，镜子只说数得出来的事，并写明依据',async t=>{
   const base=await realpath(await mkdtemp(join(tmpdir(),'wt-mirror-'))),svc=createApp({sources:[],dir:join(base,'db'),dist:'dist'}),st=svc.st;
   t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
-  const now=Date.parse('2026-12-27T12:00:00Z'),see=()=>mirror(st,'Asia/Shanghai',now);
+  const now=Date.parse('2026-12-27T12:00:00Z'),see=()=>observations(st,'Asia/Shanghai',now);
   assert.deepEqual(see(),[]);
   const session=(id,at,...bodies)=>{
     st.run('INSERT INTO files VALUES(?,?,?,?)',id,'claude','x',id);
@@ -176,17 +176,53 @@ test('没有分析时，镜子只说数得出来的事，并写明依据',async 
   st.run('INSERT INTO notes VALUES(?,?,?)','n1',Date.parse('2026-12-10T03:00:00Z'),'「今天，哪一刻让你觉得自在？」\n走路回家的时候。');
   const seen=see();
   assert.deepEqual(seen.map(x=>x.observation),[
-    '你 2 次提到「快一点」','12 月 10 日，你写下这句话','有 2 段聊天从深夜开始',
-    '你和 AI 聊得比之前少了','最长的一段，你说了 5 次话','有 11 天没和 AI 聊天']);
-  assert.equal(seen[1].basis,'随手记：「走路回家的时候。」');
-  assert.equal(seen[3].basis,'最近两周 3 段会话，前一个两周 7 段。');
-  assert(seen.every(x=>x.question&&/最近两周|随手记/.test(x.basis)),'标题不写时间范围，依据里要写');
+    '你有 2 晚聊到了深夜','你 2 次提到「快一点」','12 月 10 日，你写下这句话','你有 20 天没和 AI 聊天','周末，你也聊了 2 段',
+    '你和 AI 聊得比之前少了','最长的一段，你说了 5 次话','你和 AI 聊了 10 段']);
+  assert.equal(seen[0].basis,'最近 30 天，晚上 11 点后还在聊。最晚一次是 12 月 24 日凌晨 1:00。');
+  assert.equal(seen[2].basis,'随手记：「走路回家的时候。」');
+  assert.equal(seen[5].basis,'最近 15 天 3 段会话，前 15 天 7 段。');
+  assert(seen.every(x=>x.question&&/最近 (30|15) 天|随手记/.test(x.basis)),'标题不写时间范围，依据里要写');
   const topic=(id,label)=>st.run('INSERT INTO analyses VALUES(?,?,?,?)',id,'r','claude',JSON.stringify([{kind:'topic',label}]));
   for(const day of [4,5])topic('p'+day,'研发');
   for(const id of ['a','b','c'])topic(id,'生活');
-  assert(!see()[0].observation.includes('聊到'),'每边不到 3 段时不说主题变化');
+  assert(!see().some(x=>x.key==='topic'),'每边不到 3 段时不说主题变化');
   topic('p6','研发');
-  assert.match(see()[0].observation,/更常聊到「生活」/);assert.equal(see()[0].basis,'已归类的会话里，前一个两周 0 / 3 段，最近两周 3 / 3 段。');
+  const [moved]=see().filter(x=>x.key==='topic');
+  assert.match(moved.observation,/更常聊到「生活」/);assert.equal(moved.basis,'已归类的会话里，前 15 天 0 / 3 段，最近 15 天 3 / 3 段。');
+});
+
+test('镜子认得出从晚上十点聊到凌晨两点的日子，每天只给一条，一周内不重复',async t=>{
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-night-'))),svc=createApp({sources:[],dir:join(base,'db'),dist:'dist'}),st=svc.st;
+  t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
+  const tz='Asia/Shanghai',now=Date.parse('2026-12-27T20:00:00+08:00'),open=(after=0)=>mirror(st,tz,now+after*86400000).observation;
+  assert.deepEqual(mirror(st,tz,now),{});
+  const session=(id,...times)=>{
+    st.run('INSERT INTO files VALUES(?,?,?,?)',id,'claude','x',id);
+    times.forEach((at,i)=>st.run('INSERT INTO events VALUES(?,?,?,?,?,?)',id,id+i,null,Date.parse(at+':00+08:00'),'继续',id+i));
+  };
+  session('a','2026-12-20T22:00','2026-12-20T23:30','2026-12-21T02:05');
+  session('b','2026-12-22T22:59','2026-12-23T05:00');
+  assert(!observations(st,tz,now).some(x=>x.key==='night'),'同一晚只算一次，22:59 和 5:00 不算深夜');
+  session('c','2026-12-24T21:00','2026-12-25T00:10');
+  // 一个月以前的深夜不算，窗口第一天凌晨的话属于前一晚。
+  session('old','2026-11-20T23:30');session('edge','2026-11-28T01:00');
+  const [night]=observations(st,tz,now);
+  assert.equal(night.observation,'你有 2 晚聊到了深夜');assert.match(night.basis,/最晚一次是 12 月 21 日凌晨 2:05。/);
+  assert.equal(open(),night.observation);assert.equal(open(),night.observation,'同一天再打开还是这条');
+  // 第二、三天各换一条，都说完了再轮到最久没见的。
+  const next=[open(1),open(2)];assert.equal(new Set([night.observation,...next]).size,3);
+  assert.equal(open(7),night.observation,'一周后可以再出现');
+  st.run('DELETE FROM files WHERE key<>?','c');st.run('DELETE FROM seen');
+  assert.equal(open(),open(1),'只有一条可说时，仍然给这一条');
+});
+
+test('记录不满一个月时，不把更早的日子算成没聊天',async t=>{
+  const base=await realpath(await mkdtemp(join(tmpdir(),'wt-off-'))),svc=createApp({sources:[],dir:join(base,'db'),dist:'dist'}),st=svc.st;
+  t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
+  st.run('INSERT INTO files VALUES(?,?,?,?)','a','claude','x','a');
+  for(const day of [18,20,22])st.run('INSERT INTO events VALUES(?,?,?,?,?,?)','a','e'+day,null,Date.parse('2026-12-'+day+'T04:00:00Z'),'继续','e'+day);
+  const off=observations(st,'UTC',Date.parse('2026-12-27T12:00:00Z')).find(x=>x.key==='off');
+  assert.deepEqual([off.observation,off.basis],['你有 7 天没和 AI 聊天','从 12 月 18 日有记录算起，只看已导入的来源。']);
 });
 
 test('注意力说出主题变化并标到真实日期；颜色不随范围和排名改变；样本不足不下结论',()=>{

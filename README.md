@@ -28,7 +28,7 @@ npx skills add https://writetaste.com -g
 或者直接在终端启动：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.11.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz start --open
 ```
 
 默认数据保存在本机的 `~/.writetaste/`。详细步骤见[使用说明](https://writetaste.com/start)。
@@ -44,7 +44,7 @@ npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.11.tgz start 
 - **此刻**：写随手记，只存在本机，也可以删除。
 - **注意力**：看近 7、30 或 90 天每天聊了多少段，不把会话数当成时长。
 - **品味**：看自己明确提过的要求，附原话和日期。
-- **镜子**：从近两周的记录看一条变化，再用随手记回答一个问题。
+- **镜子**：打开只见最近一个月的一条观察，再用随手记回答一个问题。
 - **足迹**：按周、月或年回看曾经聊过、写过什么。
 
 ## 仓库里有什么
