@@ -86,8 +86,8 @@ h1,h2,h3{margin:0;font-weight:700}
   .sample{margin-top:6px}
   .continue-link{justify-self:start}
 }
-/* 换页：顶栏留在原处，下划线滑到新标签，其余淡出再淡入。浏览器不支持时照旧直接打开。 */
-@view-transition{navigation:auto}
+/* 换页：顶栏留在原处，下划线滑到新标签，其余淡出再淡入。浏览器不支持时照旧直接打开。
+   开关 @view-transition 写在每页的 <head> 里：放在这个文件里，浏览器常常来不及读到，就取消了过渡。 */
 .top{view-transition-name:top}
 .tabs [aria-current]::after{view-transition-name:mark}
 ::view-transition{background:var(--paper)}
@@ -102,7 +102,7 @@ h1,h2,h3{margin:0;font-weight:700}
 .sample,.continue-link,.foot{transition:opacity .32s ease-out}
 .waiting :is(#demo,.sample,.continue-link,.foot){opacity:0;transition:none}
 .swapped{animation:enter .3s ease-out}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #demo{grid-column:1/-1;display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 /* 比设计稿更扁的窗口：画面按高度缩放，不裁掉松树。 */
 @media(min-aspect-ratio:19/10){.lake{background-size:auto 112%;mask-image:linear-gradient(transparent,#000 12%)}}
