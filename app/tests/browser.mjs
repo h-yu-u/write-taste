@@ -29,6 +29,15 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
     await page.getByRole('heading',{name:heading,exact:true}).waitFor({timeout:3000});
   }
   await page.goBack();await page.getByRole('heading',{name:'镜子',exact:true}).waitFor({timeout:3000});
+  // 连着点几个标签，最后停在最后点的那一页，只留一页。
+  for(const tab of ['注意力','品味','足迹'])await page.getByRole('link',{name:tab,exact:true}).click();
+  await page.getByRole('heading',{name:'我的足迹',exact:true}).waitFor({timeout:3000});
+  await page.waitForTimeout(700);assert.deepEqual(await page.locator('main').evaluateAll(all=>all.map(m=>m.className)),['screen journey']);
+  // 数据来得慢时，先换过去，不让人干等。
+  await page.route('**/api/v1/attention*',async route=>{await new Promise(r=>setTimeout(r,1200));await route.continue();});
+  await page.getByRole('link',{name:'注意力',exact:true}).click();
+  await page.getByText('正在整理会话数量……').waitFor({timeout:900});await page.getByText('这段时间还没有可统计的会话。').waitFor({timeout:3000});
+  await page.unroute('**/api/v1/attention*');
   await page.reload();await page.getByRole('heading',{name:'导入会话'}).waitFor();
   await page.getByRole('button',{name:'导入所选'}).click();
   await page.getByRole('heading',{name:'最近，你有好好关注自己吗？'}).waitFor();
@@ -43,7 +52,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByText(/记录了 5 段会话/).waitFor();
   const chart=page.getByRole('slider',{name:'按日期展示会话数量'});
   await chart.focus();await page.keyboard.press('End');await page.locator('.chart-tip').getByText(/\d 段/).first().waitFor();
-  assert.equal(await chart.locator('canvas').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v>0);}),true);
+  assert.equal(await chart.locator('canvas:not(.former)').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v>0);}),true);
   await page.keyboard.press('Escape');assert.equal(await page.locator('.chart-tip').count(),0);
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:820});
@@ -59,7 +68,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('link',{name:'品味',exact:true}).click();await page.getByRole('heading',{name:'灵活',exact:true}).waitFor();
   await page.locator('blockquote').getByText('关于产品设计，我希望让用户自己选择推理工具').waitFor();
   await page.getByRole('link',{name:'镜子',exact:true}).click();
-  await page.locator('.mirror-question').waitFor();assert.equal(await page.locator('.mirror-body h1').count(),1);
+  await page.locator('.mirror-body .mirror-question').waitFor();assert.equal(await page.locator('.mirror-body h1').count(),1);
   const seen=await page.locator('.mirror-body h1').textContent();
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:820});
@@ -67,9 +76,9 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   }
   await page.getByRole('link',{name:'足迹',exact:true}).click();await page.getByRole('link',{name:'镜子',exact:true}).click();
-  await page.locator('.mirror-question').waitFor();assert.equal(await page.locator('.mirror-body h1').textContent(),seen,'同一天再打开还是同一条');
-  const question=await page.locator('.mirror-question').textContent();
-  await page.locator('.mirror-question').click();await page.locator('.asked').getByText(question).waitFor();
+  await page.locator('.mirror-body .mirror-question').waitFor();assert.equal(await page.locator('.mirror-body h1').textContent(),seen,'同一天再打开还是同一条');
+  const question=await page.locator('.mirror-body .mirror-question').textContent();
+  await page.locator('.mirror-body .mirror-question').click();await page.locator('.asked').getByText(question).waitFor();
   await page.getByRole('textbox',{name:'随手记'}).fill('想把日子过得更简单。');await page.getByRole('button',{name:'提交'}).click();
   await page.getByText('已保存在本机。').waitFor();assert.equal(await page.locator('.note span').textContent(),'「'+question+'」\n想把日子过得更简单。');
   await page.getByRole('link',{name:'品味',exact:true}).click();await page.getByRole('button',{name:'简单',exact:true}).click();

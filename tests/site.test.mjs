@@ -141,3 +141,15 @@ test('see.js only takes over links to pages that have the demo window', () => {
     }
   }
 });
+
+test('hovered links are prepared in advance, and motion can be turned off', () => {
+  const demos = ['/now', '/attention', '/taste', '/mirror', '/journey'];
+  for (const name of ['index', 'why', 'start', 'privacy', ...demos.map(x => x.slice(1))]) {
+    const html = read(`public/${name}.html`);
+    const urls = JSON.parse(html.match(/<script type="speculationrules">(.+?)<\/script>/)[1]).prerender[0].where.href_matches;
+    for (const url of urls) assert(existsSync(new URL(`../public/${url === '/' ? 'index' : url.slice(1)}.html`, import.meta.url)), url);
+    // 五个产品页之间不重新打开页面，不用提前准备。
+    assert.equal(urls.some(url => demos.includes(url)), !html.includes('id="demo"'), name);
+  }
+  for (const path of ['public/site.css', 'app/web/style.css']) assert.match(read(path), /@media\(prefers-reduced-motion:reduce\)\{[^@]*(?:@view-transition\{navigation:none\})?\*,\*::before,\*::after\{animation:none!important;transition:none!important\}/, path);
+});

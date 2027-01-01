@@ -4,8 +4,12 @@ import { api, monitor, useRoom, pages, tz } from './state.js';
 import Art from './Art.vue';
 import Pick from './Pick.vue';
 import River from './River.vue';
+import { slide } from './slide.js';
 
 const room=useRoom();
+// room.page 是要去的页面，view 是正显示的页面：数据到了才换，中间不露空白。
+const view=ref(''), nav=ref(null), turned=ref(false);
+const stage=computed(()=>room.locked||room.problem?'locked':room.ready&&view.value||'boot');
 const caps=ref(null), picked=ref([]), runner=ref(''), consent=ref(false), removal=ref(false);
 const task=ref(null), importing=ref(false), writing=ref(false), notice=ref(''), readerror=ref(false);
 const data=ref(null), days=ref(30), unit=ref('month'), period=ref(null), selected=ref(0);
@@ -23,16 +27,21 @@ const units=[['week','周'],['month','月'],['year','年']];
 const statsOnly=computed(()=>!room.settings.runner);
 const removing=ref(false);
 const activeItem=computed(()=>data.value?.items?.[selected.value]);
-const activeMirror=computed(()=>room.page==='mirror'&&data.value?.observation?data.value:null);
+const activeMirror=computed(()=>view.value==='mirror'&&data.value?.observation?data.value:null);
 const selectedTaste=computed(()=>Array.isArray(data.value)?data.value[selected.value]:null);
 let requestSequence=0;
-let viewStream=null;
+let viewStream=null, arrival='';
 
 async function reload(init=true){
   const seq=++requestSequence;
   const page=room.page;
-  if(init){data.value=null;notice.value='';}
-  readerror.value=false;
+  const enter=next=>{
+    if(view.value!==page){turned.value=view.value!=='';view.value=page;selected.value=0;showConsent.value=false;removing.value=false;notice.value=arrival;arrival='';}
+    else if(init)notice.value='';
+    data.value=next;readerror.value=false;
+  };
+  // 等得太久就先换过去，让人看见有反应。
+  const late=init&&view.value!==page?setTimeout(()=>{if(seq===requestSequence)enter(null);},250):0;
   try{
     if(page==='settings'){
       const r=await api('capabilities');
@@ -45,12 +54,14 @@ async function reload(init=true){
         consent.value=false;removal.value=false;
         if(r.job&&!importing.value)void trackImport(r.job.id,false);
       }
+      enter(null);
       return;
     }
     const query='?tz='+tz+(page==='attention'?'&days='+days.value:page==='journey'?'&unit='+unit.value+(period.value?'&key='+period.value:''):'');
     const r=await api(page+query);
-    if(seq===requestSequence){data.value=r;if(page==='journey')selected.value=Math.max(0,r.items.length-1);}
-  }catch(e){if(seq===requestSequence){if(e.message==='locked')room.locked=true;else readerror.value=true;}}
+    if(seq===requestSequence){enter(r);if(page==='journey')selected.value=Math.max(0,r.items.length-1);}
+  }catch(e){if(seq===requestSequence){if(e.message==='locked')room.locked=true;else{enter(null);readerror.value=true;}}}
+  finally{clearTimeout(late);}
 }
 function toggleAll(event){
   const ids=readySources.value.map(r=>r.id), other=picked.value.filter(id=>!ids.includes(id));
@@ -62,7 +73,10 @@ async function trackImport(id,go){
     const result=await monitor(id,j=>{task.value=j},s=>viewStream=s);
     if(['done','partial'].includes(result.status)){
       const r=await api('capabilities');room.settings=r.settings;
-      if(go){const added=result.result?.added??0;room.change('now');setTimeout(()=>{notice.value=(added?'新导入 '+added+' 段会话，可以到注意力看看。':'没有新的会话。')+(result.status==='partial'?'部分记录暂不能读取，可到设置重试。':'');},0);}
+      if(go){
+        const added=result.result?.added??0, text=(added?'新导入 '+added+' 段会话，可以到注意力看看。':'没有新的会话。')+(result.status==='partial'?'部分记录暂不能读取，可到设置重试。':'');
+        if(room.page==='now')notice.value=text;else{arrival=text;room.change('now');}
+      }
     }else notice.value=result.status==='cancelled'?'已取消导入；已保存的批次保留。':'导入未完成，可以重新扫描再试。';
   }catch{notice.value='进度已断开，请重新打开设置查看。';}
   finally{importing.value=false;viewStream=null;}
@@ -118,7 +132,8 @@ function shift(delta){
 }
 function setUnit(next){if(unit.value!==next){unit.value=next;period.value=null;}}
 function count(sessions,notes){return [sessions&&sessions+' 段会话',notes&&notes+' 条手记'].filter(Boolean).join('，');}
-watch(()=>room.page,()=>{selected.value=0;showConsent.value=false;removing.value=false;void reload();});
+const tab=id=>nav.value?.children[pages.findIndex(([page])=>page===id)];
+watch(()=>room.page,(to,from)=>{void reload();slide(tab(from),tab(to));},{flush:'post'});
 watch(days,()=>void reload(false));
 watch([unit,period],()=>void reload(false));
 onMounted(async()=>{window.addEventListener('popstate',room.applyPath);await room.boot();if(!room.locked&&!room.problem)void reload();});
@@ -126,21 +141,21 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
 </script>
 
 <template>
-  <div class="app-shell">
+  <div :class="['app-shell',{turned}]">
     <p v-if="room.demo" class="demo">演示：会话是虚构的，主题是模拟结果，不是你的记录，也不是真实 AI 分析。</p>
     <header class="top">
       <a class="wordmark" href="/now" @click.prevent="room.change('now')"><picture><source srcset="/logo-night.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" width="2160" height="385" alt="WriteTaste"></picture></a>
-      <nav aria-label="主要页面"><a v-for="[id,label] in pages" :key="id" :href="'/'+id" :aria-current="room.page===id?'page':undefined" @click.prevent="room.change(id)">{{label}}</a></nav>
+      <nav ref="nav" aria-label="主要页面"><a v-for="[id,label] in pages" :key="id" :href="'/'+id" :aria-current="room.page===id?'page':undefined" @click.prevent="room.change(id)">{{label}}</a></nav>
       <a class="gear" href="/settings" aria-label="设置" :aria-current="room.page==='settings'?'page':undefined" @click.prevent="room.change('settings')"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.9l2 1.7-1.7 3-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-3 2-1.7v-1.9l-2-1.7 1.7-3 2.5.9 1.6-.9z" transform="translate(0 .7)"/><circle cx="12" cy="12" r="3"/></svg></a>
     </header>
-    <main :class="['screen',room.page]">
-      <p v-if="!room.ready" class="empty">正在打开本机空间……</p>
-      <section v-else-if="room.locked||room.problem" class="empty">
+    <Transition name="page" mode="out-in" :css="turned"><main :key="stage" :class="['screen',view]">
+      <p v-if="stage==='boot'" class="empty boot">正在打开本机空间……</p>
+      <section v-else-if="stage==='locked'" class="empty">
         <h1>回到你的本机空间</h1>
         <p>{{room.problem||'这个打开链接已失效。请让你的 AI 助手重新启动 WriteTaste，或在终端运行 writetaste start --open。'}}</p>
       </section>
       <p v-else-if="readerror" class="empty">暂时没有读到数据。<button class="quiet" @click="reload()">重试</button></p>
-      <template v-else-if="room.page==='settings'">
+      <template v-else-if="view==='settings'">
         <section class="settings-card">
           <div class="row"><div><h1>导入会话</h1><p class="muted">{{caps?'本机发现 '+readySources.length+' 个可读取的 Harness':'正在扫描已知会话目录……'}}</p></div><button class="quiet" :disabled="importing" @click="reload(false)"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7M16.5 2.800V6H13.3"/></svg>重新扫描</button></div>
           <template v-if="caps">
@@ -161,7 +176,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <p class="notice" v-if="notice" role="status">{{notice}}</p>
         </section>
       </template>
-      <template v-else-if="room.page==='now'">
+      <template v-else-if="view==='now'">
         <section class="now-card">
           <h1>最近，你有好好关注自己吗？</h1>
           <p v-if="room.asked&&room.mode==='note'" class="asked"><span>{{room.asked}}</span><button class="quiet" aria-label="不回答这个问题" @click="room.asked=''">×</button></p>
@@ -171,7 +186,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           </form>
           <p v-if="room.context&&room.mode==='chat'" class="muted">带入观察：{{room.context}}</p>
           <p v-if="room.mode==='chat'&&showConsent" class="notice">相关脱敏片段可能经所选工具发往云端。<button class="quiet" @click="questionConsent=true;submit()">确认发送</button></p>
-          <p v-if="notice" class="notice" role="status">{{notice}}</p>
+          <p v-if="notice" class="notice fade" role="status">{{notice}}</p>
           <div v-if="room.mode==='note'" class="prompts">
             <button v-if="data?.note" class="quiet note" @click="room.ask(statsOnly?'再看这条手记：'+data.note.body.replace(/\s+/g,' ').slice(0,60):data.note.body.slice(0,1200))"><small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.300l2.8 1.6"/></svg>过去的我</small><span>{{data.note.body}}</span></button>
             <button v-if="data?.note" class="quiet remove" @click="removeNote">{{removing?'确认删除，不能恢复':'删除这条'}}</button>
@@ -180,31 +195,31 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <div v-else-if="room.pairs.length" aria-live="polite" class="chat"><div v-for="(turn,i) in room.pairs" :key="i"><p><b>我</b> {{turn.question}}</p><p><b><img src="/favicon.svg" width="16" height="16" alt="WriteTaste"></b> {{turn.answer}}</p></div></div>
         </section>
       </template>
-      <template v-else-if="room.page==='attention'">
+      <template v-else-if="view==='attention'">
         <div class="row"><h1>注意力的流向</h1><Pick plain label="日期范围" v-model="days" :options="ranges"/></div>
-        <p class="lead">{{data?.observation||'正在整理会话数量……'}}</p>
+        <p class="lead fade" :key="data?.observation">{{data?.observation||'正在整理会话数量……'}}</p>
         <River v-if="data?.coverage[1]" :data="data"/>
         <p v-else-if="data" class="empty">可以在设置中导入会话。这里不会生成示例趋势。</p>
         <p class="chart-caption">按每日会话数，曲线已平滑<template v-if="data?.local&&data.mode==='topic'">。主题按你话里的常见词在本机归类，难免有错</template></p>
       </template>
-      <template v-else-if="room.page==='taste'">
+      <template v-else-if="view==='taste'">
         <h1>我的品味</h1>
         <template v-if="selectedTaste">
           <div class="journey-content">
             <Art kind="taste" :items="data" :selected="selected" @select="selected=$event"/>
-            <div aria-live="polite" class="step">
+            <div aria-live="polite" class="step"><div :key="selectedTaste.label" class="fade">
               <small>在 {{selectedTaste.weight}} 段会话或手记里提过</small>
               <h2>{{selectedTaste.label}}</h2>
               <p v-if="selectedTaste.text">{{selectedTaste.text}}</p>
               <blockquote v-for="quote in selectedTaste.quotes" :key="quote.text" :class="{own:quote.from==='随手记'}"><small>{{quote.day}} · {{quote.from}}</small>{{quote.text}}</blockquote>
               <button class="mirror-question" @click="room.ask('说到「'+selectedTaste.label+'」，你现在还在意吗？')">你现在还在意吗？</button>
-            </div>
+            </div></div>
           </div>
           <p class="chart-caption">只归拢你自己明确提过的要求，色块越大提得越多。</p>
         </template>
         <div v-else-if="data" class="empty"><p>还没有找到你明确提过的要求。</p><p class="muted">在会话或随手记里说过「简单一点」「别太啰嗦」这类话，就会出现在这里。</p></div>
       </template>
-      <template v-else-if="room.page==='mirror'">
+      <template v-else-if="view==='mirror'">
         <section class="mirror-body">
           <template v-if="activeMirror">
             <h1>{{activeMirror.observation}}</h1>
@@ -217,13 +232,13 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <p v-if="activeMirror" class="chart-caption">只数本机的会话和随手记，不推测原因。</p>
         </section>
       </template>
-      <template v-else-if="room.page==='journey'">
+      <template v-else-if="view==='journey'">
         <div class="row journey-head"><h1>我的足迹</h1><div class="switch" role="group" aria-label="查看范围"><button v-for="[id,label] in units" :key="id" type="button" :aria-pressed="unit===id" @click="setUnit(id)">{{label}}</button></div></div>
         <template v-if="data?.items">
           <div class="year period"><button class="quiet" aria-label="更早" :disabled="!data.prev" @click="period=data.prev">‹</button><span aria-live="polite">{{data.label}}</span><button class="quiet" aria-label="更近" :disabled="!data.next" @click="period=data.next">›</button></div>
           <div v-if="activeItem" class="journey-content">
             <Art kind="rings" :items="data.items" :selected="selected" @select="selected=$event"/>
-            <div aria-live="polite" class="step">
+            <div aria-live="polite" class="step"><div :key="data.label+selected" class="fade">
               <small>{{activeItem.label}}</small>
               <h2>{{activeItem.events[0]?.title??count(activeItem.sessions,activeItem.noteCount)}}</h2>
               <p v-for="(event,i) in activeItem.events" :key="i"><b v-if="i">{{event.title}}</b> {{event.text}}</p>
@@ -231,7 +246,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
               <blockquote v-if="activeItem.opening"><small>{{activeItem.sessions>1?'聊得最多的一段里，你说':'你说'}}</small>{{activeItem.opening}}</blockquote>
               <blockquote v-for="(note,i) in activeItem.notes" :key="'n'+i" class="own"><small>随手记</small><span>{{note}}</span></blockquote>
               <p v-if="activeItem.noteCount>activeItem.notes.length" class="muted">还有 {{activeItem.noteCount-activeItem.notes.length}} 条手记。</p>
-              <p v-if="activeItem.busiest" class="muted">{{activeItem.busiest.day}}聊得最多，有 {{activeItem.busiest.sessions}} 段。</p>
+              <p v-if="activeItem.busiest" class="muted">{{activeItem.busiest.day}}聊得最多，有 {{activeItem.busiest.sessions}} 段。</p></div>
               <div v-if="data.items.length>1" class="year"><button class="quiet" aria-label="上一个足迹" @click="shift(-1)">←</button><button class="quiet" aria-label="下一个足迹" @click="shift(1)">→</button></div>
             </div>
           </div>
@@ -239,6 +254,6 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <p v-else class="empty">还没有足迹。导入会话，或写一条随手记，就会出现在这里。</p>
         </template>
       </template>
-    </main>
+    </main></Transition>
   </div>
 </template>
