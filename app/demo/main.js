@@ -1,5 +1,5 @@
 // 官网里的示例窗口：真实界面加虚构数据，由外层页面的标签切换。
-import { createApp, watch } from 'vue';
+import { createApp, nextTick, watch } from 'vue';
 import { createPinia } from 'pinia';
 import App from '../web/App.vue';
 import '../web/style.css';
@@ -24,5 +24,9 @@ else{
   document.addEventListener('input',()=>{tip.hidden=true;});
   window.addEventListener('message',event=>{if(event.source===parent&&event.origin===location.origin)show(event.data?.writetaste?.page);});
   watch(()=>room.page,page=>{tip.hidden=true;send({page});});
-  new ResizeObserver(()=>send({height:Math.ceil(root.getBoundingClientRect().height)})).observe(root);
+  // 第一页画好了再告诉外层，外层才把窗口显示出来。
+  const height=()=>Math.ceil(root.getBoundingClientRect().height);
+  const first=()=>root.querySelector('.screen:not(:has(.boot))')&&nextTick(()=>{drawn.disconnect();send({height:height(),ready:true});});
+  const drawn=new MutationObserver(first);drawn.observe(root,{childList:true,subtree:true});first();
+  new ResizeObserver(()=>send({height:height()})).observe(root);
 }
