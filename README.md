@@ -2,62 +2,159 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="public/assets/brand/writetaste-logo-night.svg">
-  <img src="public/assets/brand/writetaste-logo.svg" width="260" alt="WriteTaste 写作品味">
+  <img src="public/assets/brand/writetaste-logo.svg" width="280" alt="WriteTaste 写作品味">
 </picture>
 
-**把注意力，还给自己。**
+### 把注意力，还给自己。
 
-[官网](https://writetaste.com/) · [使用说明](https://writetaste.com/start) · [隐私说明](https://writetaste.com/privacy) · [参与贡献](CONTRIBUTING.md)
+写作品味整理你和 Claude Code、Codex 聊过的话，让你看见自己最近把注意力给了什么。<br>
+开源免费，在你自己的电脑上运行，内容不上传。
 
-<a href="https://writetaste.com/"><img src="docs/images/writetaste-home.webp" width="880" alt="WriteTaste 官网首屏，纸色背景、湖边日出和复制 Skill 指令入口"></a>
+[官网](https://writetaste.com/) · [初心](https://writetaste.com/why) · [使用说明](https://writetaste.com/start) · [隐私说明](https://writetaste.com/privacy) · [参与贡献](CONTRIBUTING.md)
+
+[![测试状态](https://github.com/h-yu-u/write-taste/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/h-yu-u/write-taste/actions/workflows/ci.yml)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-mirror-night.webp">
+  <img src="docs/images/writetaste-mirror.webp" width="840" alt="镜子页：你有 2 晚聊到了深夜。今晚，你想把时间留给谁？下面是一片落在湖面的秋叶。">
+</picture>
 
 </div>
 
-写作品味在你自己的电脑上运行。它把你和 Claude Code、Codex 聊过的会话整理成每天的记录，让你看到注意力的流向，也给此刻留个地方写随手记。默认只在本机统计，内容不上传。
+## 为什么叫写作品味
 
-## 开始使用
+你写给 AI 的话，是**写作**。<br>
+话里一次次的取舍，是**品味**。<br>
+看清自己在意什么，才知道**注意力**该留给谁。
 
-需要 Node.js 24 或更新版本。
+它没有打卡、提醒和红点，也不需要你每天打开。[读读做它的初心](https://writetaste.com/why)。
 
-安装启动 Skill，再对能在你电脑上运行命令的 AI 助手说“启动写作品味”：
+## 快速开始
 
-```sh
-npx skills add https://writetaste.com -g
-```
-
-或者直接在终端启动：
+需要 [Node.js](https://nodejs.org/) 24 或更新版本。在终端运行：
 
 ```sh
 npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz start --open
 ```
 
-默认数据保存在本机的 `~/.writetaste/`。详细步骤见[使用说明](https://writetaste.com/start)。
+浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入，也可以直接写随手记。
 
-## 看看界面
+<details>
+<summary><b>让 AI 助手帮你启动</b></summary>
 
-以下是官网的可操作示例，用的是**虚构数据**。本机版的注意力目前按会话来源分色；下图的四主题河流是官网演示，不代表本机已经开放主题分析。
+<br>
 
-| [注意力](https://writetaste.com/attention) | [足迹](https://writetaste.com/journey) |
-| --- | --- |
-| <img src="docs/images/writetaste-attention.webp" width="440" alt="官网注意力示例，研发效率、产品探索、阅读和生活四条河流色带"> | <img src="docs/images/writetaste-journey.webp" width="440" alt="官网足迹示例，细木纹的年轮、记录圆点和选中那天的详情"> |
+先安装启动 Skill：
 
-- **此刻**：写随手记，只存在本机，也可以删除。
-- **注意力**：看近 7、30 或 90 天每天聊了多少段，不把会话数当成时长。
-- **品味**：看自己明确提过的要求，附原话和日期。
-- **镜子**：打开只见最近一个月的一条观察，再用随手记回答一个问题。
-- **足迹**：按周、月或年回看曾经聊过、写过什么。
+```sh
+npx skills add https://writetaste.com -g
+```
 
-## 仓库里有什么
+再对 Claude Code 或 Codex 说“启动写作品味”。Skill 只负责启动，不读取你的会话，也不替你确认导入。
+
+</details>
+
+<details>
+<summary><b>停止和卸载</b></summary>
+
+<br>
+
+页面闲置 15 分钟后，服务会自己停止。也可以手动停止：
+
+```sh
+npx --yes https://writetaste.com/releases/writetaste-2.0.0-preview.12.tgz stop
+```
+
+停止后删除 `~/.writetaste/`，导入的副本和随手记就都清除了。原始会话不受影响。
+
+</details>
+
+## 五个页面
+
+**镜子**就是上面那张图：从最近一个月的记录里数出一件事，写明依据，再问你一个问题。另外四页是：
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-attention-night.webp">
+        <img src="docs/images/writetaste-attention.webp" alt="注意力页：近 30 天的会话数画成两条河流色带，分别是 Claude Code 和 Codex">
+      </picture>
+      <p><b>注意力</b><br>近 7、30 或 90 天，每天聊了多少段。</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-taste-night.webp">
+        <img src="docs/images/writetaste-taste.webp" alt="品味页：简单、自然、清楚、好看、真实五个水彩色块，旁边是原话和日期">
+      </picture>
+      <p><b>品味</b><br>你明确提过的要求，附上原话和日期。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-journey-night.webp">
+        <img src="docs/images/writetaste-journey.webp" alt="足迹页：一个月的记录画成年轮和圆点，旁边是选中那天说过的话">
+      </picture>
+      <p><b>足迹</b><br>按周、月或年，回看聊过和写过什么。</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-now-night.webp">
+        <img src="docs/images/writetaste-now.webp" alt="此刻页：最近，你有好好关注自己吗？下面是写随手记的输入框">
+      </picture>
+      <p><b>此刻</b><br>写一条随手记，也看看过去的自己。</p>
+    </td>
+  </tr>
+</table>
+
+<sub>截图来自本机应用，里面的会话和手记都是虚构的。</sub>
+
+## 隐私
+
+这些记录里可能有你最真实的样子，所以先说清楚它怎么处理：
+
+- **读取**：只读你选中的来源，也就是 Claude Code 或 Codex 在本机的会话记录，不改动原始文件。
+- **保留**：只留你发出的消息，不留 AI 的回答。保存前会尽量去掉密钥、邮箱和手机号，但不能保证全部识别。
+- **存放**：放在本机的 `~/.writetaste/`，只有你的系统账户可以读取。数据库没有加密，建议打开系统的磁盘加密。
+- **联网**：页面只在 `127.0.0.1` 提供，会话和随手记不会发送到任何地方。
+- **删除**：在设置里取消某个来源，对应的副本就会清除。
+
+完整内容见[隐私说明](https://writetaste.com/privacy)。
+
+## 目前的边界
+
+写作品味还是预览版，有些事做不到，或者做得还不够好：
+
+- **注意力只按来源分色**，还不能按主题看，也就还回答不了“时间花在了哪件事上”。
+- **会话数不是时长**，一段会话无论长短都算一次。
+- **品味只认常见的中文说法**，比如“简单一点”“别太啰嗦”，会有遗漏。
+- **AI 分析还没有开放**，包括主题归类、提炼偏好和经历，以及和过去的记录聊一聊。
+
+遇到问题或有想法，欢迎[提 Issue](https://github.com/h-yu-u/write-taste/issues)。请不要贴出自己的会话内容。
+
+## 开发
+
+```sh
+git clone https://github.com/h-yu-u/write-taste.git
+cd write-taste/app
+npm ci
+npm run build
+node bin/writetaste.mjs start --open
+```
+
+界面用 Vue 3 和 Vite，本机服务用 Hono 和 Node.js 自带的 SQLite。
 
 | 目录 | 内容 |
 | --- | --- |
-| [`app/`](app/README.md) | 在本机运行的应用 |
-| `public/` | 官网，由 Cloudflare 发布 |
-| `public/releases/` | 本机应用安装包 |
-| `skills/` | 启动应用的 Skill |
-| `scripts/` | 打包安装包、Skill 和官网字体 |
-| [`docs/deployment.md`](docs/deployment.md) | 官网发布说明 |
+| [`app/`](app/README.md) | 本机应用：命令行、服务和界面 |
+| [`public/`](public) | 官网和应用安装包，由 Cloudflare 发布 |
+| [`skills/`](skills) | 启动应用的 Skill |
+| [`scripts/`](scripts) | 打包安装包、Skill、示例窗口和官网字体 |
+| [`docs/`](docs/deployment.md) | 官网发布说明 |
+
+提交改动前，请先看[贡献指南](CONTRIBUTING.md)。
 
 ## 许可
 
-代码使用 [MIT](LICENSE)，思源宋体使用 [SIL OFL 1.1](public/fonts/OFL.txt)。
+代码使用 [MIT](LICENSE) 许可，思源宋体使用 [SIL OFL 1.1](public/fonts/OFL.txt) 许可。
