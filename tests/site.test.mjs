@@ -120,3 +120,9 @@ test('the README uses current screenshots and the unversioned data directory', (
     assert.doesNotMatch(read(path),/\.writetaste-v\d+/,path);
   }
 });
+test('every page links to the story behind the product, which marks itself and ends on its own closing line', () => {
+  for (const page of pages) assert.equal(read('public/' + page).match(/href="\/why"/g)?.length, page === 'index.html' ? 3 : 2, page);
+  const html = read('public/why.html');
+  assert(html.includes('<a class="origin" href="/why" aria-current="page">'));
+  assert.equal(html.match(/<body>([\s\S]*)<\/body>/)[1].split('把注意力，还给自己。').length, 2);
+});

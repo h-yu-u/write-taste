@@ -47,6 +47,10 @@ main{flex:1 0 auto;width:100%}
   .top #menu a:hover,.top .tabs [aria-current]{background:var(--tint)}
   .top .tabs a::after{display:none}
 }
+/* 初心不是产品页，用细线和前面五页隔开。 */
+.tabs .origin{margin-left:clamp(0px,.6vw,10px)}
+.tabs .origin::before{content:"";position:absolute;left:calc(clamp(18px,2.9vw,46px)/-2 - clamp(0px,.3vw,5px));top:50%;height:1em;border-left:1px solid var(--mark);opacity:.55;transform:translateY(-50%)}
+@media(max-width:960px){.tabs .origin{margin:9px 0 0}.tabs .origin::before{left:14px;right:14px;top:-5px;height:0;border:0;border-top:1px solid var(--line);opacity:1;transform:none}}
 .home .top{position:fixed;inset:0 0 auto}
 .home section{position:relative;isolation:isolate;overflow:hidden;min-height:100svh}
 .narrow{display:none}
@@ -138,4 +142,49 @@ figcaption{margin-top:8px;color:var(--soft);font-size:14px}
   .foot{grid-template-columns:1fr;gap:22px;margin-top:24px}
   .foot nav{grid-template-columns:repeat(3,1fr);gap:16px}
   .foot li a{padding:8px 0}
+}
+
+/* 首页第三屏：解释名字。 */
+.home .second{min-height:82svh}
+.question h2+p{margin-top:0}
+.third{display:flex;flex-direction:column}
+.meaning{margin:auto;padding:calc(120*var(--u)) 24px calc(40*var(--u));text-align:center;color:var(--soft);font-size:calc(40*var(--u));font-weight:700;line-height:1.5;letter-spacing:.06em}
+.meaning h2{margin-bottom:calc(64*var(--u));color:var(--soft);font-size:calc(28*var(--u));letter-spacing:.1em}
+.meaning p{margin:0 0 calc(34*var(--u))}
+.meaning b{color:var(--green);font-size:1.5em;line-height:1.2}
+.meaning a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin-top:calc(34*var(--u));color:var(--green);font-size:max(16px,calc(25*var(--u)));text-decoration:none}
+.meaning a:hover{text-decoration:underline;text-underline-offset:6px}
+@media(max-aspect-ratio:1/1){.home .second{min-height:74svh}.question{padding-top:calc(160*var(--u))}.meaning{padding:calc(200*var(--u)) 0 calc(60*var(--u));font-size:calc(46*var(--u))}.meaning h2{font-size:calc(38*var(--u));margin-bottom:calc(80*var(--u))}.meaning p{margin-bottom:calc(56*var(--u))}}
+
+/* 初心：一屏看完。字号跟着窗口的宽和高一起缩放。 */
+.letter+.foot{margin-top:0}
+.letter{--f:clamp(14.5px,min(1.32vw,2.12svh),25px);position:relative;isolation:isolate;display:flex;align-items:center;min-height:calc(100svh - max(56px,90*var(--u)));padding:calc(1.2*var(--f)) var(--page-gutter) calc(2*var(--f));font-size:var(--f);line-height:1.75;letter-spacing:.03em}
+.words{display:grid;grid-template-columns:repeat(2,max-content);column-gap:calc(3.4*var(--f));margin-left:calc(3.2vw)}
+.letter h1{grid-column:1/-1;margin-bottom:calc(1.7*var(--f));color:var(--green);font-size:2.1em;line-height:1.5;letter-spacing:.05em}
+.letter span,.letter strong{display:block}
+.letter p{margin:0 0 calc(1.35*var(--f))}
+.letter p:last-child{margin:0}
+.letter strong{color:var(--green);font-size:1.28em;line-height:1.6}
+.letter .last{margin-top:calc(1.9*var(--f))}
+.letter .last strong{font-size:1.72em;letter-spacing:.05em}
+.scene{position:absolute;z-index:-1;inset:0 0 0 auto;width:46vw;background:var(--lake-tall) right bottom/auto min(100%,48vw) no-repeat;mask-image:linear-gradient(90deg,transparent,#000 42%),linear-gradient(transparent calc(100% - min(100%,48vw)),#000 calc(100% - min(100%,48vw) + 70px));mask-composite:intersect}
+/* 放不下画的窄窗口：画换成下面的落叶。 */
+@media(max-width:1079px),(max-aspect-ratio:6/5){
+  .letter{--f:clamp(14.5px,min(2.3vw,2.05svh),24px);flex-direction:column;align-items:center;justify-content:space-between;padding-bottom:0}
+  .words{margin:auto 0}
+  .scene{position:static;flex:none;width:calc(100% + 2*var(--page-gutter));height:min(19.04vw,20svh);margin-top:var(--f);background:var(--leaf-wide) center bottom/cover no-repeat;mask-image:linear-gradient(transparent,#000 20%)}
+}
+@media(max-width:619px){
+  .letter{--f:clamp(14.5px,min(4vw,1.86svh),18px);line-height:1.6}
+  .words{grid-template-columns:minmax(0,1fr);width:100%;padding:0 8px;margin:0}
+  .letter h1{margin-bottom:calc(.9*var(--f));font-size:1.5em}
+  .letter p,.words>div:nth-of-type(1) p:last-child{margin-bottom:calc(.8*var(--f))}
+  .letter p.last{margin:calc(1.1*var(--f)) 0 0}
+  .letter strong{font-size:1.18em;line-height:1.5}.letter .last strong{font-size:1.6em}
+  .scene{height:42vw;background-image:var(--leaf-tall)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .letter h1,.letter p{animation:rise .7s ease-out both}
+  .letter p{animation-delay:.15s}.words>div:nth-of-type(2) p{animation-delay:.4s}.letter .last{animation-delay:.7s!important}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 }
