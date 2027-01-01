@@ -185,7 +185,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         <p class="lead">{{data?.observation||'正在整理会话数量……'}}</p>
         <River v-if="data?.coverage[1]" :data="data"/>
         <p v-else-if="data" class="empty">可以在设置中导入会话。这里不会生成示例趋势。</p>
-        <p class="chart-caption">按每日会话数，曲线已平滑</p>
+        <p class="chart-caption">按每日会话数，曲线已平滑<template v-if="data?.local&&data.mode==='topic'">。主题按你话里的常见词在本机归类，难免有错</template></p>
       </template>
       <template v-else-if="room.page==='taste'">
         <h1>我的品味</h1>

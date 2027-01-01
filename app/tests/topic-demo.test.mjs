@@ -6,7 +6,7 @@ import { layout } from '../demo/topic-river.js';
 test('官网示例的四个主题可按日期查看，日期范围和标记保持一致', () => {
   for (const days of [7,30,90]) {
     const data=topicAttention(days);
-    assert.deepEqual(data.legend.map(b=>b.label), ['研发效率','产品探索','阅读','生活']);
+    assert.deepEqual(data.legend.map(b=>b.label), ['开发','设计','写作','生活']);
     assert.equal(data.series.length,days);
     assert.equal(data.series.at(-1).day,'2026-12-30');
     assert.equal(data.showcase,days===30);

@@ -34,7 +34,7 @@
 需要 [Node.js](https://nodejs.org/) 24 或更新版本。在终端运行：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-1.1.0.tgz start --open
 ```
 
 浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入，也可以直接写随手记。
@@ -62,7 +62,7 @@ npx skills add https://writetaste.com -g
 页面闲置 15 分钟后，服务会自己停止。也可以手动停止：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz stop
+npx --yes https://writetaste.com/releases/writetaste-1.1.0.tgz stop
 ```
 
 停止后删除 `~/.writetaste/`，导入的副本和随手记就都清除了。原始会话不受影响。
@@ -80,7 +80,7 @@ npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz stop
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-attention-night.webp">
         <img src="docs/images/writetaste-attention.webp" alt="注意力页：近 30 天的会话数画成两条河流色带，分别是 Claude Code 和 Codex">
       </picture>
-      <p><b>注意力</b><br>近 7、30 或 90 天，每天聊了多少段。</p>
+      <p><b>注意力</b><br>近 7、30 或 90 天，每天聊了几段、聊的是什么。</p>
     </td>
     <td width="50%" valign="top">
       <picture>
@@ -126,10 +126,10 @@ npx --yes https://writetaste.com/releases/writetaste-1.0.0.tgz stop
 
 有些事它现在做不到，或者做得还不够好：
 
-- **注意力只按来源分色**，还不能按主题看，也就还回答不了“时间花在了哪件事上”。
+- **主题只分六类**：开发、设计、写作、生活、学习、工作。按你话里的常见词在本机归类，难免有错，看不出来的算“未分类”。一段会话只算一个主题。
 - **会话数不是时长**，一段会话无论长短都算一次。
 - **品味只认常见的中文说法**，比如“简单一点”“别太啰嗦”，会有遗漏。
-- **AI 分析还没有开放**，包括主题归类、提炼偏好和经历，以及和过去的记录聊一聊。
+- **AI 分析还没有开放**，包括提炼偏好和经历，以及和过去的记录聊一聊。
 
 遇到问题或有想法，欢迎[提 Issue](https://github.com/h-yu-u/write-taste/issues)。请不要贴出自己的会话内容。
 

@@ -8,6 +8,8 @@ import { makeSources,clean,parseFile,inspectSources } from '../server/sources.mj
 import { validateAnalysis,validateAnswer,batchesFor } from '../server/reflection.mjs';
 import { smooth,layout } from '../web/river.js';
 import { mirror,observations,taste,journey,attention } from '../server/views.mjs';
+import { openStore } from '../server/store.mjs';
+import { topicOf,topicNames } from '../server/topics.mjs';
 import { wishesIn } from '../server/wishes.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
 
@@ -45,7 +47,9 @@ test('统计闭环：120 个合成会话；重复归零；追加不增加会话�
   assert.equal(await imports(['claude','codex'],0,'test-import-001'),id);
   const stream=await req('/api/v1/jobs/'+id+'/events',{headers:{Cookie:cookie}});
   assert.match(await stream.text(),/"status":"done"/);
-  assert.deepEqual((await get('attention?days=30&tz=Asia%2FShanghai')).coverage,[0,120]);
+  // 72 段提到产品设计，能归类；另外 48 段看不出主题，不硬猜。
+  const view=await get('attention?days=30&tz=Asia%2FShanghai');
+  assert.deepEqual([view.mode,view.local,view.coverage,view.legend.map(i=>i.label)],['topic',true,[72,120],['设计','未分类']]);
   assert.equal(svc.st.row('SELECT count(*) n FROM events').n,120);
   assert.equal((await repeat(await imports(['claude','codex'],1,'test-import-002'))).result.added,0);
   const file=join(home,'.claude','projects','demo','0.jsonl');
@@ -60,7 +64,7 @@ test('统计闭环：120 个合成会话；重复归零；追加不增加会话�
   assert.equal((await get('attention')).coverage[1],120);
   assert.equal((await post('notes',{body:'这是手写记录。'})).status,201);
   await repeat(await imports(['codex'],4,'test-import-005'));
-  assert.equal((await get('attention')).coverage[1],48);
+  const rest=await get('attention');assert.deepEqual([rest.mode,rest.coverage],['source',[0,48]]);
   assert.equal((await get('now')).note.body,'这是手写记录。');
   assert.match(await req('/api/v1/sessions').then(r=>r.text()),/locked/);
   assert.match(svc.st.row("SELECT COUNT(*) AS n FROM events WHERE body LIKE '%助手%' OR body LIKE '%测试注入%'").n.toString(),/^0$/);
@@ -301,4 +305,40 @@ test('河流厚度按平滑后的会话数成比例；缺失的日子断开，�
   assert.ok(Math.abs((a.bottom-a.top)/(b.bottom-b.top)-2)<1e-6);
   assert.ok(bands[0].edge.some(e=>e.gap));
   assert.ok(bands.every(band=>band.edge.every(e=>e.top>=19.9&&e.bottom<=400.1)));
+});
+
+test('本机按常见词归类：认得出六类，看不出时留空，贴进来的长材料不左右结果',()=>{
+  const cases={
+    开发:['登录接口偶尔超时，帮我查一下','run the tests and fix what fails','why is the build failing on CI?','把这个仓库的依赖升级一下','C语言怎么读文件'],
+    设计:['首页的按钮太大了，留白多一点','logo也换最新的吧','make the header look nicer'],
+    写作:['帮我把这封邮件改得客气一点','翻译成英文','给公众号写个标题'],
+    生活:['最近总是睡不好怎么办','周末带孩子去哪玩','给妈妈挑个生日礼物','我有点累，不想上班'],
+    学习:['解释一下量子纠缠','帮我复习明天的考试'],
+    工作:['整理一下今天的会议纪要','写周报','帮我准备下周的面试']
+  };
+  for(const [label,list] of Object.entries(cases))for(const body of list)assert.equal(topicOf([body]),label,body);
+  for(const body of ['继续','好的','你好','再来一次'])assert.equal(topicOf([body]),null,body);
+  assert.deepEqual(Object.keys(cases),topicNames);
+  assert.equal(topicOf(['登录接口超时，帮我查一下','还是不行','继续']),'开发');
+  assert.equal(topicOf(['帮我润色这段话：'+'今天天气很好。'.repeat(60)+'接口 数据库 服务器 代码']),'写作');
+});
+
+test('注意力在本机按主题分色，每类颜色固定；只用会话开始那天计数',async()=>{
+  const now=Date.parse('2026-12-27T12:00:00Z'), day=86400000, dir=await mkdtemp(join(tmpdir(),'wt-topic-')), st=openStore(dir);
+  const put=(id,ago,...bodies)=>{st.run('INSERT INTO files VALUES(?,?,?,?)',id,'claude','x',id);
+    bodies.forEach((body,i)=>st.run('INSERT INTO events VALUES(?,?,?,?,?,?)',id,id+i,null,now-ago*day+i*60_000,body,id+i));};
+  for(let i=0;i<10;i++)put('a'+i,28-i,'这个接口报错了，帮我看看','继续');
+  for(let i=0;i<10;i++)put('b'+i,10-i,'周末带孩子去哪玩');
+  put('c',3,'继续');put('old',40,'写周报');
+  const month=attention(st,30,'UTC',[],now), week=attention(st,7,'UTC',[],now);
+  assert.deepEqual([month.mode,month.local,month.coverage],['topic',true,[20,21]]);
+  assert.deepEqual(month.legend.map(i=>i.label),['开发','生活','未分类']);
+  assert.equal(month.observation,'近 30 天，你从「开发」慢慢聊到了「生活」。已归类 20 / 21 段。');
+  assert.equal(month.marker.topic,'生活');
+  const colour=(view,label)=>view.legend.find(i=>i.label===label)?.color;
+  assert.ok(colour(week,'生活'));assert.equal(colour(week,'生活'),colour(month,'生活'));
+  // 有 AI 分析结果时以它为准。
+  st.run('INSERT INTO analyses VALUES(?,?,?,?)','a0','r','claude',JSON.stringify([{kind:'topic',label:'支付系统'}]));
+  const analysed=attention(st,30,'UTC',[],now);assert.deepEqual([analysed.local,analysed.coverage],[false,[1,21]]);
+  st.db.close();await rm(dir,{recursive:true,force:true});
 });
