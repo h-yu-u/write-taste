@@ -220,12 +220,13 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         <template v-if="selectedTaste">
           <div class="journey-content">
             <Art :items="data" :selected="selected" @select="selected=$event"/>
-            <div aria-live="polite" class="step"><div :key="selectedTaste.label" class="fade">
-              <small>在 {{selectedTaste.weight}} 段会话或手记里提过</small>
-              <h2>{{selectedTaste.label}}</h2>
-              <p v-if="selectedTaste.text">{{selectedTaste.text}}</p>
-              <blockquote v-for="quote in selectedTaste.quotes" :key="quote.text" :class="{own:quote.from==='随手记'}"><small>{{quote.day}} · {{quote.from}}</small>{{quote.text}}</blockquote>
-              <button class="mirror-question" @click="room.ask('说到「'+selectedTaste.label+'」，你现在还在意吗？')">你现在还在意吗？</button>
+            <!-- 几类叠在同一格里，位置按最长的一类留好，切换时宽窄高低都不变。 -->
+            <div aria-live="polite" class="step tastes"><div v-for="(item,i) in data" :key="item.label" :class="{fade:i===selected}" :inert="i!==selected">
+              <small>在 {{item.weight}} 段会话或手记里提过</small>
+              <h2>{{item.label}}</h2>
+              <p v-if="item.text">{{item.text}}</p>
+              <blockquote v-for="quote in item.quotes" :key="quote.text" :class="{own:quote.from==='随手记'}"><small>{{quote.day}} · {{quote.from}}</small>{{quote.text}}</blockquote>
+              <button class="mirror-question" @click="room.ask('说到「'+item.label+'」，你现在还在意吗？')">你现在还在意吗？</button>
             </div></div>
           </div>
           <p class="chart-caption">只归拢你自己明确提过的要求，色块越大提得越多。</p>
