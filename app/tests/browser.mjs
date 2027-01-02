@@ -106,6 +106,13 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:820});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    // 换一类，文字块的宽窄高低和下面的说明都不动。
+    const spots=[];
+    for(const name of ['灵活','简单']){
+      await page.getByRole('button',{name,exact:true}).click();await page.getByRole('heading',{name,exact:true}).waitFor();
+      spots.push(await page.evaluate(()=>['.step','.screen.taste>.chart-caption'].map(q=>{const b=document.querySelector(q).getBoundingClientRect();return [b.left,b.top+scrollY,b.width,b.height].map(Math.round);})));
+    }
+    assert.deepEqual(spots[0],spots[1]);
   }
   await page.getByRole('link',{name:'足迹',exact:true}).click();
   for(const range of ['周','年','月']){
@@ -115,6 +122,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:820});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(await page.locator('.journey .step :is(p,h2)').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)),[],'长句完整换行，不截掉');
     }
   }
   // 鼠标停在哪块石头上，旁边就换成那天；快速划过不换，离开以后留在那一天；走到头就停住。
