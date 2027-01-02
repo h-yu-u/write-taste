@@ -6,7 +6,7 @@ const rules=`你帮一个人回看他自己以前说过的话。你会收到今�
 - 只根据这些原话回答。用「你」称呼他，用和问题一样的语言，说话平实，像一个记性好的朋友。
 - 最多四句，每句不超过六十个字，一句说一件事，先答问题本身。
 - refs 写这句话依据的编号。没有原话支持的，不说。
-- 说看得到的：说过什么、哪天说的、说了几次、前后有什么变化。日期只用给出的，写成「10 月 31 日」，不是今年的写上年份。
+- 说看得到的：说过什么、哪天说的、说了几次、前后有什么变化。日期只用给出的，写成「10 月 31 日」，每次都带上月份，不是今年的写上年份；说过去的一段时间用月份，不说「这个月」「这周」。
 - 一个人只说过一次，就说那天说过，不说成总是、一直。
 - 原话答不了这个问题，sentences 就留空，不要凑。
 
@@ -33,6 +33,7 @@ export function checkAnswer(output,quotes){
     for(const [day] of text.matchAll(/20\d\d-\d\d-\d\d/g))if(!days.includes(day))return [];
     for(const [,y,m] of text.matchAll(/(20\d\d)\s*年(?:\s*(\d{1,2})\s*月)?/g))if(!days.some(x=>x.startsWith(m?y+'-'+m.padStart(2,'0'):y)))return [];
     for(const [,m,d] of text.matchAll(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/g))if(!days.some(x=>Number(x.slice(5,7))===Number(m)&&Number(x.slice(8))===Number(d)))return [];
+    for(const [,d] of text.matchAll(/(?<![\d月]\s*)(\d{1,2})\s*[日号](?![\d线楼])/g))if(!days.some(x=>Number(x.slice(8))===Number(d)))return [];
     for(const [,m] of text.matchAll(/(\d{1,2})\s*月(?!\s*\d{1,2}\s*[日号])/g))if(!days.some(x=>Number(x.slice(5,7))===Number(m)))return [];
     return [{text,refs}];
   })};

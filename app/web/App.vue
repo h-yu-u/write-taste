@@ -117,9 +117,9 @@ async function submit(){
 // 只在本机找，不发给 AI。words 是 AI 想的近义词。
 async function search(question,words){
   const next=await api('recall?tz='+tz,{question,words});
-  room.answer=null;room.problemText='';room.found={...next,extra:Boolean(words)};
+  room.answer=null;room.problemText='';room.found={...next,extra:words??null};
 }
-const searchAgain=words=>search(room.found.question,words).catch(()=>{notice.value='没能再找一次，请重试。';});
+const searchAgain=words=>search(room.found.question,words??room.found.extra??undefined).catch(()=>{notice.value='没能再找一次，请重试。';});
 function goDay(day){visit('month',day);room.change('journey');}
 // 刚写完可以撤回；「过去的我」里的手记可以删掉。
 async function removeNote(id,back){
@@ -194,17 +194,17 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
             <textarea v-model="room.draft" :placeholder="room.mode==='note'?'写下此刻脑海里的任何东西……':'你想问过去的自己什么？'" :aria-label="room.mode==='note'?'随手记':'聊一聊'" :maxlength="room.mode==='note'?5800:1200" @keydown.ctrl.enter.prevent="submit"></textarea>
             <div class="editor-bar"><div class="switch" aria-label="写作方式"><button type="button" :aria-pressed="room.mode==='note'" @click="room.setMode('note')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16ZM12 5.5 14.5 8"/></svg>随手记</button><button type="button" :aria-pressed="room.mode==='chat'" @click="room.setMode('chat')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.4L4 16.500l.9-3C3.7 12.5 3 11.1 3 9.500c0-3.4 3-6 7-6ZM7 9.500h0M10 9.500h0M13 9.500h0"/></svg>聊一聊</button></div><button type="submit" class="send" :disabled="!room.draft.trim()||writing" aria-label="提交"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M5 9l5-5 5 5"/></svg></button></div>
           </form>
-          <p v-if="notice" class="notice fade" role="status">{{notice}}<button v-if="undo" type="button" class="quiet" @click="removeNote(undo.id,undo.value)">撤回</button></p>
+          <p v-if="notice" class="notice fade" role="status"><span>{{notice}}</span><button v-if="undo" type="button" class="quiet" @click="removeNote(undo.id,undo.value)">撤回</button></p>
           <div v-if="room.mode==='note'" class="prompts">
             <template v-if="data?.past">
               <button class="quiet note" @click="room.ask('再看'+(data.past.when.endsWith('今天')?data.past.when:' '+data.past.when)+'的这句：'+data.past.text.slice(0,60))"><small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.300l2.800 1.600"/></svg>过去的我<i>{{data.past.when}}</i></small><span :key="data.past.text" class="fade">{{data.past.text}}</span></button>
-              <p class="past-more"><button v-if="data.past.more" type="button" class="quiet remove" @click="skip++">换一句</button><button v-if="data.past.id" type="button" class="quiet remove" @click="removeNote(data.past.id)">{{removing?'确认删除，不能恢复':'删除这条'}}</button></p>
+              <p class="past-more"><button v-if="data.past.more" type="button" class="quiet again" @click="skip++">换一句</button><button v-if="data.past.id" type="button" class="quiet remove" @click="removeNote(data.past.id)">{{removing?'确认删除，不能恢复':'删除这条'}}</button></p>
             </template>
             <button class="quiet prompt" @click="room.ask('今天，哪一刻让你觉得自在？')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17v-6M10 11C10 7 7 5.5 2.5 5.5 2.5 9.5 5.5 11.5 10 11ZM10 10c0-3.5 2.5-5.5 7.5-5.500C17.5 8.5 14.5 10.5 10 10"/></svg>今天，哪一刻让你觉得自在？</button>
           </div>
           <template v-else>
             <p v-if="!room.found" class="prompts tries"><span class="muted">可以问</span><button v-for="q in examples" :key="q" type="button" class="quiet" @click="room.draft=q;submit()">{{q}}</button></p>
-            <Ask v-else :linked="Boolean(data?.linked)" @day="goDay" @again="searchAgain"/>
+            <Ask v-else :linked="Boolean(data?.linked)" :offered="Boolean(data?.offered)" @day="goDay" @again="searchAgain"/>
           </template>
         </section>
       </template>

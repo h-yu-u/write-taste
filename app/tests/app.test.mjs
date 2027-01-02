@@ -10,6 +10,7 @@ import { smooth,layout } from '../web/river.js';
 import { mirror,observations,taste,journey,attention } from '../server/views.mjs';
 import { nearest,periodKey } from '../server/periods.mjs';
 import { openStore } from '../server/store.mjs';
+import { CLAUDE_OPEN } from '../server/open.mjs';
 import { topicOf,topicNames } from '../server/topics.mjs';
 import { wishesIn } from '../server/wishes.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
@@ -289,6 +290,13 @@ test('连接之后才发：只发写明的几句，回答不落库，断开就�
   assert.deepEqual(found.quotes.map(q=>[q.ref,q.source]),[[1,'note'],[2,'claude']]);
   assert.match(found.quotes[0].text,/密码是 \[凭证\]，联系 \[邮箱\] 或 \[号码\]/);
   assert.equal(found.chars,[...'推理工具'+found.quotes.map(q=>q.text).join('')].length);
+  // 还没对所有人开放时，只有加过 --with-claude 的电脑看得到。
+  if(!CLAUDE_OPEN){
+    assert.equal((await request('assistant')).body.offered,false);assert.equal((await request('now')).body.offered,false);
+    assert.equal((await request('assistant/connect',{path:'/opt/claude',consent:true})).status,422);
+    await writeFile(join(base,'db','claude-trial'),'');
+  }
+  assert.equal((await request('assistant')).body.offered,true);
   // 没连接、没同意、没找过，都发不出去。
   assert.equal((await request('now')).body.linked,false);
   assert.equal((await request('ask',{id:found.id,consent:true})).status,422);
@@ -320,11 +328,13 @@ test('连接之后才发：只发写明的几句，回答不落库，断开就�
   assert.equal(log[1].lines.length,2);assert.doesNotMatch(log[1].lines.join(),/hunter2abc/);
   await request('notes/'+note+'/delete',{});assert.equal((await request('assistant')).body.sends[1].lines.length,1);
   // 连着的那份不见了，不改用别的。
-  present=false;const gone=await done(await request('ask',{id:found.id,consent:true}));
+  assert.equal((await request('ask',{id:found.id,consent:true})).status,409,'删了手记，之前找到的就作废');
+  const again=(await request('recall',{question:'推理工具'})).body;assert.equal(again.quotes.length,1);
+  present=false;const gone=await done(await request('ask',{id:again.id,consent:true}));
   assert.deepEqual([gone.status,gone.error],['failed','runner-unavailable']);assert.equal(sent.length,2);present=true;
   await request('assistant/disconnect',{});
   assert.equal((await request('jobs/'+answer.id)).body.result,null);
-  assert.equal((await request('ask',{id:found.id,consent:true})).status,422);
+  assert.equal((await request('ask',{id:again.id,consent:true})).status,422);
   await request('sends/clear',{});assert.deepEqual((await request('assistant')).body.sends,[]);
 });
 

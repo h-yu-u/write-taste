@@ -104,7 +104,7 @@ async function startService() {
   }catch(e){await close();throw e;}
 }
 try{
-  if(!['start','serve','status','stop'].includes(command))throw Error('用法：writetaste start [--open] [--json] [--foreground] | status | stop');
+  if(!['start','serve','status','stop'].includes(command))throw Error('用法：writetaste start [--open] [--json] [--foreground] [--with-claude] | status | stop');
   if(command==='start'||command==='serve')await access(join(dist,'index.html')).catch(()=>{throw Error('缺少界面文件。从源码运行时，请先在 app 目录执行 npm ci && npm run build。');});
   if(command==='status'||command==='stop'){
     const s=await online();
@@ -116,6 +116,8 @@ try{
     }
   }else{
     await mkdir(dir,{recursive:true,mode:0o700});await chmod(dir,0o700);
+    // 用过一次就记住，以后不用再加。
+    if(flags.has('--with-claude'))await writeFile(join(dir,'claude-trial'),'',{mode:0o600});
     let existing=await online();
     // 升级后旧进程可能还在；只停止已验明身份的那个，再用新版本启动。
     if(existing&&existing.version!==version&&command!=='serve'){

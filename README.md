@@ -8,7 +8,7 @@
 ### 把注意力，还给自己。
 
 写作品味整理你和 Claude Code、Codex 聊过的话，让你看见自己最近把注意力给了什么。<br>
-开源免费，在你自己的电脑上运行，内容不上传。
+开源免费，在你自己的电脑上运行，默认不上传。
 
 [官网](https://writetaste.com/) · [初心](https://writetaste.com/why) · [使用说明](https://writetaste.com/start) · [隐私说明](https://writetaste.com/privacy) · [参与贡献](CONTRIBUTING.md)
 
@@ -34,7 +34,7 @@
 需要 [Node.js](https://nodejs.org/) 24 或更新版本。在终端运行：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-1.4.0.tgz start --open
 ```
 
 浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入，也可以直接写随手记。
@@ -62,7 +62,7 @@ npx skills add https://writetaste.com -g
 页面闲置 15 分钟后，服务会自己停止。也可以手动停止：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop
+npx --yes https://writetaste.com/releases/writetaste-1.4.0.tgz stop
 ```
 
 停止后删除 `~/.writetaste/`，导入的副本和随手记就都清除了。原始会话不受影响。
@@ -103,7 +103,7 @@ npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-now-night.webp">
         <img src="docs/images/writetaste-now.webp" alt="此刻页：最近，你有好好关注自己吗？下面是写随手记的输入框">
       </picture>
-      <p><b>此刻</b><br>写一条随手记，也看看过去的自己。</p>
+      <p><b>此刻</b><br>写一条随手记，或者问问过去的自己。</p>
     </td>
   </tr>
 </table>
@@ -117,7 +117,7 @@ npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop
 - **读取**：只读你选中的来源，也就是 Claude Code 或 Codex 在本机的会话记录，不改动原始文件。
 - **保留**：只留你发出的消息，不留 AI 的回答。保存前会尽量去掉密钥、邮箱和手机号，但不能保证全部识别。
 - **存放**：放在本机的 `~/.writetaste/`，只有你的系统账户可以读取。数据库没有加密，建议打开系统的磁盘加密。
-- **联网**：页面只在 `127.0.0.1` 提供，会话和随手记不会发送到任何地方。
+- **联网**：页面只在 `127.0.0.1` 提供，默认不发送任何会话和随手记。连接自己的 Claude Code 后，每次点“让 Claude Code 说说看”，才会发出页面上写明的那几句。
 - **删除**：在设置里取消某个来源，对应的副本就会清除。
 
 完整内容见[隐私说明](https://writetaste.com/privacy)。
@@ -129,7 +129,8 @@ npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop
 - **主题只分六类**：开发、设计、写作、生活、学习、工作。按你话里的常见词在本机归类，难免有错，看不出来的算“未分类”。一段会话只算一个主题。
 - **会话数不是时长**，一段会话无论长短都算一次。
 - **品味只认常见的中文说法**，比如“简单一点”“别太啰嗦”，会有遗漏。
-- **AI 分析还没有开放**，包括提炼偏好和经历，以及和过去的记录聊一聊。
+- **聊一聊按字找原话**，换个说法可能找不到。连接 Claude Code 让它回答还在试用，暂时不能用 Codex 或其他 AI。
+- **还不会提炼偏好和经历**，这需要 AI 分析，没有开放。
 
 遇到问题或有想法，欢迎[提 Issue](https://github.com/h-yu-u/write-taste/issues)。请不要贴出自己的会话内容。
 

@@ -3,7 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openStore } from '../server/store.mjs';
-import { taste, mirror, journey } from '../server/views.mjs';
+import { taste, mirror, journey, past } from '../server/views.mjs';
+import { recall } from '../server/recall.mjs';
+import { checkAnswer } from '../server/ask.mjs';
+import { answers } from './answers.mjs';
+import { CLAUDE_OPEN } from '../server/open.mjs';
 import { topicAttention } from './topic-data.mjs';
 
 const tz='Asia/Shanghai', time=(day,hour=10,minute=0)=>Date.parse(`2026-${day}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00+08:00`);
@@ -122,12 +126,22 @@ export function fill(st){
   }
   notes.forEach(([day,hour,body],i)=>st.run('INSERT INTO notes VALUES(?,?,?)','n'+i,time(day,hour),body));
 }
+// 事先写好的回答要和现在找到的原话对得上。
+const day=new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
+function prepared(rows){
+  return Object.fromEntries(Object.entries(answers).map(([question,list])=>{
+    const {quotes}=recall(question,rows,{format:at=>day.format(at),now}), sentences=list.map(([text,refs])=>({text,refs}));
+    if(checkAnswer({care:false,sentences},quotes).sentences.length!==list.length)throw Error('示例回答和原话对不上，请重新试跑：'+question);
+    return [question,{care:false,sentences}];
+  }));
+}
 // 键与应用请求的地址一一对应，界面拿到的就是本机服务会返回的内容。
 export function demoData(){
   const dir=mkdtempSync(join(tmpdir(),'wt-demo-')), st=openStore(dir);
   try{
     fill(st);
-    const out={now:{note:st.row('SELECT id,body,at FROM notes ORDER BY at DESC LIMIT 1'),runner:null},taste:taste(st,tz),mirror:mirror(st,tz,now)};
+    const rows=st.q("SELECT 'e:'||event AS key,at,source,body FROM events JOIN files ON file=key WHERE body<>'继续' UNION ALL SELECT 'n:'||id,at,'note',body FROM notes");
+    const out={now:Array.from({length:8},(_,skip)=>past(st,tz,skip,now)),rows:rows.map(r=>[r.key,r.at,r.source,r.body]),answers:CLAUDE_OPEN?prepared(rows):{},taste:taste(st,tz),mirror:mirror(st,tz,now)};
     for(const days of [7,30,90])out['attention?days='+days]=topicAttention(days);
     for(const unit of ['week','month','year']){
       let page=out['journey?unit='+unit]=journey(st,{unit,tz,now});

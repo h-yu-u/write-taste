@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { readFile, stat, realpath } from 'node:fs/promises';
-import { resolve, sep } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { Hono } from 'hono';
 import { getCookie, setCookie } from 'hono/cookie';
 import { bodyLimit } from 'hono/body-limit';
@@ -8,6 +9,7 @@ import { openStore } from './store.mjs';
 import { inspectSources, clean } from './sources.mjs';
 import { jobs } from './jobs.mjs';
 import { LIMITS, urgent } from './ask.mjs';
+import { CLAUDE_OPEN } from './open.mjs';
 import { ownWords, recall } from './recall.mjs';
 import { attention, taste, mirror, journey, past, sends } from './views.mjs';
 
@@ -22,6 +24,8 @@ const headers={
 };
 export function createApp({dir,dist,sources,assistant=null,instance=token(),demo=false}){
   const st=openStore(dir), js=jobs(st,sources,assistant), app=new Hono();
+  // 已经连上的一直能用，也一直能断开。
+  const offered=()=>CLAUDE_OPEN||Boolean(js.linked())||existsSync(join(dir,'claude-trial'));
   const tickets=new Map(), sessions=new Map();let origin, onStop=()=>{}, last=Date.now();
   const issue=()=>{const t=token();const now=Date.now(); for(const [key,expires] of tickets)if(expires<now)tickets.delete(key);if(tickets.size>=64)tickets.delete(tickets.keys().next().value);tickets.set(t,now+60_000);return t;};
   app.use('*',async(c,next)=>{
@@ -57,6 +61,8 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     setCookie(c,'wt_session',key,{httpOnly:true,sameSite:'Strict',path:'/api/v1'});
     return c.json({ok:true});
   });
+  // 聊一聊找到的几句记在内存里，之后只按编号发，保证发出去的就是页面上显示的。删了手记或来源就作废。
+  const shown=new Map();
   let lastProbe=[];
   app.get('/api/v1/capabilities',async c=>{
     lastProbe=await inspectSources(sources);
@@ -67,6 +73,7 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     if(!b||!Array.isArray(b.sourceIds)||b.sourceIds.length>sources.length||b.sourceIds.some(x=>typeof x!=='string')||!Number.isSafeInteger(b.revision)||!(/^[\w-]{12,100}$/.test(b.key??'')))return c.json({error:'invalid-input'},422);
     const current=st.settings(), removed=current.sourceIds.some(id=>!b.sourceIds.includes(id));
     if(removed&&b.confirmRemove!==true)return c.json({error:'confirm-removal'},422);
+    if(removed)shown.clear();
     const out=js.configure({sourceIds:[...new Set(b.sourceIds)],revision:b.revision,key:b.key,allowEmpty:b.allowEmpty===true});
     return out.id?c.json({jobId:out.id},202):c.json({error:out.error},out.status);
   });
@@ -92,7 +99,7 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     return new Response(stream,{headers:{...headers,'Content-Type':'text/event-stream','X-Accel-Buffering':'no'}});
   });
   app.post('/api/v1/jobs/:id/cancel',c=>c.json({ok:js.cancel(c.req.param('id'))}));
-  app.get('/api/v1/now',c=>c.json({past:past(st,tz(c),Math.max(0,Number(c.req.query('skip'))||0)),linked:Boolean(js.linked())}));
+  app.get('/api/v1/now',c=>c.json({past:past(st,tz(c),Math.max(0,Number(c.req.query('skip'))||0)),linked:Boolean(js.linked()),offered:offered()}));
   app.post('/api/v1/notes',async c=>{
     const b=await c.req.json().catch(()=>null), body=typeof b?.body==='string'?b.body.trim():'';
     if(!body||body.length>6000)return c.json({error:'invalid-note'},422);
@@ -100,14 +107,14 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     return c.json({ok:true,id},201);
   });
   app.post('/api/v1/notes/:id/delete',c=>{
-    const gone=st.run('DELETE FROM notes WHERE id=?',c.req.param('id'));return gone.changes?c.json({ok:true}):c.notFound();
+    const gone=st.run('DELETE FROM notes WHERE id=?',c.req.param('id'));shown.clear();return gone.changes?c.json({ok:true}):c.notFound();
   });
   app.post('/api/v1/analysis',async c=>{
     const b=await c.req.json().catch(()=>null);if(b?.consent!==true)return c.json({error:'consent-required'},422);
     const id=js.analyze();return id?c.json({jobId:id},202):c.json({error:'analysis-unavailable'},422);
   });
-  // 在本机找原话。找到的这几句记在内存里，之后只按编号发，保证发出去的就是页面上显示的。
-  const shown=new Map(), fmt=new Map();
+  // 在本机找原话。
+  const fmt=new Map();
   const format=zone=>{if(!fmt.has(zone))fmt.set(zone,new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}));return at=>fmt.get(zone).format(at);};
   app.post('/api/v1/recall',async c=>{
     const b=await c.req.json().catch(()=>null), question=clean(b?.question).replace(/\s+/g,' ').slice(0,LIMITS.question);
@@ -130,12 +137,13 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     return id?c.json({jobId:id},202):c.json({error:'runner-unavailable'},422);
   });
   app.get('/api/v1/assistant',async c=>{
+    if(!offered())return c.json({offered:false,linked:false,found:null,sends:sends(st)});
     const path=js.linked(), found=await assistant?.find(path??undefined)??null;
-    return c.json({linked:Boolean(path),found,sends:sends(st)});
+    return c.json({offered:true,linked:Boolean(path),found,sends:sends(st)});
   });
   app.post('/api/v1/assistant/connect',async c=>{
     const b=await c.req.json().catch(()=>null);if(b?.consent!==true)return c.json({error:'consent-required'},422);
-    const found=await assistant?.find();
+    const found=offered()?await assistant?.find():null;
     if(!found?.ready||found.path!==b.path)return c.json({error:'runner-unavailable'},422);
     js.connect(assistant.id,found.path);return c.json({ok:true});
   });
