@@ -204,7 +204,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           </div>
           <template v-else>
             <p v-if="!room.found" class="prompts tries"><span class="muted">可以问</span><button v-for="q in examples" :key="q" type="button" class="quiet" @click="room.draft=q;submit()">{{q}}</button></p>
-            <Ask v-else :linked="Boolean(data?.linked)" :offered="Boolean(data?.offered)" @day="goDay" @again="searchAgain"/>
+            <Ask v-else :linked="data?.linked??undefined" :offered="Boolean(data?.offered)" @day="goDay" @again="searchAgain"/>
           </template>
         </section>
       </template>

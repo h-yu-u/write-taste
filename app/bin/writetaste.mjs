@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/http.mjs';
 import { makeSources } from '../server/sources.mjs';
-import { claudeRunner, findClaude } from '../server/claude.mjs';
+import { assistants } from '../server/assistants.mjs';
 
 if(Number(process.versions.node.split('.')[0])<24){console.error('WriteTaste 需要 Node.js 24 或更新版本。');process.exit(1);}
 const root=dirname(dirname(fileURLToPath(import.meta.url))), dist=join(root,'dist');
@@ -75,8 +75,6 @@ async function acquire(){
   }
   throw Error('本机服务正在启动，请稍后重试。');
 }
-// 只找不连。用户在设置里看过路径、点了「连接」才会调用。
-const assistant={id:'claude',find:path=>findClaude(path?{override:path}:{}),runner:claudeRunner};
 async function startService() {
   if(!await acquire())return;
   const instance=randomBytes(32).toString('hex');
@@ -89,7 +87,7 @@ async function startService() {
     await rm(lockPath,{force:true});
   };
   try {
-    service=createApp({dir,dist,sources:makeSources(process.env.WRITETASTE_SOURCE_HOME||homedir()),assistant,instance});
+    service=createApp({dir,dist,sources:makeSources(process.env.WRITETASTE_SOURCE_HOME||homedir()),assistants,instance});
     await new Promise((ok,fail)=>{server=serve({fetch:service.app.fetch,hostname:'127.0.0.1',port:0},ok);server.once('error',fail);});
     const {port}=server.address(), s={port,instance,version};
     let closing=false;const stop=()=>{if(closing)return;closing=true;void close();};
@@ -104,7 +102,7 @@ async function startService() {
   }catch(e){await close();throw e;}
 }
 try{
-  if(!['start','serve','status','stop'].includes(command))throw Error('用法：writetaste start [--open] [--json] [--foreground] [--with-claude] | status | stop');
+  if(!['start','serve','status','stop'].includes(command))throw Error('用法：writetaste start [--open] [--json] [--foreground] [--with-ai] | status | stop');
   if(command==='start'||command==='serve')await access(join(dist,'index.html')).catch(()=>{throw Error('缺少界面文件。从源码运行时，请先在 app 目录执行 npm ci && npm run build。');});
   if(command==='status'||command==='stop'){
     const s=await online();
@@ -116,8 +114,8 @@ try{
     }
   }else{
     await mkdir(dir,{recursive:true,mode:0o700});await chmod(dir,0o700);
-    // 用过一次就记住，以后不用再加。
-    if(flags.has('--with-claude'))await writeFile(join(dir,'claude-trial'),'',{mode:0o600});
+    // 用过一次就记住，以后不用再加。1.4.0 里叫 --with-claude。
+    if(flags.has('--with-ai')||flags.has('--with-claude'))await writeFile(join(dir,'claude-trial'),'',{mode:0o600});
     let existing=await online();
     // 升级后旧进程可能还在；只停止已验明身份的那个，再用新版本启动。
     if(existing&&existing.version!==version&&command!=='serve'){

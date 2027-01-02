@@ -5,8 +5,8 @@ import { batchesFor, extractInput, validateAnalysis } from './reflection.mjs';
 import { askInput, checkAnswer, checkWords, wordsInput } from './ask.mjs';
 
 const activeStates=['queued','running'], failures=new Set(['runner-timeout','runner-failed','runner-invalid-response','runner-unavailable','runner-signed-out','runner-limit','runner-unsafe']);
-// assistant：{find(path?) 找到的 Claude Code，runner(found) 怎么调用它}。没有就只在本机找原话。
-export function jobs(st,sources,assistant){
+// assistants：[{id, label, find(path?) 找到的命令行, runner(found) 怎么调用它}]。没有就只在本机找原话。
+export function jobs(st,sources,assistants=[]){
   const queue=[], controllers=new Map(), answers=new Map();
   let busy=false;
   // After a crash imports resume via startup sync. External calls are never replayed.
@@ -96,9 +96,13 @@ export function jobs(st,sources,assistant){
     if(state==='queued')st.run("UPDATE jobs SET status='cancelled' WHERE id=?",id);
     return true;
   }
-  const linked=()=>st.settings().runner?st.row('SELECT path FROM links WHERE id=?',st.settings().runner)?.path??null:null;
+  // 连着的是哪一个：{id,label,path}。
+  function linked(){
+    const one=assistants.find(a=>a.id===st.settings().runner), path=one&&st.row('SELECT path FROM links WHERE id=?',one.id)?.path;
+    return path?{id:one.id,label:one.label,path}:null;
+  }
   function connect(id,path){
-    st.tx(()=>{st.run('INSERT OR REPLACE INTO links VALUES(?,?)',id,path);st.run('UPDATE settings SET runner=?',id);});
+    st.tx(()=>{st.run('DELETE FROM links');st.run('INSERT INTO links VALUES(?,?)',id,path);st.run('UPDATE settings SET runner=?',id);});
   }
   // 断开时，正在问的停下，AI 得出的结果都删掉；发送记录留给用户自己清。
   function disconnect(){
@@ -108,9 +112,9 @@ export function jobs(st,sources,assistant){
   }
   // 每次用之前都重新看一眼那个路径：还在不在、是不是够新。
   async function ready(){
-    const path=linked(), found=path&&await assistant?.find(path);
+    const now=linked(), one=assistants.find(a=>a.id===now?.id), found=await one?.find(now.path);
     if(!found?.ready)throw Error('runner-unavailable');
-    return assistant.runner(found);
+    return one.runner(found);
   }
   async function send(kind,question,quotes,request,signal){
     const runner=await ready(), id=randomUUID(), chars=[question,...quotes.map(q=>q.text)].reduce((n,s)=>n+[...s].length,0);

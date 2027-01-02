@@ -2,8 +2,9 @@
 // 「聊一聊」下半部分：先列出本机找到的原话，点了才把写明的这几句发给 AI。
 import { ref, computed, nextTick, onUnmounted, watch } from 'vue';
 import { api, monitor, tz, useRoom } from './state.js';
+import { tools } from './tools.js';
 const room=useRoom(), emit=defineEmits(['day','again']);
-const props=defineProps({linked:Boolean,offered:Boolean});
+const props=defineProps({linked:Object,offered:Boolean});
 const erasing=ref(''), lit=ref([]), list=ref(null), waiting=ref('');
 let stream=null, jobId=null, clock=0;
 const found=computed(()=>room.found), answer=computed(()=>room.answer);
@@ -16,8 +17,8 @@ const title=computed(()=>{
   if(!f.quotes.length)return when?when+'，没有找到相关的话。':'没有找到相关的话。';
   return (when?when+'，':'')+(f.by==='open'?(f.from?'你说过的 ':'最近三个月，你说过的 ')+f.quotes.length+' 句话':'找到你说过的 '+f.quotes.length+' 句话');
 });
-const problems={'runner-signed-out':'Claude Code 还没有登录。在终端运行 claude 登录后再试。','runner-limit':'你的 Claude 额度暂时用完了，过一会儿再试。','runner-timeout':'等了两分钟还没有回答，先停下了。',
-  'runner-unavailable':'没有找到之前连接的 Claude Code，到设置里重新连接。','runner-unsafe':'Claude Code 带上了不该有的工具，已经停下，什么也没有执行。','expired':'这几句话是早些时候找的，请重新问一次。'};
+const problems={'runner-signed-out':t=>t.label+' 还没有登录。在终端运行 '+tools[t.id].login+' 登录后再试。','runner-limit':t=>t.label+' 的额度暂时用完了，过一会儿再试。','runner-timeout':()=>'等了两分钟还没有回答，先停下了。',
+  'runner-unavailable':t=>'没有找到之前连接的 '+t.label+'，到设置里重新连接。','runner-unsafe':t=>t.label+' 想用不该用的工具，已经停下，没有采用它的回答。','runner-invalid-response':t=>t.label+' 没有按要求的格式回答，可以再试一次。','expired':()=>'这几句话是早些时候找的，请重新问一次。'};
 watch(()=>found.value?.id,()=>{erasing.value='';lit.value=[];});
 // 一句话依据的几天，同一天只写一次。
 const days=refs=>[...new Set(refs.map(n=>found.value.quotes[n-1].day))].sort().map(day=>({day,refs:refs.filter(n=>found.value.quotes[n-1].day===day)}));
@@ -43,8 +44,8 @@ async function send(kind){
     if(found.value?.id!==id)return;
     if(end.status==='cancelled')return;
     if(end.status!=='done'||!end.result)throw Error(end.error||'failed');
-    if(kind==='words')emit('again',end.result.words);else room.answer=end.result;
-  }catch(e){if(found.value?.id===id)room.problemText=problems[e.message]??'这次没有成功，可以再试一次。';}
+    if(kind==='words')emit('again',end.result.words);else room.answer={...end.result,by:props.linked?.label};
+  }catch(e){if(found.value?.id===id)room.problemText=problems[e.message]?.(props.linked)??'这次没有成功，可以再试一次。';}
   finally{clearTimeout(clock);jobId=null;room.asking='';}
 }
 // 手记可以在这里删掉；删完重新找一次。
@@ -64,18 +65,18 @@ onUnmounted(()=>{stream?.close();clearTimeout(clock);});
       <template v-if="answer">
         <p v-for="(s,i) in answer.sentences" :key="i" class="said">{{s.text}}<span class="basis"><button v-for="d in days(s.refs)" :key="d.day" type="button" class="from" :aria-label="'看依据：'+say(d.day)+'说的话'" @click="point(d.refs)">{{say(d.day)}}</button></span></p>
         <p v-if="!answer.sentences.length" class="muted">从这些话里看不出答案。</p>
-        <p class="muted by"><span>Claude Code 根据下面的话写的，可能理解错。</span><button type="button" class="quiet" @click="room.ask(found.question)">写下我的想法</button></p>
+        <p class="muted by"><span>{{answer.by}} 根据下面的话写的，可能理解错。</span><button type="button" class="quiet" @click="room.ask(found.question)">写下我的想法</button></p>
       </template>
       <p v-else-if="room.asking" class="muted">{{waiting}}<button type="button" class="quiet" @click="stop">停下</button></p>
-      <template v-else-if="props.linked"><button type="button" class="primary" @click="send('ask')">让 Claude Code 说说看</button><small class="muted">会把问题和下面这 {{found.quotes.length}} 句发给 Claude，共 {{found.chars}} 字</small></template>
-      <button v-else type="button" class="quiet link" @click="room.change('settings')">连接 Claude Code，让它根据这些话回答</button>
+      <template v-else-if="props.linked"><button type="button" class="primary" @click="send('ask')">让 {{props.linked.label}} 说说看</button><small class="muted">会把问题和下面这 {{found.quotes.length}} 句发给{{tools[props.linked.id].to}}，共 {{found.chars}} 字</small></template>
+      <button v-else type="button" class="quiet link" @click="room.change('settings')">连接电脑上的 AI，让它根据这些话回答</button>
     </div>
     <p v-if="room.problemText" class="notice" role="status">{{room.problemText}}</p>
     <p class="muted count">{{title}}</p>
     <template v-if="!found.quotes.length&&!found.urgent">
       <p class="muted">换个词试试，或者只问一段时间，比如「上个月」。</p>
       <p v-if="room.asking" class="muted">正在想几个近义词……</p>
-      <p v-else-if="props.linked&&found.by==='words'&&!found.extra" class="reply"><button type="button" class="quiet link" @click="send('words')">让 Claude Code 想几个近义词再找</button><small class="muted">只发出这个问题</small></p>
+      <p v-else-if="props.linked&&found.by==='words'&&!found.extra" class="reply"><button type="button" class="quiet link" @click="send('words')">让 {{props.linked.label}} 想几个近义词再找</button><small class="muted">只发出这个问题</small></p>
     </template>
     <ol v-else ref="list" class="quotes">
       <li v-for="q in shown" :key="q.key" :data-ref="q.ref" :class="{lit:lit.includes(q.ref)}">

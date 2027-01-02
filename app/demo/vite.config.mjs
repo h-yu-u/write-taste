@@ -11,9 +11,9 @@ const showcaseHeadings = new Map([
 ]);
 // 示例里的回答事先准备好，界面上照实说明，不显示成正在发送。
 const askTexts=new Map([
-  ["const problems={","const problems={demo:'示例只备好了几个问题的回答。装到自己的电脑上，就能问你自己说过的话。',"],
-  ['会把问题和下面这 {{found.quotes.length}} 句发给 Claude，共 {{found.chars}} 字','示例不会发送。实际使用时，只发问题和下面这 {{found.quotes.length}} 句'],
-  ['Claude Code 根据下面的话写的，可能理解错。','示例回答，由 Claude Code 根据下面的虚构记录写成。']
+  ["const problems={","const problems={demo:()=>'示例只备好了几个问题的回答。装到自己的电脑上，就能问你自己说过的话。',"],
+  ['会把问题和下面这 {{found.quotes.length}} 句发给{{tools[props.linked.id].to}}，共 {{found.chars}} 字','示例不会发送。实际使用时，只发问题和下面这 {{found.quotes.length}} 句'],
+  ['{{answer.by}} 根据下面的话写的，可能理解错。','示例回答，由 Claude Code 根据下面的虚构记录写成。']
 ]);
 const appExamples="['我最近总在想什么？','上个月我在忙什么？']";
 const demo={
