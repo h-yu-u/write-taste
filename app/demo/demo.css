@@ -18,20 +18,16 @@ html{overflow:hidden}
   .now-card{margin-top:36px}
   .screen.attention{padding:28px 4.4% 22px}
   .screen.attention .lead{font-size:1rem}
-  .screen.attention h1,.screen.taste>h1,.screen.journey h1{font-size:clamp(24px,2.3vw,38px)}
-  .screen.taste,.screen.journey{max-width:none;padding:32px 7% 26px}
+  .screen.attention h1,.screen.taste>h1{font-size:clamp(24px,2.3vw,38px)}
+  .screen.taste{max-width:none;padding:32px 7% 26px}
   .taste .journey-content{grid-template-columns:minmax(0,1.65fr) minmax(230px,.85fr);gap:7%}
-  .screen.journey .journey-content{grid-template-columns:minmax(0,1.35fr) minmax(240px,.85fr);gap:9%}
   .journey-content .step{max-width:420px}
-  .screen.journey .rings{max-width:530px}
   .screen.mirror{max-width:none;padding:45px 0 20px}
   .mirror-body .lake{width:100%;max-width:none;height:auto}
 }
 .screen.attention .river-note{font-size:clamp(12px,1.4vw,23px)}
 .screen.attention .river-name{text-shadow:0 1px 2px #172719,0 0 5px #172719a6;letter-spacing:.045em}
 @media(max-width:499px){
-  .screen.journey h1{font-size:5.2vw;white-space:nowrap}
-  .screen.journey .switch button{padding:4px 11px}
   /* 标题占一整行，日期范围放到下一行，标题就不会断成三行。 */
   .screen.attention .row{flex-wrap:wrap;row-gap:0}
   .screen.attention h1{flex:1 0 100%;font-size:min(5.6vw,1.65rem)}
@@ -42,8 +38,11 @@ html{overflow:hidden}
   .screen.attention .river-name{letter-spacing:.015em}
 }
 
-/* 官网足迹：日期由左上角切换，单条记录直接在年轮上选。 */
-.screen.journey .journey-content .step > .year{display:none}
+/* 官网足迹：高度跟着宽度走；日期由左上角切换，哪一天直接点石头。 */
+.garden{min-height:0}
+@media(min-width:761px){.garden{min-height:clamp(560px,57vw,800px)}.garden .step{max-width:min(600px,92%);margin-top:clamp(90px,12vw,168px)}.garden.by-year .step{margin-top:clamp(36px,4.6vw,66px)}}
+.garden .when{padding-right:0}
+.garden .turn{display:none}
 
 /* 焦点沿手记卡片的圆角外沿；旧浏览器仍保留输入框原有提示。 */
 @supports selector(.editor:has(> textarea:focus)){

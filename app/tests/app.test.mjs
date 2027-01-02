@@ -134,10 +134,9 @@ test('没有分析时，足迹用会话和随手记按周、月、年合成；�
   const last=view('year','2025');
   assert.deepEqual([last.label,last.recent,last.items.map(i=>i.label),last.next,last.after],['2025 年',false,['6 月'],'2026','2026-12']);
   assert.equal(view('year','bad').key,'2026');
-  // 圆点：周一在正上方，月视图一圈一周，越近越靠外；12 月在正上方。
-  const spot=i=>[i.turn*7,i.ring*4].map(Math.round);
-  assert.deepEqual(month.items.map(spot),[[1,1],[0,4],[2,4]]);
-  assert.deepEqual([year.items[0].turn,year.items[0].ring,last.items[0].turn],[0,1,.5]);
+  // 石头的位置：月视图一行一周、一列是同一个星期几；年视图一行四个月。
+  assert.deepEqual([month.grid,month.items.map(i=>i.spot)],[[7,5],[[1,1],[0,4],[2,4]]]);
+  assert.deepEqual([year.grid,year.items[0].spot,last.items[0].spot,view('week').items.map(i=>i.spot)],[[4,3],[3,2],[1,1],[[0,0],[2,0]]]);
   // 一月初打开，看到的是最近一个月，不是刚开始的一月；往前翻仍是完整的十二月。
   const january=key=>journey(st,{unit:'month',key,tz:'Asia/Shanghai',now:Date.parse('2027-01-02T12:00:00Z')});
   assert.deepEqual([january().label,january().items.map(i=>i.id),january().prev,january().before],['最近一个月',['2026-12-21','2026-12-23'],'2026-12','2026-12-01']);

@@ -243,16 +243,15 @@ export function journey(store,{unit='month',key=null,tz='UTC',now=Date.now()}={}
     if(!buckets.has(id(day)))buckets.set(id(day),[]);
     buckets.get(id(day)).push({day,...days.get(day)});
   }
-  // 圆点的方向：周和月看星期几，周一在正上方；年看月份，像钟面一样，12 月在正上方。
-  // 离中心多远：月视图一圈是一周，周和年从里到外慢慢变近。
-  const week=day=>Date.parse(periodOf.week(day)), weeks=(week(last)-week(first))/DAY/7, monthsSince=day=>(day.slice(0,4)-first.slice(0,4))*12+(day.slice(5,7)-first.slice(5,7));
-  const ring=day=>byMonth?monthsSince(day)/11:unit==='week'?(Date.parse(day)-Date.parse(first))/DAY/6:(week(day)-week(first))/DAY/7/weeks;
+  // 石头的位置：月视图一行一周、一列是同一个星期几；周和年按先后排，一行四块。
+  const week=day=>Date.parse(periodOf.week(day)), monthsSince=day=>(day.slice(0,4)-first.slice(0,4))*12+(day.slice(5,7)-first.slice(5,7));
+  const spot=day=>{if(unit==='month')return [weekday(day),(week(day)-week(first))/DAY/7];const n=byMonth?monthsSince(day):(Date.parse(day)-Date.parse(first))/DAY;return [n%4,Math.floor(n/4)];};
   const items=[...buckets].map(([id,list])=>{
     const sessions=list.flatMap(d=>d.sessions).sort((a,b)=>b.size-a.size||a.at-b.at), notes=list.flatMap(d=>d.notes).reverse();
     const busiest=list.reduce((a,b)=>b.sessions.length>a.sessions.length?b:a), [opening=null,...others]=openings(store,sessions), day=list[0].day;
     return {
       id,label:byMonth?(rolling?periodLabel('month',id):Number(id.slice(5))+' 月'):monthDay(id)+' · 周'+weekdays[new Date(id).getUTCDay()],
-      turn:byMonth?Number(id.slice(5))%12/12:weekday(day)/7,ring:ring(day),
+      spot:spot(day),
       sessions:sessions.length,notes,noteCount:notes.length,
       events:list.flatMap(d=>d.events.map(event=>({...event,day:monthDay(d.day)}))),
       opening,others,
@@ -262,6 +261,6 @@ export function journey(store,{unit='month',key=null,tz='UTC',now=Date.now()}={}
   const index=keys.indexOf(current), sum=pick=>items.reduce((n,i)=>n+pick(i),0);
   const before=shown.length?active.findLast(day=>id(day)<id(shown[0])):null, after=shown.length?active.find(day=>id(day)>id(shown.at(-1))&&day<=end):null;
   return {unit,key:current,recent:rolling,label:rolling?recentLabel[unit]:periodLabel(unit,current),prev:keys[index-1]??null,next:index<0?null:keys[index+1]??null,
-    before:before?id(before):null,after:after?id(after):null,weeks:unit==='month'?weeks+1:0,
+    before:before?id(before):null,after:after?id(after):null,grid:unit==='month'?[7,spot(last)[1]+1]:[4,byMonth?3:2],
     total:{active:shown.length,sessions:sum(i=>i.sessions),notes:sum(i=>i.noteCount)},items};
 }

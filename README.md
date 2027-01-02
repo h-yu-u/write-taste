@@ -94,7 +94,7 @@ npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop
     <td width="50%" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-journey-night.webp">
-        <img src="docs/images/writetaste-journey.webp" alt="足迹页：最近一个月画成年轮，一圈是一周，圆点是有记录的日子，旁边是选中那天说过的话">
+        <img src="docs/images/writetaste-journey.webp" alt="足迹页：最近一个月画成一片沙庭，一行是一周，每块石头是有记录的一天，旁边是选中那天说过的话">
       </picture>
       <p><b>足迹</b><br>按周、月或年，回看聊过和写过什么。</p>
     </td>
