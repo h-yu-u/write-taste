@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>足迹：按周、月、年回看 · WriteTaste 写作品味</title>
-  <meta name="description" content="按周、月、年翻看过去的日子，每个圆点是一天或一个月，点开能看到当时说过的话。">
+  <title>按周、月、年回看 AI 聊天记录 · WriteTaste 写作品味</title>
+  <meta name="description" content="按周、月、年回看你和 Claude Code、Codex 聊过的日子，每个圆点是一天或一个月，点开能看到当时说过的话。">
   <link rel="canonical" href="https://writetaste.com/journey">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WriteTaste 写作品味">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="足迹：按周、月、年回看 · WriteTaste 写作品味">
-  <meta property="og:description" content="按周、月、年翻看过去的日子，每个圆点是一天或一个月，点开能看到当时说过的话。">
+  <meta property="og:title" content="按周、月、年回看 AI 聊天记录 · WriteTaste 写作品味">
+  <meta property="og:description" content="按周、月、年回看你和 Claude Code、Codex 聊过的日子，每个圆点是一天或一个月，点开能看到当时说过的话。">
   <meta property="og:url" content="https://writetaste.com/journey">
   <meta property="og:image" content="https://writetaste.com/assets/brand/writetaste-share.png">
   <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
   <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <link rel="stylesheet" href="/site.css">
   <script type="module" src="/see.js"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/why","/start","/privacy"]},"eagerness":"moderate"}]}</script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/why","/start","/chat-history","/privacy"]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <header class="top">
@@ -37,13 +37,17 @@
     <button class="menu" type="button" popovertarget="menu" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
   </header>
   <main class="see">
-    <div class="intro">
-      <h1>足迹</h1>
-      <p>按周、月、年翻看过去的日子，每个圆点是一天或一个月，点开能看到当时说过的话。</p>
-    </div>
     <iframe id="demo" src="/demo/#journey" title="WriteTaste 界面示例，数据是虚构的"></iframe>
     <p class="sample">示例数据，人物和内容都是虚构的。<br class="narrow">一个人用业余时间，给家里做了一本菜谱。</p>
     <a class="continue-link" href="/attention">看看哪几天聊得多 <span aria-hidden="true">→</span></a>
+    <div class="intro">
+      <h1>足迹：按周、月、年回看</h1>
+      <div>
+        <p>每个圆点是一天或一个月，点开能看到聊了几段、当时说过的一句话，还有写下的随手记。越靠外日子越近，圆点越大聊得越多。</p>
+        <p>Claude Code 默认会删掉 30 天以前的会话记录。在那之前导入过，你说过的话就会在本机留一份副本，以后还能回看。<a href="/chat-history">聊天记录存在哪里、能留多久</a></p>
+        <p><a href="/start">怎么在自己电脑上用</a></p>
+      </div>
+    </div>
   </main>
   <footer class="foot">
     <div class="foot-brand">
@@ -52,7 +56,7 @@
     </div>
     <nav aria-label="页脚导航">
       <div><h2>产品</h2><ul><li><a href="/now">此刻</a></li><li><a href="/attention">注意力</a></li><li><a href="/taste">品味</a></li><li><a href="/mirror">镜子</a></li><li><a href="/journey">足迹</a></li></ul></div>
-      <div><h2>帮助</h2><ul><li><a href="/why">初心</a></li><li><a href="/start">使用说明</a></li><li><a href="/privacy">隐私说明</a></li><li><a href="https://github.com/h-yu-u/write-taste/issues">反馈问题</a></li></ul></div>
+      <div><h2>帮助</h2><ul><li><a href="/why">初心</a></li><li><a href="/start">使用说明</a></li><li><a href="/chat-history">回看聊天记录</a></li><li><a href="/privacy">隐私说明</a></li><li><a href="https://github.com/h-yu-u/write-taste/issues">反馈问题</a></li></ul></div>
       <div><h2>开源</h2><ul><li><a href="https://github.com/h-yu-u/write-taste">源代码</a></li><li><a href="https://github.com/h-yu-u/write-taste/blob/main/CONTRIBUTING.md">参与贡献</a></li><li><a href="https://github.com/h-yu-u/write-taste/blob/main/LICENSE">MIT 许可</a></li></ul></div>
     </nav>
     <p class="foot-end"><span>© 2026 WriteTaste 写作品味</span></p>

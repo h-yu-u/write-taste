@@ -78,7 +78,7 @@ npx --yes https://writetaste.com/releases/writetaste-1.2.0.tgz stop
     <td width="50%" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-attention-night.webp">
-        <img src="docs/images/writetaste-attention.webp" alt="注意力页：近 30 天的会话数画成两条河流色带，分别是 Claude Code 和 Codex">
+        <img src="docs/images/writetaste-attention.webp" alt="注意力页：近 30 天的会话画成一条河，按开发、设计、写作、生活、学习和工作分色">
       </picture>
       <p><b>注意力</b><br>近 7、30 或 90 天，每天聊了几段、聊的是什么。</p>
     </td>
