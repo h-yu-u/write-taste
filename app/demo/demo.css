@@ -18,12 +18,10 @@ html{overflow:hidden}
   .now-card{margin-top:36px}
   .screen.attention{padding:28px 4.4% 22px}
   .screen.attention .lead{font-size:1rem}
-  .screen.attention h1,.screen.taste>h1,.screen.journey h1{font-size:clamp(24px,2.3vw,38px)}
-  .screen.taste,.screen.journey{max-width:none;padding:32px 7% 26px}
+  .screen.attention h1,.screen.taste>h1{font-size:clamp(24px,2.3vw,38px)}
+  .screen.taste{max-width:none;padding:32px 7% 26px}
   .taste .journey-content{grid-template-columns:minmax(0,1.65fr) minmax(230px,.85fr);gap:7%}
-  .screen.journey .journey-content{grid-template-columns:minmax(0,1.35fr) minmax(240px,.85fr);gap:9%}
   .journey-content .step{max-width:420px}
-  .journey-content .rings-chart{max-width:530px}
   .screen.mirror{max-width:none;padding:45px 0 20px}
   .mirror-body .lake{width:100%;max-width:none;height:auto}
 }
@@ -40,35 +38,17 @@ html{overflow:hidden}
   .screen.attention .river-name{letter-spacing:.015em}
 }
 
-/* 官网足迹：日期由左上角切换，单条记录直接在年轮上选。 */
-.screen.journey .journey-content .step > .year{display:none}
+/* 官网足迹：高度跟着宽度走；日期由左上角切换，哪一天直接点石头。 */
+.garden{min-height:0}
+@media(min-width:761px){.garden{min-height:clamp(560px,57vw,800px)}.garden .step{max-width:min(600px,92%);margin-top:clamp(90px,12vw,168px)}.garden.by-year .step{margin-top:clamp(36px,4.6vw,66px)}}
+.garden .when{padding-right:0}
+.garden .turn{display:none}
 
 /* 焦点沿手记卡片的圆角外沿；旧浏览器仍保留输入框原有提示。 */
 @supports selector(.editor:has(> textarea:focus)){
   .screen.now .editor:has(> textarea:focus){border-color:var(--mark)}
   .screen.now .editor > textarea:focus{outline:none}
 }
-
-/* 纸上的年轮：暖色留在木芯，外圈收敛成淡灰绿，尽量让记录本身更醒目。 */
-.rings-chart .ring-center{stop-color:#dfb77f;stop-opacity:.78}
-.rings-chart .ring-mid{stop-color:#e9d2a9;stop-opacity:.64}
-.rings-chart .ring-edge{stop-color:#b8c1a5;stop-opacity:.39}
-.rings-chart .ring-end{stop-color:#a6b493;stop-opacity:.33}
-.rings-chart .ring-ink{fill:none;stroke:#806338;stroke-width:.64}
-.rings-chart .ring-major{stroke:#8e6f42;stroke-width:.82}
-.rings-chart .ring-grain{fill:none;stroke:#977c51;stroke-width:.4;stroke-linecap:round}
-.rings-chart .ring-node{stroke-width:1.4}
-.rings-chart .ring-signal{stroke:#b8643d;stroke-width:.9;opacity:.66}
-.rings-chart [role=button]{-webkit-tap-highlight-color:transparent}
-@media(prefers-color-scheme:dark){
-  .rings-chart .ring-center{stop-color:#806245;stop-opacity:.76}
-  .rings-chart .ring-mid{stop-color:#5d5037;stop-opacity:.72}
-  .rings-chart .ring-edge{stop-color:#4c5943;stop-opacity:.48}
-  .rings-chart .ring-end{stop-color:#424f40;stop-opacity:.40}
-  .rings-chart .ring-ink,.rings-chart .ring-major,.rings-chart .ring-grain{stroke:#dcb884}
-  .rings-chart .ring-signal{stroke:#ed9a66}
-}
-
 
 /* 窄屏用短图注，不缩字号，也不牺牲放大文字后的自然换行。 */
 .taste .taste-caption-small{display:none}

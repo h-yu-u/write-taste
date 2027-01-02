@@ -48,7 +48,7 @@
     <p>在<a href="/">首页</a>点“复制 Skill 指令”，粘贴给能在你电脑上运行命令的 AI 助手，例如 Claude Code 或 Codex。也可以自己先装好 Skill，再对助手说“启动写作品味”：</p>
     <pre><code>npx skills add https://writetaste.com -g</code></pre>
     <h3>自己在终端运行</h3>
-    <pre><code>npx --yes https://writetaste.com/releases/writetaste-1.2.0.tgz start --open</code></pre>
+    <pre><code>npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz start --open</code></pre>
     <p>浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入也可以直接写随手记。</p>
     <h2>现在能用什么</h2>
     <ul>
@@ -56,7 +56,7 @@
       <li><b>注意力：</b>按主题显示近 7、30 或 90 天每天的会话数量。主题分开发、设计、写作、生活、学习和工作，按你话里的常见词在本机归类，难免有错。一段会话算一次，不代表花了多少时间。</li>
       <li><b>品味：</b>把你明确提过的要求归在一起，例如“简单一点”“别太啰嗦”，附上原话和日期。只认写明的中文说法，会有遗漏。</li>
       <li><b>镜子：</b>打开只见最近一个月的一条观察，例如有几晚聊到了深夜，再用一条随手记回答自己。看过的一周内不重复，除非没有别的可说。只数记录，不推测原因。</li>
-      <li><b>足迹：</b>按周、月或年回看哪些日子聊过、写过什么，附上当时说过的一句话和随手记。</li>
+      <li><b>足迹：</b>按周、月或年回看哪些日子聊过、写过什么，先放当时说过的一句话，再列那天还聊了什么和随手记。默认看最近一个月。</li>
       <li><b>随手记：</b>写下此刻的想法，只存在本机，也可以删除。</li>
     </ul>
     <h2>还没有开放什么</h2>
@@ -67,7 +67,7 @@
     <h3>提示需要 Node.js 24 怎么办？</h3>
     <p>说明当前用的 Node.js 版本太低。用 nvm 的话，先运行 <code>nvm install 24</code>，再运行 <code>nvm use 24</code>，然后重新启动。也可以从 <a href="https://nodejs.org/">Node.js 官网</a>安装新版本。</p>
     <h3>怎样停止和卸载？</h3>
-    <pre><code>npx --yes https://writetaste.com/releases/writetaste-1.2.0.tgz stop</code></pre>
+    <pre><code>npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop</code></pre>
     <p>停止后，删除个人文件夹里的 <code>.writetaste</code>，导入的副本和随手记就都清除了。原始会话不受影响。</p>
   </main>
   <footer class="foot">

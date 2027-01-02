@@ -1,8 +1,7 @@
 import { wishesIn } from './wishes.mjs';
 import { topicNames, topicOf as guess } from './topics.mjs';
-const DAY=86400000;
+import { DAY, dayString, periodOf, weekday } from './periods.mjs';
 const dateFmt=tz=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
-const dayString=(d)=>new Date(d).toISOString().slice(0,10);
 const sourceLabel={claude:'Claude Code',codex:'Codex'};
 const palette=['#25482e','#6d936f','#dca650','#d1561d','#4a83a0','#8c4a6e'], reserved={'其他':'#a79a7d','未分类':'#b5ab92'};
 
@@ -175,7 +174,7 @@ export function observations(store,tz,now=Date.now()){
 
   const longest=recent.reduce((a,b)=>!a||b.size>a.size?b:a,null);
   if(longest?.size>=5){
-    const line=opening(store,[longest]);
+    const [line]=openings(store,[longest],1);
     out.push({key:'longest',observation:'最长的一段，你说了 '+longest.size+' 次话',basis:'最近 30 天说得最多的一段'+(line?'，你说：「'+plain(line,26)+'」':'，按你发出的消息数计算。'),question:'那件事，后来怎么样了？'});
   }
   if(recent.length)out.push({key:'count',observation:'你和 AI 聊了 '+recent.length+' 段',basis:'最近 30 天，按会话开始的日期计算。',question:'其中哪一段，你现在还记得？'});
@@ -195,32 +194,32 @@ export function mirror(store,tz,now=Date.now()){
 }
 const weekdays='日一二三四五六';
 const monthDay=day=>Number(day.slice(5,7))+' 月 '+Number(day.slice(8,10))+' 日';
-const periods={
-  week:day=>{const at=Date.parse(day+'T00:00:00Z');return dayString(at-(new Date(at).getUTCDay()+6)%7*DAY);},
-  month:day=>day.slice(0,7),
-  year:day=>day.slice(0,4)
-};
-function periodDays(unit,key){
-  const start=Date.parse(unit==='week'?key:unit==='month'?key+'-01':key+'-01-01'), end=new Date(start);
-  if(unit==='week')end.setUTCDate(end.getUTCDate()+7);else if(unit==='month')end.setUTCMonth(end.getUTCMonth()+1);else end.setUTCFullYear(end.getUTCFullYear()+1);
-  return {start,count:Math.round((end-start)/DAY)};
-}
 const periodLabel=(unit,key)=>{
   if(unit==='year')return key+' 年';
   if(unit==='month')return key.slice(0,4)+' 年 '+Number(key.slice(5))+' 月';
   return monthDay(key)+' – '+monthDay(dayString(Date.parse(key)+6*DAY));
 };
-// 会话开头常是命令或一句“继续”，只取看得出在聊什么的一句。
-function opening(store,sessions){
-  for(const {source,session} of sessions.slice(0,8)){
+// 会话开头常是命令或一句“继续”，每段只取看得出在聊什么的一句，聊得多的在前，说过一样的只留一次。
+function openings(store,sessions,limit=5){
+  const lines=new Set();
+  for(const {source,session} of sessions.slice(0,24)){
     for(const {body} of store.q('SELECT body FROM files JOIN events ON file=key WHERE source=? AND session=? ORDER BY at LIMIT 3',source,session)){
       const line=body.split('\n').map(x=>x.trim()).find(x=>!/^[/<{[$#]/.test(x)&&(x.match(/[\p{L}\p{N}]/gu)?.length??0)>=6);
-      if(line)return [...line].length>64?[...line].slice(0,64).join('')+'……':line;
+      if(line){lines.add([...line].length>64?[...line].slice(0,64).join('')+'……':line);break;}
     }
+    if(lines.size===limit)break;
   }
-  return null;
+  return [...lines];
 }
+// 一段日子的头一天和最后一天。
+function periodDays(unit,key){
+  if(unit==='week')return [key,dayString(Date.parse(key)+6*DAY)];
+  if(unit==='year')return [key+'-01-01',key+'-12-31'];
+  return [key+'-01',dayString(Date.UTC(Number(key.slice(0,4)),Number(key.slice(5)),0))];
+}
+const recentLabel={week:'最近一周',month:'最近一个月',year:'最近一年'};
 // 足迹先用本机记录：周和月按天、年按月合成一个点。分析得到的经历只做补充，没有也照常显示。
+// 当前这一周、月、年换成到今天为止的最近一段，月初和周一打开也不会只剩一两个点。
 export function journey(store,{unit='month',key=null,tz='UTC',now=Date.now()}={}){
   const fmt=dateFmt(tz), days=new Map();
   const at=day=>{if(!days.has(day))days.set(day,{sessions:[],notes:[],events:[]});return days.get(day);};
@@ -231,28 +230,37 @@ export function journey(store,{unit='month',key=null,tz='UTC',now=Date.now()}={}
     if(item.kind!=='event'||seen.has(item.at+'|'+item.label))continue;
     seen.add(item.at+'|'+item.label);at(item.at).events.push({title:item.label,text:item.text});
   }
-  const of=periods[unit], today=of(fmt.format(now));
-  const keys=[...new Set([...days.keys()].map(of))].sort();
-  const current=keys.includes(key)?key:keys.includes(today)?today:keys.at(-1)??today;
-  const {start,count}=periodDays(unit,current), buckets=new Map();
-  for(const day of [...days.keys()].filter(day=>of(day)===current).sort()){
-    const id=unit==='year'?day.slice(0,7):day;
-    if(!buckets.has(id))buckets.set(id,[]);
-    buckets.get(id).push({day,...days.get(day)});
+  const byMonth=unit==='year', of=periodOf[unit], id=day=>byMonth?day.slice(0,7):day;
+  const active=[...days.keys()].sort(), end=fmt.format(now), today=of(end);
+  // 最近一个月取 31 天，这个月的 1 日才不会漏掉。
+  const since=byMonth?Number(end.slice(0,4))-(end.slice(5,7)==='12'?0:1)+'-'+String(Number(end.slice(5,7))%12+1).padStart(2,'0')+'-01':dayString(Date.parse(end)-(unit==='week'?6:30)*DAY);
+  const recent=active.filter(day=>day>=since&&day<=end);
+  const keys=[...new Set([...active.map(of).filter(k=>k<today),...recent.length?[today]:[]])].sort();
+  const current=keys.includes(key)?key:keys.at(-1)??today, rolling=current===today;
+  const [first,last]=rolling?[since,end]:periodDays(unit,current);
+  const shown=rolling?recent:active.filter(day=>of(day)===current), buckets=new Map();
+  for(const day of shown){
+    if(!buckets.has(id(day)))buckets.set(id(day),[]);
+    buckets.get(id(day)).push({day,...days.get(day)});
   }
+  // 石头的位置：月视图一行一周、一列是同一个星期几；周和年按先后排，一行四块。
+  const week=day=>Date.parse(periodOf.week(day)), monthsSince=day=>(day.slice(0,4)-first.slice(0,4))*12+(day.slice(5,7)-first.slice(5,7));
+  const spot=day=>{if(unit==='month')return [weekday(day),(week(day)-week(first))/DAY/7];const n=byMonth?monthsSince(day):(Date.parse(day)-Date.parse(first))/DAY;return [n%4,Math.floor(n/4)];};
   const items=[...buckets].map(([id,list])=>{
-    const sessions=list.flatMap(d=>d.sessions), notes=list.flatMap(d=>d.notes);
-    const busiest=list.reduce((a,b)=>b.sessions.length>a.sessions.length?b:a);
+    const sessions=list.flatMap(d=>d.sessions).sort((a,b)=>b.size-a.size||a.at-b.at), notes=list.flatMap(d=>d.notes).reverse();
+    const busiest=list.reduce((a,b)=>b.sessions.length>a.sessions.length?b:a), [opening=null,...others]=openings(store,sessions), day=list[0].day;
     return {
-      id,label:unit==='year'?Number(id.slice(5))+' 月':monthDay(id)+' · 周'+weekdays[new Date(id).getUTCDay()],
-      place:unit==='year'?(Number(id.slice(5))-1)/11:(Date.parse(id)-start)/DAY/(count-1),
-      sessions:sessions.length,notes:notes.slice(-3).reverse(),noteCount:notes.length,
+      id,label:byMonth?(rolling?periodLabel('month',id):Number(id.slice(5))+' 月'):monthDay(id)+' · 周'+weekdays[new Date(id).getUTCDay()],
+      spot:spot(day),
+      sessions:sessions.length,notes,noteCount:notes.length,
       events:list.flatMap(d=>d.events.map(event=>({...event,day:monthDay(d.day)}))),
-      opening:opening(store,sessions.sort((a,b)=>b.size-a.size||a.at-b.at)),
-      busiest:unit==='year'&&list.length>1&&busiest.sessions.length>1?{day:monthDay(busiest.day),sessions:busiest.sessions.length}:null
+      opening,others,
+      busiest:byMonth&&list.length>1&&busiest.sessions.length>1?{day:monthDay(busiest.day),sessions:busiest.sessions.length}:null
     };
   });
   const index=keys.indexOf(current), sum=pick=>items.reduce((n,i)=>n+pick(i),0);
-  return {unit,key:current,label:periodLabel(unit,current),prev:keys[index-1]??null,next:index<0?null:keys[index+1]??null,
-    total:{active:[...days.keys()].filter(day=>of(day)===current).length,sessions:sum(i=>i.sessions),notes:sum(i=>i.noteCount)},items};
+  const before=shown.length?active.findLast(day=>id(day)<id(shown[0])):null, after=shown.length?active.find(day=>id(day)>id(shown.at(-1))&&day<=end):null;
+  return {unit,key:current,recent:rolling,label:rolling?recentLabel[unit]:periodLabel(unit,current),prev:keys[index-1]??null,next:index<0?null:keys[index+1]??null,
+    before:before?id(before):null,after:after?id(after):null,grid:unit==='month'?[7,spot(last)[1]+1]:[4,byMonth?3:2],
+    total:{active:shown.length,sessions:sum(i=>i.sessions),notes:sum(i=>i.noteCount)},items};
 }

@@ -91,12 +91,18 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('link',{name:'足迹',exact:true}).click();
   for(const range of ['周','年','月']){
     await page.getByRole('button',{name:range,exact:true}).click();
-    await page.locator('.step h2').getByText(/段会话/).waitFor();
+    await page.locator('.journey .period').getByText({周:'最近一周',月:'最近一个月',年:'最近一年'}[range]).waitFor();
+    await page.locator('.journey .step .when').getByText(/段会话/).waitFor();
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:820});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
   }
+  // 移上去显示日期，不改变选中；走到头就停住。
+  const dot=page.locator('.stones [aria-pressed=true]'), label=await dot.getAttribute('aria-label');
+  await dot.hover();
+  assert.equal(await page.locator('.stone-tip b').textContent(),label.split('，')[0]);
+  await page.getByRole('button',{name:'下一个足迹'}).and(page.locator(':disabled')).waitFor();
   await page.getByRole('link',{name:'设置',exact:true}).click();
   await page.getByRole('checkbox',{name:'Claude Code'}).uncheck();
   await page.getByText('清除取消选择的来源及其关联分析。').check();
