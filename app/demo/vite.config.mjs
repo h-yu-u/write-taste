@@ -2,7 +2,6 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { demoData } from './data.mjs';
-import { paperRings } from './paper-rings.mjs';
 const here=path=>fileURLToPath(new URL(path,import.meta.url));
 // 官网示例的顶栏已标明栏目，内容标题只描述画面，不改安装包里的文案。
 const showcaseHeadings = new Map([
@@ -22,17 +21,6 @@ const demo={
   transform(code,id){
     if(id===here('../web/River.vue'))return code.replace('[0,.25,.5,.75,1]', '(props.data.showcase?[0,7/29,14/29,21/29,1]:[0,.25,.5,.75,1])');
     if(id===here('../web/style.css'))return code.replace(/@font-face\{[^}]*\}/g,'');
-    if(id===here('../web/Art.vue')){
-      const ringDot = 'v-for="(n,i) in nodes"';
-      if(!code.includes(ringDot))this.error('官网示例的年轮圆点未找到');
-      const before = code.indexOf('<defs><filter id="ringgrain"');
-      const after = code.indexOf('<g v-for="(n,i) in nodes"',before);
-      if(before<0||after<0)this.error('找不到旧年轮背景');
-      code=code.slice(0,before)+paperRings()+'\n    '+code.slice(after);
-      const halo='<circle v-if="i===selected" class="ring-signal" :cx="n.x" :cy="n.y" :r="n.r+6" fill="none" pointer-events="none"/>';
-      code=code.replace('<circle :cx="n.x" :cy="n.y" :r="i===selected?n.r+2:n.r"',halo+'<circle class="ring-node" :cx="n.x" :cy="n.y" :r="i===selected?n.r+1.4:n.r*.82"');
-      return code.replace(ringDot, ringDot + " @pointerenter=\"$event.pointerType==='mouse' && emit('select',i)\"");
-    }
     if(id===here('../web/App.vue')){
       for(const [from,to] of showcaseHeadings){
         const heading='<h1>'+from+'</h1>';

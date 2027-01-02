@@ -3,8 +3,10 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api, monitor, useRoom, pages, tz } from './state.js';
 import Art from './Art.vue';
 import Pick from './Pick.vue';
+import Rings from './Rings.vue';
 import River from './River.vue';
 import { slide } from './slide.js';
+import { nearest, periodKey } from '../server/periods.mjs';
 
 const room=useRoom();
 // room.page 是要去的页面，view 是正显示的页面：数据到了才换，中间不露空白。
@@ -27,8 +29,16 @@ const units=[['week','周'],['month','月'],['year','年']];
 const statsOnly=computed(()=>!room.settings.runner);
 const removing=ref(false);
 const activeItem=computed(()=>data.value?.items?.[selected.value]);
+// 右边先放原话。没有像样的一句就放随手记，再没有才放数量。
+const words=computed(()=>{
+  const i=activeItem.value;if(!i)return null;
+  const note=!i.events.length&&!i.opening?i.notes[0]:undefined, title=i.events[0]?.title??i.opening??note;
+  return {title:title??count(i.sessions,i.noteCount),amount:title?count(i.sessions,i.noteCount):'',by:i.events.length||!title?'':note?'，你写下':'，你说',quote:i.events.length?i.opening:null,notes:note?i.notes.slice(1):i.notes};
+});
 const activeMirror=computed(()=>view.value==='mirror'&&data.value?.observation?data.value:null);
 const selectedTaste=computed(()=>Array.isArray(data.value)?data.value[selected.value]:null);
+// 切换周月年或前后翻的时候，记着要停在哪一天。
+let wanted=null;
 let requestSequence=0;
 let viewStream=null, arrival='';
 
@@ -59,7 +69,7 @@ async function reload(init=true){
     }
     const query='?tz='+tz+(page==='attention'?'&days='+days.value:page==='journey'?'&unit='+unit.value+(period.value?'&key='+period.value:''):'');
     const r=await api(page+query);
-    if(seq===requestSequence){enter(r);if(page==='journey')selected.value=Math.max(0,r.items.length-1);}
+    if(seq===requestSequence){enter(r);if(page==='journey'){selected.value=wanted?nearest(r.items,wanted):Math.max(0,r.items.length-1);wanted=null;}}
   }catch(e){if(seq===requestSequence){if(e.message==='locked')room.locked=true;else{enter(null);readerror.value=true;}}}
   finally{clearTimeout(late);}
 }
@@ -127,10 +137,20 @@ async function removeNote(){
   try{await api('notes/'+data.value.note.id+'/delete',{});await reload(false);notice.value='已删除这条手记。';}
   catch{notice.value='没能删除，请重试。';}
 }
+function visit(next,id){wanted=id;unit.value=next;period.value=id?periodKey(next,id):null;}
+// 走到这一段的尽头就接着去前一段或后一段，再没有记录就停住。
 function shift(delta){
-  if(room.page==='journey'&&data.value?.items?.length)selected.value=(selected.value+delta+data.value.items.length)%data.value.items.length;
+  const d=data.value, next=selected.value+delta;
+  if(room.page!=='journey'||!d?.items?.length)return;
+  if(d.items[next])selected.value=next;
+  else if(delta<0?d.before:d.after)visit(unit.value,delta<0?d.before:d.after);
 }
-function setUnit(next){if(unit.value!==next){unit.value=next;period.value=null;}}
+// 正看着最近一周或一个月，换到更大的范围还是最近一段，不跳到上一年。
+function setUnit(next){
+  if(unit.value===next)return;
+  const order=units.map(([id])=>id), wider=data.value?.recent&&order.indexOf(next)>order.indexOf(unit.value);
+  visit(next,activeItem.value?.id);if(wider)period.value=null;
+}
 function count(sessions,notes){return [sessions&&sessions+' 段会话',notes&&notes+' 条手记'].filter(Boolean).join('，');}
 const tab=id=>nav.value?.children[pages.findIndex(([page])=>page===id)];
 watch(()=>room.page,(to,from)=>{void reload();slide(tab(from),tab(to));},{flush:'post'});
@@ -206,7 +226,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         <h1>我的品味</h1>
         <template v-if="selectedTaste">
           <div class="journey-content">
-            <Art kind="taste" :items="data" :selected="selected" @select="selected=$event"/>
+            <Art :items="data" :selected="selected" @select="selected=$event"/>
             <div aria-live="polite" class="step"><div :key="selectedTaste.label" class="fade">
               <small>在 {{selectedTaste.weight}} 段会话或手记里提过</small>
               <h2>{{selectedTaste.label}}</h2>
@@ -237,20 +257,21 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
         <template v-if="data?.items">
           <div class="year period"><button class="quiet" aria-label="更早" :disabled="!data.prev" @click="period=data.prev">‹</button><span aria-live="polite">{{data.label}}</span><button class="quiet" aria-label="更近" :disabled="!data.next" @click="period=data.next">›</button></div>
           <div v-if="activeItem" class="journey-content">
-            <Art kind="rings" :items="data.items" :selected="selected" @select="selected=$event"/>
+            <Rings :items="data.items" :unit="data.unit" :weeks="data.weeks" :selected="selected" @select="selected=$event" @step="shift"/>
             <div aria-live="polite" class="step"><div :key="data.label+selected" class="fade">
-              <small>{{activeItem.label}}</small>
-              <h2>{{activeItem.events[0]?.title??count(activeItem.sessions,activeItem.noteCount)}}</h2>
+              <small>{{activeItem.label+words.by}}</small>
+              <h2>{{words.title}}</h2>
               <p v-for="(event,i) in activeItem.events" :key="i"><b v-if="i">{{event.title}}</b> {{event.text}}</p>
-              <p v-if="activeItem.events.length" class="muted">{{count(activeItem.sessions,activeItem.noteCount)}}</p>
-              <blockquote v-if="activeItem.opening"><small>{{activeItem.sessions>1?'聊得最多的一段里，你说':'你说'}}</small>{{activeItem.opening}}</blockquote>
-              <blockquote v-for="(note,i) in activeItem.notes" :key="'n'+i" class="own"><small>随手记</small><span>{{note}}</span></blockquote>
-              <p v-if="activeItem.noteCount>activeItem.notes.length" class="muted">还有 {{activeItem.noteCount-activeItem.notes.length}} 条手记。</p>
-              <p v-if="activeItem.busiest" class="muted">{{activeItem.busiest.day}}聊得最多，有 {{activeItem.busiest.sessions}} 段。</p></div>
-              <div v-if="data.items.length>1" class="year"><button class="quiet" aria-label="上一个足迹" @click="shift(-1)">←</button><button class="quiet" aria-label="下一个足迹" @click="shift(1)">→</button></div>
+              <p v-if="words.amount||activeItem.busiest" class="muted">{{words.amount}}<template v-if="activeItem.busiest">。{{activeItem.busiest.day}}聊得最多，有 {{activeItem.busiest.sessions}} 段</template></p>
+              <blockquote v-if="words.quote"><small>你说</small>{{words.quote}}</blockquote>
+              <blockquote v-if="activeItem.others.length"><small>{{data.unit==='year'?'那个月还聊了':'那天还聊了'}}</small><p v-for="line in activeItem.others" :key="line">{{line}}</p></blockquote>
+              <blockquote v-for="(note,i) in words.notes.slice(0,2)" :key="'n'+i" class="own"><small>随手记</small><span>{{note}}</span></blockquote>
+              <details v-if="words.notes.length>2"><summary>还有 {{words.notes.length-2}} 条手记</summary><blockquote v-for="(note,i) in words.notes.slice(2)" :key="i" class="own"><small>随手记</small><span>{{note}}</span></blockquote></details>
+              <button v-if="data.unit==='year'" class="quiet into" @click="setUnit('month')">看这个月的每一天 →</button></div>
+              <div class="year"><button class="quiet" aria-label="上一个足迹" :disabled="!selected&&!data.before" @click="shift(-1)">←</button><button class="quiet" aria-label="下一个足迹" :disabled="selected===data.items.length-1&&!data.after" @click="shift(1)">→</button></div>
             </div>
           </div>
-          <p v-if="activeItem" class="chart-caption">{{data.total.active}} 天留下了足迹，共 {{count(data.total.sessions,data.total.notes)||data.items.length+' 件事'}}。越靠外日子越近，圆点越大会话越多。</p>
+          <p v-if="activeItem" class="chart-caption">{{data.total.active}} 天留下了足迹，共 {{count(data.total.sessions,data.total.notes)||data.items.length+' 件事'}}。{{data.unit==='month'?'一圈是一周，':''}}越靠外日子越近，圆点越大聊得越多<template v-if="data.total.notes">，空心的写过随手记</template>。</p>
           <p v-else class="empty">还没有足迹。导入会话，或写一条随手记，就会出现在这里。</p>
         </template>
       </template>

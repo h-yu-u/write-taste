@@ -8,6 +8,7 @@ import { makeSources,clean,parseFile,inspectSources } from '../server/sources.mj
 import { validateAnalysis,validateAnswer,batchesFor } from '../server/reflection.mjs';
 import { smooth,layout } from '../web/river.js';
 import { mirror,observations,taste,journey,attention } from '../server/views.mjs';
+import { nearest,periodKey } from '../server/periods.mjs';
 import { openStore } from '../server/store.mjs';
 import { topicOf,topicNames } from '../server/topics.mjs';
 import { wishesIn } from '../server/wishes.mjs';
@@ -109,30 +110,45 @@ test('没有分析时，足迹用会话和随手记按周、月、年合成；�
   const base=await realpath(await mkdtemp(join(tmpdir(),'wt-journey-'))),svc=createApp({sources:[],dir:join(base,'db'),dist:'dist'}),st=svc.st;
   t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
   const now=Date.parse('2026-12-27T12:00:00Z'),view=(unit,key)=>journey(st,{unit,key,tz:'Asia/Shanghai',now});
-  assert.deepEqual([view('month').label,view('month').items,view('month').prev],['2026 年 12 月',[],null]);
+  assert.deepEqual([view('month').label,view('month').items,view('month').prev],['最近一个月',[],null]);
   const session=(id,at,...bodies)=>{
     st.run('INSERT INTO files VALUES(?,?,?,?)',id,'claude','x',id);
     bodies.forEach((body,i)=>st.run('INSERT INTO events VALUES(?,?,?,?,?,?)',id,id+i,null,Date.parse(at)+i*1000,body,id+i));
   };
   session('a','2026-12-21T02:00:00Z','/clear','帮我想想周末去哪里走走');
   session('b','2026-12-21T03:00:00Z','继续');
+  session('e','2026-12-21T04:00:00Z','给阳台的花写一张浇水表');
   // 上海时间已经是 12 月 1 日。
   session('c','2026-11-30T17:00:00Z','整理一下读书笔记的结构');
   session('d','2025-06-01T03:00:00Z','去年的一个问题怎么解决');
-  st.run('INSERT INTO notes VALUES(?,?,?)','n1',Date.parse('2026-12-23T03:00:00Z'),'今天很自在。');
+  for(const [id,at,body] of [['n1','2026-12-23T03:00:00Z','今天很自在。'],['n2','2026-12-23T04:00:00Z','风很大。']])st.run('INSERT INTO notes VALUES(?,?,?)',id,Date.parse(at),body);
   const week=view('week');
-  assert.deepEqual([week.label,week.prev,week.next],['12 月 21 日 – 12 月 27 日','2026-11-30',null]);
-  assert.deepEqual(week.items.map(i=>[i.label,i.sessions,i.notes,i.opening]),[
-    ['12 月 21 日 · 周一',2,[],'帮我想想周末去哪里走走'],['12 月 23 日 · 周三',0,['今天很自在。'],null]]);
+  assert.deepEqual([week.label,week.recent,week.prev,week.next],['最近一周',true,'2026-11-30',null]);
+  assert.deepEqual(week.items.map(i=>[i.label,i.sessions,i.notes,i.opening,i.others]),[
+    ['12 月 21 日 · 周一',3,[],'帮我想想周末去哪里走走',['给阳台的花写一张浇水表']],['12 月 23 日 · 周三',0,['风很大。','今天很自在。'],null,[]]]);
   const month=view('month');
   assert.deepEqual(month.items.map(i=>i.id),['2026-12-01','2026-12-21','2026-12-23']);
-  assert.deepEqual([month.total,month.prev],[{active:3,sessions:3,notes:1},'2025-06']);
+  assert.deepEqual([month.total,month.prev,month.before,month.after],[{active:3,sessions:4,notes:2},'2025-06','2025-06-01',null]);
   const year=view('year');
-  assert.deepEqual(year.items.map(i=>[i.label,i.sessions,i.noteCount,i.busiest]),[['12 月',3,1,{day:'12 月 21 日',sessions:2}]]);
-  assert.deepEqual([view('year','2025').items.map(i=>i.label),view('year','2025').next],[['6 月'],'2026']);
+  assert.deepEqual(year.items.map(i=>[i.label,i.sessions,i.noteCount,i.busiest]),[['2026 年 12 月',4,2,{day:'12 月 21 日',sessions:3}]]);
+  const last=view('year','2025');
+  assert.deepEqual([last.label,last.recent,last.items.map(i=>i.label),last.next,last.after],['2025 年',false,['6 月'],'2026','2026-12']);
   assert.equal(view('year','bad').key,'2026');
+  // 圆点：周一在正上方，月视图一圈一周，越近越靠外；12 月在正上方。
+  const spot=i=>[i.turn*7,i.ring*4].map(Math.round);
+  assert.deepEqual(month.items.map(spot),[[1,1],[0,4],[2,4]]);
+  assert.deepEqual([year.items[0].turn,year.items[0].ring,last.items[0].turn],[0,1,.5]);
+  // 一月初打开，看到的是最近一个月，不是刚开始的一月；往前翻仍是完整的十二月。
+  const january=key=>journey(st,{unit:'month',key,tz:'Asia/Shanghai',now:Date.parse('2027-01-02T12:00:00Z')});
+  assert.deepEqual([january().label,january().items.map(i=>i.id),january().prev,january().before],['最近一个月',['2026-12-21','2026-12-23'],'2026-12','2026-12-01']);
+  assert.deepEqual([january('2026-12').label,january('2026-12').items.length,january('2026-12').next],['2026 年 12 月',3,'2027-01']);
+  // 31 日那天，1 日还在最近一个月里。
+  assert.equal(journey(st,{unit:'month',tz:'Asia/Shanghai',now:Date.parse('2026-12-31T12:00:00Z')}).items[0].id,'2026-12-01');
   st.run('INSERT INTO analyses VALUES(?,?,?,?)','a','r','claude',JSON.stringify([{kind:'event',at:'2026-12-22',label:'去了西湖',text:'你说那天去了西湖。'}]));
   assert.deepEqual(view('week').items.map(i=>[i.id,i.events.length]),[['2026-12-21',0],['2026-12-22',1],['2026-12-23',0]]);
+  // 换范围以后停在原来那天或之前最近的一天。
+  assert.deepEqual([periodKey('month','2026-01'),periodKey('year','2026-01-31'),periodKey('week','2027-01-02')],['2026-01','2026','2026-12-28']);
+  assert.deepEqual(['2026-12','2026-12-22','2026-12-01','2026-11-20'].map(id=>nearest(month.items,id)),[2,1,0,0]);
 });
 
 test('品味只收明确提过的要求；反面说法和贴进来的材料不算',()=>{

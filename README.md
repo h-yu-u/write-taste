@@ -34,7 +34,7 @@
 需要 [Node.js](https://nodejs.org/) 24 或更新版本。在终端运行：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.2.0.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz start --open
 ```
 
 浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入，也可以直接写随手记。
@@ -62,7 +62,7 @@ npx skills add https://writetaste.com -g
 页面闲置 15 分钟后，服务会自己停止。也可以手动停止：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.2.0.tgz stop
+npx --yes https://writetaste.com/releases/writetaste-1.3.0.tgz stop
 ```
 
 停止后删除 `~/.writetaste/`，导入的副本和随手记就都清除了。原始会话不受影响。
@@ -94,7 +94,7 @@ npx --yes https://writetaste.com/releases/writetaste-1.2.0.tgz stop
     <td width="50%" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/writetaste-journey-night.webp">
-        <img src="docs/images/writetaste-journey.webp" alt="足迹页：一个月的记录画成年轮和圆点，旁边是选中那天说过的话">
+        <img src="docs/images/writetaste-journey.webp" alt="足迹页：最近一个月画成年轮，一圈是一周，圆点是有记录的日子，旁边是选中那天说过的话">
       </picture>
       <p><b>足迹</b><br>按周、月或年，回看聊过和写过什么。</p>
     </td>
