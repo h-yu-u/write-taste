@@ -82,11 +82,11 @@ async function parse(path, source) {
       if (line.length>2_000_000) {bad++;return;}
       let row;
       try { row=JSON.parse(line); } catch { bad++; return; }
-      if (/(?:^|\n)\[WRITETASTE_INTERNAL_V2\]/.test(line.replaceAll('\\n','\n'))) launchedByApp=true;
       if (source==='codex' && row.type==='session_meta') native=row.payload?.id??null;
       const entry=userEvent(row,source);
       if (!entry) return;
       const [key,parent,session,input]=entry;
+      if (typeof input==='string' && /(?:^|\n)\[WRITETASTE_INTERNAL_V2\]/.test(input)) launchedByApp=true;
       if (typeof session==='string') native??=session;
       const body=clean(input), time=Date.parse(row.timestamp);
       if (!body || !Number.isFinite(time)) return;

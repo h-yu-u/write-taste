@@ -2,7 +2,9 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { api, monitor, useRoom, pages, tz } from './state.js';
 import Art from './Art.vue';
+import Ask from './Ask.vue';
 import Garden from './Garden.vue';
+import Link from './Link.vue';
 import Pick from './Pick.vue';
 import River from './River.vue';
 import { slide } from './slide.js';
@@ -12,21 +14,19 @@ const room=useRoom();
 // room.page 是要去的页面，view 是正显示的页面：数据到了才换，中间不露空白。
 const view=ref(''), nav=ref(null), turned=ref(false);
 const stage=computed(()=>room.locked||room.problem?'locked':room.ready&&view.value||'boot');
-const caps=ref(null), picked=ref([]), runner=ref(''), consent=ref(false), removal=ref(false);
+const caps=ref(null), picked=ref([]), removal=ref(false);
 const task=ref(null), importing=ref(false), writing=ref(false), notice=ref(''), readerror=ref(false);
 const data=ref(null), days=ref(30), unit=ref('month'), period=ref(null), selected=ref(0);
-const questionConsent=ref(false), showConsent=ref(false);
+const undo=ref(null), skip=ref(0);
+const examples=['我最近总在想什么？','上个月我在忙什么？'];
 const readySources=computed(()=>caps.value?.sources.filter(s=>s.status==='ready')??[]);
 const visibleSources=computed(()=>caps.value?.sources.filter(s=>s.status!=='empty'||room.settings.sourceIds.includes(s.id))??[]);
 const all=computed(()=>readySources.value.length>0&&readySources.value.every(s=>picked.value.includes(s.id)));
 const some=computed(()=>!all.value&&readySources.value.some(s=>picked.value.includes(s.id)));
 const removed=computed(()=>room.settings.sourceIds.some(id=>!picked.value.includes(id)));
-const canSubmit=computed(()=>!importing.value&&(!removed.value||removal.value)&&(!runner.value||consent.value));
-const maybeRunner=computed(()=>caps.value?.runners.some(r=>r.id===room.settings.runner));
+const canSubmit=computed(()=>!importing.value&&(!removed.value||removal.value));
 const ranges=[7,30,90].map(value=>({value,label:'近 '+value+' 天'}));
-const runnerOptions=computed(()=>[{value:'',label:'仅统计'},...(caps.value?.runners??[]).map(r=>({value:r.id,label:r.label}))]);
 const units=[['week','周'],['month','月'],['year','年']];
-const statsOnly=computed(()=>!room.settings.runner);
 const removing=ref(false);
 const activeItem=computed(()=>data.value?.items?.[selected.value]);
 // 右边先放原话。没有像样的一句就放随手记，再没有才放数量。
@@ -47,7 +47,7 @@ async function reload(init=true){
   const seq=++requestSequence;
   const page=room.page;
   const enter=next=>{
-    if(view.value!==page){turned.value=view.value!=='';view.value=page;selected.value=0;showConsent.value=false;removing.value=false;notice.value=arrival;arrival='';}
+    if(view.value!==page){turned.value=view.value!=='';view.value=page;selected.value=0;removing.value=false;undo.value=null;notice.value=arrival;arrival='';}
     else if(init)notice.value='';
     data.value=next;readerror.value=false;
   };
@@ -61,14 +61,13 @@ async function reload(init=true){
       if(init){
         room.settings=r.settings;
         picked.value=r.settings.ready?[...r.settings.sourceIds]:r.sources.filter(s=>s.status==='ready').map(s=>s.id);
-        runner.value=r.runners.some(item=>item.id===r.settings.runner)?r.settings.runner:'';
-        consent.value=false;removal.value=false;
+        removal.value=false;
         if(r.job&&!importing.value)void trackImport(r.job.id,false);
       }
       enter(null);
       return;
     }
-    const query='?tz='+tz+(page==='attention'?'&days='+days.value:page==='journey'?'&unit='+unit.value+(period.value?'&key='+period.value:''):'');
+    const query='?tz='+tz+(page==='attention'?'&days='+days.value:page==='journey'?'&unit='+unit.value+(period.value?'&key='+period.value:''):page==='now'&&skip.value?'&skip='+skip.value:'');
     const r=await api(page+query);
     if(seq===requestSequence){enter(r);if(page==='journey'){selected.value=wanted?nearest(r.items,wanted):Math.max(0,r.items.length-1);wanted=null;}}
   }catch(e){if(seq===requestSequence){if(e.message==='locked')room.locked=true;else{enter(null);readerror.value=true;}}}
@@ -97,45 +96,36 @@ async function saveSettings(empty=false){
   const sourceIds=empty?[]:picked.value;
   importing.value=true;notice.value='';
   try{
-    const r=await api('imports',{sourceIds,runnerId:empty?null:runner.value||null,revision:room.settings.revision,key:crypto.randomUUID(),
-      allowEmpty:empty||!sourceIds.length,confirmRemove:removal.value,consent:consent.value});
+    const r=await api('imports',{sourceIds,revision:room.settings.revision,key:crypto.randomUUID(),
+      allowEmpty:empty||!sourceIds.length,confirmRemove:removal.value});
     await trackImport(r.jobId,true);
-  }catch(e){notice.value=e.message==='version-conflict'?'设置已变化，请重新扫描后重试。':'未能保存设置，请确认来源与推理授权。';importing.value=false;}
-}
-async function analyze(){
-  if(!consent.value||importing.value)return;
-  importing.value=true;notice.value='';
-  try{
-    const r=await api('analysis',{consent:true});task.value={id:r.jobId,status:'queued'};
-    const done=await monitor(r.jobId,j=>task.value=j,s=>viewStream=s);
-    notice.value=done.status==='done'?'分析已保存，可以回到品味或镜子。':done.status==='cancelled'?'已取消。':'分析未全部完成，已保存可用结果。';
-  }catch{notice.value='未能启动分析。请先保存推理设置。';}finally{importing.value=false;}
+  }catch(e){notice.value=e.message==='version-conflict'?'设置已变化，请重新扫描后重试。':'未能保存设置，请重新扫描后再试。';importing.value=false;}
 }
 async function submit(){
   const value=room.draft.trim();if(!value||writing.value)return;
-  notice.value='';
-  if(room.mode==='chat'&&!data.value?.runner){notice.value='目前是仅统计模式。可先记下想法，或到设置选择已验证的推理工具。';return;}
-  if(room.mode==='chat'&&!questionConsent.value){showConsent.value=true;return;}
-  writing.value=true; const mode=room.mode, context=room.context;
+  notice.value='';undo.value=null;writing.value=true;
   try{
-    if(mode==='note'){
-      await api('notes',{body:room.asked?'「'+room.asked.replace(/[「」\n]+/g,' ').trim()+'」\n'+value:value});room.asked='';
+    if(room.mode==='chat'){await search(value);if(room.draft.trim()===value)room.draft='';}
+    else{
+      const saved=await api('notes',{body:room.asked?'「'+room.asked.replace(/[「」\n]+/g,' ').trim()+'」\n'+value:value});room.asked='';
       if(room.draft.trim()===value)room.draft='';
-      await reload(false);notice.value='已保存在本机。';
-    }else{
-      const r=await api('chat',{question:value,context,consent:true});questionConsent.value=false;showConsent.value=false;
-      if(room.draft.trim()===value)room.draft='';room.context='';
-      const end=await monitor(r.jobId,()=>{});
-      if(end.status!=='done')throw Error();
-      room.pairs.push({question:value,answer:end.result?.answer??'已有记录不足，无法判断。'});
+      await reload(false);notice.value='已保存在本机。';undo.value={id:saved.id,value};
     }
-  }catch{if(!room.draft)room.draft=value;notice.value='没能完成这一步，输入已保留。';}
+  }catch{if(!room.draft)room.draft=value;notice.value=room.mode==='chat'?'没能找成，输入已保留。':'没能完成这一步，输入已保留。';}
   finally{writing.value=false;}
 }
-async function removeNote(){
-  if(!removing.value){removing.value=true;return;}
-  removing.value=false;
-  try{await api('notes/'+data.value.note.id+'/delete',{});await reload(false);notice.value='已删除这条手记。';}
+// 只在本机找，不发给 AI。words 是 AI 想的近义词。
+async function search(question,words){
+  const next=await api('recall?tz='+tz,{question,words});
+  room.answer=null;room.problemText='';room.found={...next,extra:words??null,all:false,opened:{}};
+}
+const searchAgain=words=>search(room.found.question,words??room.found.extra??undefined).catch(()=>{notice.value='没能再找一次，请重试。';});
+function goDay(day){visit('month',day);room.change('journey');}
+// 刚写完可以撤回；「过去的我」里的手记可以删掉。
+async function removeNote(id,back){
+  if(!back&&!removing.value){removing.value=true;return;}
+  removing.value=false;undo.value=null;
+  try{await api('notes/'+id+'/delete',{});await reload(false);notice.value=back?'已撤回。':'已删除这条手记。';if(back&&!room.draft)room.draft=back;}
   catch{notice.value='没能删除，请重试。';}
 }
 function visit(next,id){wanted=id;unit.value=next;period.value=id?periodKey(next,id):null;}
@@ -157,6 +147,7 @@ const tab=id=>nav.value?.children[pages.findIndex(([page])=>page===id)];
 watch(()=>room.page,(to,from)=>{void reload();slide(tab(from),tab(to));},{flush:'post'});
 watch(days,()=>void reload(false));
 watch([unit,period],()=>void reload(false));
+watch(skip,()=>{removing.value=false;void reload(false);});
 onMounted(async()=>{window.addEventListener('popstate',room.applyPath);await room.boot();if(!room.locked&&!room.problem)void reload();});
 onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStream?.close();});
 </script>
@@ -185,17 +176,15 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
             <label v-for="s in visibleSources" :key="s.id" class="source"><span><input type="checkbox" v-model="picked" :value="s.id" :disabled="s.status!=='ready'&&!picked.includes(s.id)"> {{s.label}}</span><small>{{s.status==='ready'?s.count:'暂不可读'}}</small></label>
             <p v-if="!visibleSources.length" class="muted">没有找到可读的会话。也可以先从一条随手记开始。</p>
           </fieldset>
-          <div v-if="caps.runners.length" class="row runner"><label for="runner">推理工具</label><Pick id="runner" v-model="runner" :options="runnerOptions" :disabled="importing"/></div>
-          <p v-else class="muted">只在本机统计，不会把内容发到云端。</p>
-          <label v-if="runner" class="approval"><input type="checkbox" v-model="consent"> 我知道使用所选工具分析时，脱敏片段可能被发到云端并消耗额度。</label>
+          <p class="muted">导入和统计只在本机进行，不会把内容发到云端。</p>
           <label v-if="removed" class="approval"><input type="checkbox" v-model="removal"> 清除取消选择的来源及其关联分析。本机原会话与手记不会删除。</label>
           <div class="row footer-actions"><small class="muted">已选 {{picked.length}} 个 · {{visibleSources.filter(s=>picked.includes(s.id)).reduce((n,s)=>n+(s.count||0),0)}} 个会话文件</small>
             <button class="primary" :disabled="!canSubmit" @click="saveSettings(!picked.length&&!room.settings.ready)">{{picked.length?'导入所选':room.settings.ready?'保存设置':'不导入，先使用'}}</button></div>
-          <button v-if="maybeRunner" class="quiet" :disabled="!consent||importing" @click="analyze">分析当前已导入的记录</button>
           </template>
           <div v-if="importing&&task" class="progress" aria-live="polite"><progress :value="task.progress||0" :max="Math.max(1,task.total||0)"/><span>{{task.progress||0}} / {{task.total||0}}</span><button class="quiet" @click="api('jobs/'+task.id+'/cancel',{})">取消</button></div>
           <p class="notice" v-if="notice" role="status">{{notice}}</p>
         </section>
+        <Link/>
       </template>
       <template v-else-if="view==='now'">
         <section class="now-card">
@@ -203,17 +192,20 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <p v-if="room.asked&&room.mode==='note'" class="asked"><span>{{room.asked}}</span><button class="quiet" aria-label="不回答这个问题" @click="room.asked=''">×</button></p>
           <form class="editor" @submit.prevent="submit">
             <textarea v-model="room.draft" :placeholder="room.mode==='note'?'写下此刻脑海里的任何东西……':'你想问过去的自己什么？'" :aria-label="room.mode==='note'?'随手记':'聊一聊'" :maxlength="room.mode==='note'?5800:1200" @keydown.ctrl.enter.prevent="submit"></textarea>
-            <div class="editor-bar"><div class="switch" aria-label="写作方式"><button type="button" :aria-pressed="room.mode==='note'" @click="room.setMode('note')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16ZM12 5.5 14.5 8"/></svg>随手记</button><button v-if="!statsOnly" type="button" :aria-pressed="room.mode==='chat'" @click="room.setMode('chat')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.4L4 16.500l.9-3C3.7 12.5 3 11.1 3 9.500c0-3.4 3-6 7-6ZM7 9.500h0M10 9.500h0M13 9.500h0"/></svg>聊一聊</button></div><button type="submit" class="send" :disabled="!room.draft.trim()||writing" aria-label="提交"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M5 9l5-5 5 5"/></svg></button></div>
+            <div class="editor-bar"><div class="switch" aria-label="写作方式"><button type="button" :aria-pressed="room.mode==='note'" @click="room.setMode('note')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13.5 4a1.6 1.6 0 0 1 2.4 2.4L7.3 15.2 4 16ZM12 5.5 14.5 8"/></svg>随手记</button><button type="button" :aria-pressed="room.mode==='chat'" @click="room.setMode('chat')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5c4 0 7 2.6 7 6s-3 6-7 6c-.9 0-1.7-.1-2.5-.4L4 16.500l.9-3C3.7 12.5 3 11.1 3 9.500c0-3.4 3-6 7-6ZM7 9.500h0M10 9.500h0M13 9.500h0"/></svg>聊一聊</button></div><button type="submit" class="send" :disabled="!room.draft.trim()||writing" aria-label="提交"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.500M5 9l5-5 5 5"/></svg></button></div>
           </form>
-          <p v-if="room.context&&room.mode==='chat'" class="muted">带入观察：{{room.context}}</p>
-          <p v-if="room.mode==='chat'&&showConsent" class="notice">相关脱敏片段可能经所选工具发往云端。<button class="quiet" @click="questionConsent=true;submit()">确认发送</button></p>
-          <p v-if="notice" class="notice fade" role="status">{{notice}}</p>
+          <p v-if="notice" class="notice fade" role="status"><span>{{notice}}</span><button v-if="undo" type="button" class="quiet" @click="removeNote(undo.id,undo.value)">撤回</button></p>
           <div v-if="room.mode==='note'" class="prompts">
-            <button v-if="data?.note" class="quiet note" @click="room.ask(statsOnly?'再看这条手记：'+data.note.body.replace(/\s+/g,' ').slice(0,60):data.note.body.slice(0,1200))"><small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.300l2.8 1.6"/></svg>过去的我</small><span>{{data.note.body}}</span></button>
-            <button v-if="data?.note" class="quiet remove" @click="removeNote">{{removing?'确认删除，不能恢复':'删除这条'}}</button>
+            <template v-if="data?.past">
+              <button class="quiet note" @click="room.ask('再看'+(data.past.when.endsWith('今天')?data.past.when:' '+data.past.when)+'的这句：'+data.past.text.slice(0,60))"><small><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.300l2.800 1.600"/></svg>过去的我<i>{{data.past.when}}</i></small><span :key="data.past.text" class="fade">{{data.past.text}}</span></button>
+              <p class="past-more"><button v-if="data.past.more" type="button" class="quiet again" @click="skip++">换一句</button><button v-if="data.past.id" type="button" class="quiet remove" @click="removeNote(data.past.id)">{{removing?'确认删除，不能恢复':'删除这条'}}</button></p>
+            </template>
             <button class="quiet prompt" @click="room.ask('今天，哪一刻让你觉得自在？')"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17v-6M10 11C10 7 7 5.5 2.5 5.5 2.5 9.5 5.5 11.5 10 11ZM10 10c0-3.5 2.5-5.5 7.5-5.500C17.5 8.5 14.5 10.5 10 10"/></svg>今天，哪一刻让你觉得自在？</button>
           </div>
-          <div v-else-if="room.pairs.length" aria-live="polite" class="chat"><div v-for="(turn,i) in room.pairs" :key="i"><p><b>我</b> {{turn.question}}</p><p><b><img src="/favicon.svg" width="16" height="16" alt="WriteTaste"></b> {{turn.answer}}</p></div></div>
+          <template v-else>
+            <p v-if="!room.found" class="prompts tries"><span class="muted">可以问</span><button v-for="q in examples" :key="q" type="button" class="quiet" @click="room.draft=q;submit()">{{q}}</button></p>
+            <Ask v-else :linked="Boolean(data?.linked)" :offered="Boolean(data?.offered)" @day="goDay" @again="searchAgain"/>
+          </template>
         </section>
       </template>
       <template v-else-if="view==='attention'">
@@ -245,7 +237,7 @@ onUnmounted(()=>{window.removeEventListener('popstate',room.applyPath);viewStrea
           <template v-if="activeMirror">
             <h1>{{activeMirror.observation}}</h1>
             <p class="muted">{{activeMirror.basis}}</p>
-            <button class="mirror-question" @click="room.ask(activeMirror.question,activeMirror.observation+'。'+activeMirror.basis)">{{activeMirror.question}}</button>
+            <button class="mirror-question" @click="room.ask(activeMirror.question)">{{activeMirror.question}}</button>
           </template>
           <h1 v-else>镜子</h1>
           <p v-if="data&&!activeMirror" class="muted">还没有最近的记录。导入会话，或写几条随手记，再来照一照。</p>

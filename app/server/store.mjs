@@ -26,6 +26,9 @@ export function openStore(dir) {
     COMMIT;`);
   // 镜子里哪类观察哪天看过，不含会话内容。不改版本号，旧版本仍能打开同一份数据。
   db.exec('CREATE TABLE IF NOT EXISTS seen(key TEXT PRIMARY KEY, day TEXT NOT NULL)');
+  // 连接的是哪个 Claude Code，和每次发出去了什么。refs 只存编号，原话仍只有一份；来源撤销后就对不上原话了。
+  db.exec('CREATE TABLE IF NOT EXISTS links(id TEXT PRIMARY KEY, path TEXT NOT NULL)');
+  db.exec('CREATE TABLE IF NOT EXISTS sends(id TEXT PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL, tool TEXT NOT NULL, question TEXT NOT NULL, refs TEXT NOT NULL, chars INTEGER NOT NULL, status TEXT NOT NULL)');
   const q = (sql,...args)=>db.prepare(sql).all(...args);
   const row = (sql,...args)=>db.prepare(sql).get(...args);
   const run = (sql,...args)=>db.prepare(sql).run(...args);

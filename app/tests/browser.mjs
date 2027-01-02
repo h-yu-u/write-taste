@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { CLAUDE_OPEN } from '../server/open.mjs';
 import { seed } from './fixtures.mjs';
 const exec=promisify(execFile);
 
@@ -13,7 +14,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   const temp=await realpath(await mkdtemp(join(tmpdir(),'wt-browser-')));
   const home=join(temp,'home'), dir=join(temp,'db');
   await seed(home,3,2);
-  const env={...process.env,WRITETASTE_SOURCE_HOME:home,WRITETASTE_DATA_DIR:dir,WRITETASTE_VERIFIED_CLAUDE_BIN:''};
+  const env={...process.env,WRITETASTE_SOURCE_HOME:home,WRITETASTE_DATA_DIR:dir,WRITETASTE_CLAUDE_BIN:''};
   const call=(...args)=>exec(process.execPath,['bin/writetaste.mjs',...args],{env,timeout:14_000,maxBuffer:4096});
   t.after(async()=>{await call('stop','--json').catch(()=>{});await rm(temp,{recursive:true,force:true});});
   const {stdout}=await call('start');const url=stdout.match(/http:\/\/127\.0\.0\.1:\d+\/now#ticket=[a-f0-9]+/)?.[0];assert.ok(url);
@@ -45,9 +46,27 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('textbox',{name:'随手记'}).fill('测试手记：给自己留一点空白。');
   await page.getByRole('button',{name:'提交'}).click();
   await page.getByText('已保存在本机。',{exact:true}).waitFor();
-  await page.reload();await page.getByText('测试手记：给自己留一点空白。',{exact:true}).waitFor();
+  // 刚写的可以撤回，文字回到输入框里。
+  await page.getByRole('button',{name:'撤回'}).click();await page.getByText('已撤回。').waitFor();
+  assert.equal(await page.getByRole('textbox',{name:'随手记'}).inputValue(),'测试手记：给自己留一点空白。');
+  await page.getByRole('button',{name:'提交'}).click();await page.getByText('已保存在本机。',{exact:true}).waitFor();
+  // 聊一聊：在本机找原话，点一句在原地展开，不跳页；手记可以在这里删。没有 Claude Code 时不出现发送按钮。
+  await page.reload();await page.getByRole('button',{name:'聊一聊'}).click();
+  await page.getByRole('button',{name:'我最近总在想什么？'}).click();await page.getByText(/^最近三个月，你说过的 \d+ 句话$/).waitFor();
+  await page.getByRole('textbox',{name:'聊一聊'}).fill('空白');await page.getByRole('button',{name:'提交'}).click();
+  await page.getByText('找到你说过的 1 句话').waitFor();await page.locator('.quotes').getByText('测试手记：给自己留一点空白。').waitFor();
+  assert.equal(await page.getByRole('button',{name:'让 Claude Code 说说看'}).count(),0);
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+  await page.setViewportSize({width:390,height:844});
+  const line=page.locator('.quotes .line');await line.click();await page.locator('.around').getByText('那天还说过').waitFor();
+  assert.equal(await line.getAttribute('aria-expanded'),'true');assert.equal(new URL(page.url()).pathname,'/now');
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+  await line.click();assert.equal(await page.locator('.around').count(),0);await line.click();
+  // 想看那一天再自己去；回来时还是刚才展开的样子。
+  await page.getByRole('button',{name:'去足迹看这一天'}).click();await page.getByRole('heading',{name:'我的足迹',exact:true}).waitFor();
+  await page.getByRole('link',{name:'此刻',exact:true}).click();await page.getByText('找到你说过的 1 句话').waitFor();
   await page.getByRole('button',{name:'删除这条'}).click();await page.getByRole('button',{name:'确认删除，不能恢复'}).click();
-  await page.getByText('已删除这条手记。').waitFor();assert.equal(await page.getByText('测试手记：给自己留一点空白。').count(),0);
+  await page.getByText('没有找到相关的话。').waitFor();assert.equal(await page.getByText('测试手记：给自己留一点空白。').count(),0);
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 5 段会话/).waitFor();
   const chart=page.getByRole('slider',{name:'按日期展示会话数量'});
@@ -80,7 +99,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   const question=await page.locator('.mirror-body .mirror-question').textContent();
   await page.locator('.mirror-body .mirror-question').click();await page.locator('.asked').getByText(question).waitFor();
   await page.getByRole('textbox',{name:'随手记'}).fill('想把日子过得更简单。');await page.getByRole('button',{name:'提交'}).click();
-  await page.getByText('已保存在本机。').waitFor();assert.equal(await page.locator('.note span').textContent(),'「'+question+'」\n想把日子过得更简单。');
+  await page.getByText('已保存在本机。').waitFor();assert.equal(await page.locator('.asked').count(),0);
   await page.getByRole('link',{name:'品味',exact:true}).click();await page.getByRole('button',{name:'简单',exact:true}).click();
   await page.getByRole('heading',{name:'简单',exact:true}).waitFor();
   await page.locator('blockquote').getByText('想把日子过得更简单',{exact:false}).waitFor();
@@ -98,10 +117,15 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
   }
-  // 移上去显示日期，不改变选中；走到头就停住。
-  const dot=page.locator('.stones [aria-pressed=true]'), label=await dot.getAttribute('aria-label');
-  await dot.hover();
-  assert.equal(await page.locator('.stone-tip b').textContent(),label.split('，')[0]);
+  // 鼠标停在哪块石头上，旁边就换成那天；快速划过不换，离开以后留在那一天；走到头就停住。
+  const dot=page.locator('.stones [aria-pressed=true]'), other=page.locator('.stones [aria-pressed=false]').first(), label=await dot.getAttribute('aria-label'), to=await other.getAttribute('aria-label');
+  const middle=async el=>{const b=await el.boundingBox();return [b.x+b.width/2,b.y+b.height/2];}, when=text=>page.locator('.journey .step .when').getByText(text.split('，')[0]).waitFor({timeout:3000});
+  const [from,there]=[await middle(dot),await middle(other)];
+  await page.mouse.move(...there);await when(to);
+  assert.deepEqual(await middle(page.locator(`.stones [aria-label="${to}"]`)),there);
+  await page.mouse.move(5,5);await page.waitForTimeout(200);await when(to);
+  await page.mouse.move(...from);await page.mouse.move(5,5);await page.waitForTimeout(200);await when(to);
+  await page.mouse.move(...from);await when(label);
   await page.getByRole('button',{name:'下一个足迹'}).and(page.locator(':disabled')).waitFor();
   await page.getByRole('link',{name:'设置',exact:true}).click();
   await page.getByRole('checkbox',{name:'Claude Code'}).uncheck();
@@ -110,6 +134,11 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('heading',{name:/最近，你有好好关注自己吗/}).waitFor();
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 2 段会话/).waitFor();
+  // 让 Claude Code 回答还没开放：加过 --with-claude 才在设置里出现，服务不用重启。
+  await page.getByRole('link',{name:'设置',exact:true}).click();await page.getByRole('heading',{name:'导入会话'}).waitFor();
+  if(!CLAUDE_OPEN)assert.equal(await page.getByRole('heading',{name:'聊一聊'}).count(),0);
+  await call('start','--with-claude','--json');await page.reload();
+  await page.getByText('没有找到 Claude Code。安装并登录以后，再回到这里。').waitFor();
   assert.deepEqual(errors,[]);
   const status=JSON.parse((await call('status','--json')).stdout);
   assert.deepEqual(Object.keys(status).sort(),['port','state','version']);

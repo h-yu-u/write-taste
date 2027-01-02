@@ -23,13 +23,13 @@ for(let ago=DAYS-1;ago>=0;ago--)for(const [k,[topic,amount]] of Object.entries(t
     await writeFile(join(folder,id+'.jsonl'),JSON.stringify(row)+'\n');
   }
 }
-const runner={id:'demo',label:'模拟主题',version:'demo',async run({events}){
-  return {answer:'',items:events.map(e=>({kind:'topic',label:e.body.slice(3),scope:'',text:'模拟主题',at:'',stance:'neutral',refs:[{id:e.id,quote:e.body}]}))};
+const runner={id:'demo',label:'模拟主题',version:'demo',async run({input}){
+  return {output:{items:JSON.parse(input).sources.map(e=>({kind:'topic',label:e.body.slice(3),scope:'',text:'模拟主题',at:'',stance:'neutral',refs:[{id:e.id,quote:e.body}]}))}};
 }};
-const app=createApp({dir:join(base,'db'),dist:join(dirname(dirname(fileURLToPath(import.meta.url))),'dist'),sources:makeSources(home).slice(0,1),runners:[runner],demo:true});
+const app=createApp({dir:join(base,'db'),dist:join(dirname(dirname(fileURLToPath(import.meta.url))),'dist'),sources:makeSources(home).slice(0,1),assistant:{id:'demo',find:async()=>({path:'demo',version:'demo',ready:true}),runner:()=>runner},demo:true});
 const settled=async job=>{while(['queued','running'].includes(app.js.find(job).status))await new Promise(ok=>setTimeout(ok,50));};
-await settled(app.js.configure({sourceIds:['claude'],runner:'demo',revision:0,key:'demo-import-0001'}).id);
-await settled(app.js.analyze());
+await settled(app.js.configure({sourceIds:['claude'],revision:0,key:'demo-import-0001'}).id);
+app.js.connect('demo','demo');await settled(app.js.analyze());
 const server=await new Promise(ok=>{const s=serve({fetch:app.app.fetch,hostname:'127.0.0.1',port:0},()=>ok(s));});
 const origin='http://127.0.0.1:'+server.address().port;app.bind(origin);
 const url=origin+'/attention#ticket='+app.issue();

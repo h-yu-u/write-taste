@@ -18,6 +18,7 @@ else{
   show(location.hash.slice(1));
   app.mount(root);
   document.addEventListener('submit',event=>{
+    if(room.mode==='chat')return;
     event.preventDefault();event.stopPropagation();
     tip.style.top=event.target.getBoundingClientRect().bottom+8+'px';tip.hidden=false;
   },true);

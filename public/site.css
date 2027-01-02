@@ -140,8 +140,8 @@ h1,h2,h3{margin:0;font-weight:700}
 .page h1{margin-bottom:22px;color:var(--green);font-size:clamp(30px,5vw,42px);line-height:1.35;letter-spacing:.03em}
 .page h2{margin:44px 0 10px;color:var(--green);font-size:24px}
 .page h3{margin:24px 0 4px;font-size:18px}
-.page p,.page ul{margin:0 0 14px}
-.page ul{padding-left:1.3em}
+.page p,.page ul,.page ol{margin:0 0 14px}
+.page ul,.page ol{padding-left:1.3em}
 .page b{font-weight:700}
 .page a{text-underline-offset:4px;text-decoration-color:#9fb3a3}
 .page code{font:.88em/1.7 ui-monospace,Menlo,Consolas,monospace}

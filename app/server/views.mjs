@@ -1,6 +1,9 @@
 import { wishesIn } from './wishes.mjs';
 import { topicNames, topicOf as guess } from './topics.mjs';
 import { DAY, dayString, periodOf, weekday } from './periods.mjs';
+import { clean } from './sources.mjs';
+import { excerpt, ownWords, telling } from './recall.mjs';
+import { createHash } from 'node:crypto';
 const dateFmt=tz=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
 const sourceLabel={claude:'Claude Code',codex:'Codex'};
 const palette=['#25482e','#6d936f','#dca650','#d1561d','#4a83a0','#8c4a6e'], reserved={'其他':'#a79a7d','未分类':'#b5ab92'};
@@ -108,7 +111,7 @@ export function taste(store,tz='UTC'){
     }
   };
   for(const row of store.q('SELECT source,session,at,body FROM files JOIN events ON file=key'))add(identifier(row.source,row.session),row.at,sourceLabel[row.source]??'其他',row.body);
-  for(const note of store.q('SELECT id,at,body FROM notes'))add('note|'+note.id,note.at,'随手记',note.body.replace(/^「[^」\n]*」\n/,''));
+  for(const note of store.q('SELECT id,at,body FROM notes'))add('note|'+note.id,note.at,'随手记',ownWords(note.body));
   const quotesOf=label=>[...said.get(label)?.quotes??[]].sort((a,b)=>b[1].at-a[1].at).slice(0,3).map(([text,{at,from}])=>({text,from,day:monthDay(fmt.format(at))}));
   const rank=(a,b)=>b.weight-a.weight||a.label.localeCompare(b.label);
   const known=[...groups.values()].filter(i=>i.for.size>i.against.size).map(i=>({label:i.label,text:i.text,weight:i.for.size,quotes:quotesOf(i.label)})).sort(rank);
@@ -156,7 +159,7 @@ export function observations(store,tz,now=Date.now()){
 
   const notes=store.q('SELECT id,at,body FROM notes WHERE at<? ORDER BY at DESC',now-DAY), note=notes.find(n=>n.at<now-7*DAY)??notes[0];
   // 回答问题写下的手记，第一行是带「」的问题，这里只引用回答。
-  const wrote=note&&plain(note.body.replace(/^「[^」\n]*」\n/,''),40);
+  const wrote=note&&plain(ownWords(note.body),40);
   if(wrote)out.push({key:'note|'+note.id,observation:monthDay(fmt.format(note.at))+'，你写下这句话',basis:'随手记：「'+wrote+'」',question:'现在再看，你还这么想吗？'});
 
   // 记录不满一个月时，从有记录那天算起，不把更早的日子说成没聊天。
@@ -263,4 +266,31 @@ export function journey(store,{unit='month',key=null,tz='UTC',now=Date.now()}={}
   return {unit,key:current,recent:rolling,label:rolling?recentLabel[unit]:periodLabel(unit,current),prev:keys[index-1]??null,next:index<0?null:keys[index+1]??null,
     before:before?id(before):null,after:after?id(after):null,grid:unit==='month'?[7,spot(last)[1]+1]:[4,byMonth?3:2],
     total:{active:shown.length,sessions:sum(i=>i.sessions),notes:sum(i=>i.noteCount)},items};
+}
+
+// 「过去的我」：一周前的随手记，和一个月前说过的、在讲自己想法的话，每天换一句。没有就不显示。
+const mine=/我(?:想|觉得|希望|喜欢|不想|不喜欢|决定|打算|担心|害怕|有点|舍不得|后悔|高兴)|想清楚|决定|舍不得|值得/;
+export function past(store,tz,skip=0,now=Date.now()){
+  const fmt=dateFmt(tz), today=fmt.format(now), order=x=>createHash('sha256').update(today+x.key).digest('hex');
+  const sorted=list=>list.map(x=>({...x,order:order(x)})).sort((a,b)=>a.order<b.order?-1:1);
+  const notes=sorted(store.q("SELECT id,id AS key,at,'note' AS source,body FROM notes WHERE at<?",now-7*DAY).map(n=>({...n,body:ownWords(n.body)})));
+  const said=new Map();
+  for(const row of store.q('SELECT event AS key,MIN(at) AS at,source,body FROM events JOIN files ON file=key WHERE at<? AND length(body)<=200 GROUP BY body',now-30*DAY))if(mine.test(row.body)&&telling(row.body))said.set(row.key,row);
+  const spoken=sorted([...said.values()]), mixed=[];
+  for(let i=0;i<Math.max(notes.length,spoken.length);i++)mixed.push(...[notes[i],spoken[i]].filter(Boolean));
+  // 往年的今天排在最前。
+  const same=x=>fmt.format(x.at).slice(5)===today.slice(5), list=[...mixed.filter(same),...mixed.filter(x=>!same(x))], item=list[skip%list.length];
+  if(!item)return null;
+  const day=fmt.format(item.at), years=Number(today.slice(0,4))-Number(day.slice(0,4));
+  return {id:item.id??null,day,when:same(item)&&years?(years===1?'去年的今天':years+' 年前的今天'):(years?day.slice(0,4)+' 年 ':'')+monthDay(day),
+    source:sourceLabel[item.source]??'随手记',text:excerpt(item.body,[],120),more:list.length>1};
+}
+// 发送记录：对得上的原话从本机取出来给人看，撤销了来源的只剩数量。
+export function sends(store){
+  const body=key=>{
+    const [kind,a,...rest]=key.split(':');
+    const row=kind==='n'?store.row('SELECT at,body FROM notes WHERE id=?',a):store.row('SELECT at,body FROM events WHERE file=? AND event=?',a,rest.join(':'));
+    return row?excerpt(clean(ownWords(row.body)),[],80):null;
+  };
+  return store.q('SELECT * FROM sends ORDER BY at DESC LIMIT 50').map(({refs,...row})=>{const keys=JSON.parse(refs), lines=keys.map(body).filter(Boolean);return {...row,count:keys.length,lines};});
 }

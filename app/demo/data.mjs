@@ -3,11 +3,15 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openStore } from '../server/store.mjs';
-import { taste, mirror, journey } from '../server/views.mjs';
+import { taste, mirror, journey, past } from '../server/views.mjs';
+import { recall } from '../server/recall.mjs';
+import { checkAnswer } from '../server/ask.mjs';
+import { answers } from './answers.mjs';
+import { CLAUDE_OPEN } from '../server/open.mjs';
 import { topicAttention } from './topic-data.mjs';
 
 const tz='Asia/Shanghai', time=(day,hour=10,minute=0)=>Date.parse(`2026-${day}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00+08:00`);
-const now=time('12-27',20);
+export const now=time('12-27',20);
 
 // 这个人在业余时间做一个叫“小满”的家庭菜谱本。每行：日期、时刻、那天聊得最多的一段里说的第一句话。
 const story=`
@@ -93,6 +97,15 @@ const also={
   '12-13':['错别字有没有漏掉的'],'12-15':['页码是从哪一页开始错的','重新导出要多久'],'12-16':['出血线留多少毫米'],'12-18':['给奶奶的那一本写什么'],
   '12-21':['补页用贴的还是重新装订'],'12-22':['下次去看奶奶带什么'],'12-24':['新的一年先做哪一件'],'12-26':['回家路上可以走哪条小路']
 };
+// 同一段里接着说的话，在「聊一聊」里点开一句时能看到。
+const after={
+  '10-18':['坛子要提前一天晾干','盐的分量等问过再填'],'10-29':['怕大家看到别人写的，就不好意思留了','先问问爸爸会不会用'],
+  '10-31':['做过的人点一下就好，不用写字','这样看得出哪道菜最常做'],'11-14':['她打字慢，说话倒是很快','先拿番茄炒蛋试一次'],
+  '11-22':['她边炒边说，放糖那一步没提到','要不要打电话问她'],'11-24':['标成浅黄色，旁边写“这里少了一步”'],'11-26':['“同步失败”换成“还没存好，再点一次”'],
+  '12-06':['她说看天气，天热多放一点','那就把她的话原样写上去'],'12-07':['放在标题下面，字小一号','有几句是方言，要不要加注'],'12-09':['页码用大一点的数字'],
+  '12-18':['开头不用写“尊敬的”','就写一家人吃了很多年的菜'],'12-20':['她说要放在电视柜上','漏了一道菜，她没有马上说'],'12-21':['是过年才做的八宝饭','先把做法问清楚再排版'],
+  '12-23':['今年已经做了很多','等过完年再想'],'12-27':['从想做到印出来，差不多一年','写到最后一页就停，不用总结']
+};
 const notes=[
   ['05-20',22,'妈妈在群里回了三个大拇指。'],
   ['08-12',21,'海边没有信号，反而睡得很好。'],
@@ -104,14 +117,14 @@ const notes=[
   ['12-26',21,'今天走路回家，风很舒服。']
 ];
 
-function fill(st){
+export function fill(st){
   let n=0;
   const say=(at,source,lines)=>{
     const id='s'+n++;
     st.run('INSERT INTO files VALUES(?,?,?,?)',id,source,'示例',id);
     lines.forEach((body,i)=>st.run('INSERT INTO events VALUES(?,?,?,?,?,?)',id,id+'-'+i,null,at+i*4*60_000,body,id+'-'+i));
   };
-  story.forEach(([day,hour,line],i)=>say(time(day,Number(hour)),i%5===1||i%5===3?'codex':'claude',[line,...Array(3+i%4).fill('继续')]));
+  story.forEach(([day,hour,line],i)=>say(time(day,Number(hour)),i%5===1||i%5===3?'codex':'claude',[line,...Array.from({length:3+i%4},(_,k)=>after[day]?.[k]??'继续')]));
   // 起伏固定：秋天慢慢变多，试印前后最密，册子交出去以后松下来。
   for(let d=0;d<361;d++){
     const at=time('01-01',12)+d*86400000;
@@ -122,12 +135,22 @@ function fill(st){
   }
   notes.forEach(([day,hour,body],i)=>st.run('INSERT INTO notes VALUES(?,?,?)','n'+i,time(day,hour),body));
 }
+// 事先写好的回答要和现在找到的原话对得上。
+const day=new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
+function prepared(rows){
+  return Object.fromEntries(Object.entries(answers).map(([question,list])=>{
+    const {quotes}=recall(question,rows,{format:at=>day.format(at),now}), sentences=list.map(([text,refs])=>({text,refs}));
+    if(checkAnswer({care:false,sentences},quotes).sentences.length!==list.length)throw Error('示例回答和原话对不上，请重新试跑：'+question);
+    return [question,{care:false,sentences}];
+  }));
+}
 // 键与应用请求的地址一一对应，界面拿到的就是本机服务会返回的内容。
 export function demoData(){
   const dir=mkdtempSync(join(tmpdir(),'wt-demo-')), st=openStore(dir);
   try{
     fill(st);
-    const out={now:{note:st.row('SELECT id,body,at FROM notes ORDER BY at DESC LIMIT 1'),runner:null},taste:taste(st,tz),mirror:mirror(st,tz,now)};
+    const rows=st.q("SELECT 'e:'||event AS key,at,source,body,file AS talk FROM events JOIN files ON file=key WHERE body<>'继续' UNION ALL SELECT 'n:'||id,at,'note',body,NULL FROM notes");
+    const out={now:Array.from({length:8},(_,skip)=>past(st,tz,skip,now)),rows:rows.map(r=>[r.key,r.at,r.source,r.body,r.talk]),answers:CLAUDE_OPEN?prepared(rows):{},taste:taste(st,tz),mirror:mirror(st,tz,now)};
     for(const days of [7,30,90])out['attention?days='+days]=topicAttention(days);
     for(const unit of ['week','month','year']){
       let page=out['journey?unit='+unit]=journey(st,{unit,tz,now});
