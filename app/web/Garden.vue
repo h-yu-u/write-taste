@@ -48,7 +48,7 @@ function paint(time){
   const aim=quiet(from);still=still.length?still.map((b,i)=>b.map((v,k)=>near(v,aim[i][k]))):aim;
   const style=getComputedStyle(root.value), started=performance.now();
   draw({
-    width:from.width,height:from.height,scale:Math.min(devicePixelRatio||1,slow?1:2),rake:from.width<680?7.5:10.5,bright:night.matches?1.7:1,
+    width:from.width,height:from.height,scale:Math.min(devicePixelRatio||1,slow?1:2),rake:from.width<680?7.5:10.5,night:night.matches?1:0,
     stones:now.map(s=>[s.x,s.y,s.r,s.flat]),looks:now.map(s=>[s.tilt,s.seed,s.on,s.moss]),calm:still,
     colors:{sand:color(style,'--sand'),rockA:color(style,'--rock-dark'),rockB:color(style,'--rock-light'),warm:color(style,'--stone-on'),moss:color(style,'--moss')}
   });

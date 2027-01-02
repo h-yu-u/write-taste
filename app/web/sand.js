@@ -3,7 +3,7 @@
 export const MOST=31;
 const vertex='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const fragment=`precision highp float;
-uniform vec2 size;uniform float scale,rake,bright;uniform int count;
+uniform vec2 size;uniform float scale,rake,night;uniform int count;
 uniform vec4 stones[${MOST}];uniform vec4 looks[${MOST}];uniform vec4 calm[3];
 uniform vec3 sand,rockA,rockB,warm,moss;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -39,9 +39,9 @@ void main(){
   for(int i=0;i<3;i++){vec4 b=calm[i];vec2 e=vec2(70,46);if(i!=1)e=vec2(70,26);
     float wave=sin(p.y*.011)*14.;vec2 near=smoothstep(b.xy-e,b.xy,p+vec2(0))*(1.-smoothstep(b.zw,b.zw+e,p+vec2(wave,0)));still=max(still,near.x*near.y);}
   float turn=6.28318/rake,wave=line*turn,keep=1.-.985*still;
-  float l=1.-bright*.42*dot(slope*.5*cos(wave)*turn,vec2(.55,.95))*keep+(.5+.5*sin(wave)-.5)*.05*keep;
+  float l=1.-(1.+night*1.5)*.42*dot(slope*.5*cos(wave)*turn,vec2(.55,.95))*keep+(.5+.5*sin(wave)-.5)*.05*keep;
   l+=(hash(gl_FragCoord.xy+3.)-.5)*.055+(cloud(p*.004)-.5)*.1;
-  l*=1.03-.13*smoothstep(.15,1.15,(p.x/size.x*.6+p.y/size.y*.5));
+  float far=p.x/size.x*.6+p.y/size.y*.5;l*=mix(1.03-.13*smoothstep(.15,1.15,far),1.16-.5*smoothstep(.0,1.15,far),night);
   gl_FragColor=vec4(mix(sand*l*(1.-shade),rock,cover),1.);
 }`;
 export function sandIn(canvas){
@@ -56,11 +56,11 @@ export function sandIn(canvas){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.bindAttribLocation(program,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(program,'a'),2,gl.FLOAT,false,0,0);
   const at=name=>gl.getUniformLocation(program,name);
-  const draw=({width,height,scale,rake,bright,stones,looks,calm,colors})=>{
+  const draw=({width,height,scale,rake,night,stones,looks,calm,colors})=>{
     const w=Math.round(width*scale),h=Math.round(height*scale);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     gl.viewport(0,0,w,h);
-    gl.uniform2f(at('size'),width,height);gl.uniform1f(at('scale'),scale);gl.uniform1f(at('rake'),rake);gl.uniform1f(at('bright'),bright);
+    gl.uniform2f(at('size'),width,height);gl.uniform1f(at('scale'),scale);gl.uniform1f(at('rake'),rake);gl.uniform1f(at('night'),night);
     gl.uniform1i(at('count'),stones.length);
     if(stones.length){gl.uniform4fv(at('stones'),stones.flat());gl.uniform4fv(at('looks'),looks.flat());}
     gl.uniform4fv(at('calm'),calm.flat());
