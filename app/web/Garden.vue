@@ -22,7 +22,6 @@ const rocks=computed(()=>{
     };
   });
 });
-const tip=computed(()=>rocks.value[pointed.value]);
 
 let draw=null, frame=0, last=0, now=[], still=[], watcher=null, slow=false;
 const night=matchMedia('(prefers-color-scheme: dark)'), calmly=matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,7 +66,7 @@ onMounted(()=>{
   for(const el of [root.value,bed.value,root.value.querySelector('.step')])if(el)watcher.observe(el);
   night.addEventListener('change',refresh);
 });
-onUnmounted(()=>{cancelAnimationFrame(frame);draw?.free();draw=null;watcher?.disconnect();night.removeEventListener('change',refresh);});
+onUnmounted(()=>{forget();cancelAnimationFrame(frame);draw?.free();draw=null;watcher?.disconnect();night.removeEventListener('change',refresh);});
 
 function nearest(event,reach){
   const b=bed.value.getBoundingClientRect(), x=event.clientX-b.left, y=event.clientY-b.top;
@@ -75,9 +74,21 @@ function nearest(event,reach){
   rocks.value.forEach((s,i)=>{const d=Math.hypot(s.x-x,s.y-y)-s.r;if(d<reach&&d<far){far=d;found=i;}});
   return found;
 }
-function hover(event){if(event.pointerType==='mouse')pointed.value=nearest(event,8);}
+// 鼠标在石头上停一下就换成那天；快速划过（比如去够左边的文字）不换，离开以后留在最后那一天。
+let wait=0, aim=-1, seen=[0,0,0];
+const forget=()=>{clearTimeout(wait);wait=0;aim=-1;};
+function hover(event){
+  if(event.pointerType!=='mouse')return;
+  const i=pointed.value=nearest(event,8), [x,y,at]=seen, speed=Math.hypot(event.clientX-x,event.clientY-y)/Math.max(1,event.timeStamp-at);
+  seen=[event.clientX,event.clientY,event.timeStamp];
+  if(i<0||i===props.selected||event.buttons)return forget();
+  if(wait&&i===aim&&speed<.5)return;
+  forget();aim=i;wait=setTimeout(()=>{wait=0;emit('select',i);},100);
+}
+function leave(){forget();pointed.value=-1;}
 // 手指点不准小石头，点在附近就算选中最近的一块。读屏触发的点击没有坐标，直接看点的是谁。
 function pick(event){
+  forget();
   const own=event.target.closest('[data-i]');
   const i=event.detail===0&&own?Number(own.dataset.i):nearest(event,event.pointerType&&event.pointerType!=='mouse'?36:8);
   if(i>=0)emit('select',i);
@@ -89,7 +100,7 @@ function key(event){
   event.preventDefault();emit('step',step);
 }
 watch(()=>[props.items,props.selected],async([items],[old])=>{
-  if(items!==old)pointed.value=-1;
+  if(items!==old)leave();
   const held=bed.value?.contains(document.activeElement);
   await nextTick();measure();
   if(held)bed.value?.querySelector('[tabindex="0"]')?.focus({preventScroll:true});
@@ -100,10 +111,9 @@ watch(()=>[props.items,props.selected],async([items],[old])=>{
   <section ref="root" :class="['garden','by-'+unit,{plain}]">
     <canvas ref="canvas" aria-hidden="true"/>
     <div class="garden-top"><slot name="top"/></div>
-    <div ref="bed" :class="['stones',{pointing:tip}]" role="group" aria-label="每块石头是一段日子，可以用左右方向键切换" @pointermove="hover" @pointerleave="pointed=-1" @click="pick" @keydown="key">
+    <div ref="bed" :class="['stones',{pointing:pointed>=0}]" role="group" aria-label="每块石头是一段日子，可以用左右方向键切换" @pointermove="hover" @pointerleave="leave" @click="pick" @keydown="key">
       <i v-for="(name,i) in names" :key="name" aria-hidden="true" class="weekday" :style="{left:(i+.5)/7*100+'%'}">{{name}}</i>
       <button v-for="(s,i) in rocks" :key="s.id" type="button" class="stone" :data-i="i" :tabindex="i===selected?0:-1" :aria-pressed="i===selected" :aria-label="s.label+'，'+s.amount" :style="{left:s.x+'px',top:s.y+'px',width:s.r*2+'px',height:s.r*2+'px'}"><i v-if="s.name" aria-hidden="true">{{s.name}}</i></button>
-      <p v-if="tip" class="chart-tip stone-tip" aria-hidden="true" :style="{left:'clamp(70px,'+tip.x+'px,calc(100% - 70px))',top:tip.y-tip.r+'px'}"><b>{{tip.label}}</b>{{tip.amount}}</p>
     </div>
     <slot/>
     <div class="garden-foot"><slot name="foot"/></div>

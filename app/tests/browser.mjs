@@ -117,10 +117,15 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
   }
-  // 移上去显示日期，不改变选中；走到头就停住。
-  const dot=page.locator('.stones [aria-pressed=true]'), label=await dot.getAttribute('aria-label');
-  await dot.hover();
-  assert.equal(await page.locator('.stone-tip b').textContent(),label.split('，')[0]);
+  // 鼠标停在哪块石头上，旁边就换成那天；快速划过不换，离开以后留在那一天；走到头就停住。
+  const dot=page.locator('.stones [aria-pressed=true]'), other=page.locator('.stones [aria-pressed=false]').first(), label=await dot.getAttribute('aria-label'), to=await other.getAttribute('aria-label');
+  const middle=async el=>{const b=await el.boundingBox();return [b.x+b.width/2,b.y+b.height/2];}, when=text=>page.locator('.journey .step .when').getByText(text.split('，')[0]).waitFor({timeout:3000});
+  const [from,there]=[await middle(dot),await middle(other)];
+  await page.mouse.move(...there);await when(to);
+  assert.deepEqual(await middle(page.locator(`.stones [aria-label="${to}"]`)),there);
+  await page.mouse.move(5,5);await page.waitForTimeout(200);await when(to);
+  await page.mouse.move(...from);await page.mouse.move(5,5);await page.waitForTimeout(200);await when(to);
+  await page.mouse.move(...from);await when(label);
   await page.getByRole('button',{name:'下一个足迹'}).and(page.locator(':disabled')).waitFor();
   await page.getByRole('link',{name:'设置',exact:true}).click();
   await page.getByRole('checkbox',{name:'Claude Code'}).uncheck();

@@ -40,9 +40,9 @@ html{overflow:hidden}
   .screen.attention .river-name{letter-spacing:.015em}
 }
 
-/* 官网足迹：高度跟着宽度走；日期由左上角切换，哪一天直接点石头。 */
-.garden{min-height:0}
-@media(min-width:761px){.garden{min-height:clamp(560px,57vw,800px)}.garden .step{max-width:min(600px,92%);margin-top:clamp(90px,12vw,168px)}.garden.by-year .step{margin-top:clamp(36px,4.6vw,66px)}}
+/* 官网足迹：高度跟着宽度走；日期由左上角切换，哪一天直接指石头。 */
+.garden{--tall:0px}
+@media(min-width:761px){.garden{--tall:clamp(560px,57vw,800px)}.garden .step{max-width:min(600px,92%);margin-top:clamp(90px,12vw,168px)}.garden.by-year .step{margin-top:clamp(36px,4.6vw,66px)}}
 .garden .when{padding-right:0}
 .garden .turn{display:none}
 
