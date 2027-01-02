@@ -10,7 +10,7 @@ import { smooth,layout } from '../web/river.js';
 import { mirror,observations,taste,journey,attention } from '../server/views.mjs';
 import { nearest,periodKey } from '../server/periods.mjs';
 import { openStore } from '../server/store.mjs';
-import { CLAUDE_OPEN } from '../server/open.mjs';
+import { OPEN } from '../server/open.mjs';
 import { topicOf,topicNames } from '../server/topics.mjs';
 import { wishesIn } from '../server/wishes.mjs';
 import { seed,claudeUser } from './fixtures.mjs';
@@ -264,9 +264,10 @@ test('连接之后才发：只发写明的几句，回答不落库，断开就�
   const base=await realpath(await mkdtemp(join(tmpdir(),'wt-runner-'))), home=join(base,'home');
   await seed(home,2,0);
   const sent=[];let reply, present=true;
-  const assistant={id:'claude',find:async path=>present&&(!path||path==='/opt/claude')?{path:'/opt/claude',version:'9.9.9',ready:true}:null,
-    runner:found=>({id:'claude',label:'测试',version:found.version,async run(request){sent.push(request.input);return {output:reply(request)};}})};
-  const svc=createApp({sources:makeSources(home),dir:join(base,'db'),dist:'dist',assistant}),origin='http://127.0.0.1:48993';
+  const tool=(id,label)=>({id,label,find:async path=>present&&(!path||path==='/opt/'+id)?{path:'/opt/'+id,version:'9.9.9',ready:true}:null,
+    runner:found=>({id,label,version:found.version,async run(request){sent.push(request.input);return {output:reply(request)};}})});
+  const assistants=[tool('claude','Claude Code'),tool('codex','测试')];
+  const svc=createApp({sources:makeSources(home),dir:join(base,'db'),dist:'dist',assistants}),origin='http://127.0.0.1:48993';
   svc.bind(origin);
   t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
   let cookie='';
@@ -293,20 +294,21 @@ test('连接之后才发：只发写明的几句，回答不落库，断开就�
   // 点开手记，看到的也是脱敏后的全文。
   const unfolded=(await request('around?key='+encodeURIComponent(found.quotes[0].key))).body;
   assert.match(unfolded.text,/\[凭证\]/);assert.doesNotMatch(JSON.stringify(unfolded),/hunter2abc|me@example/);assert.equal(unfolded.others.length,1);
-  // 还没对所有人开放时，只有加过 --with-claude 的电脑看得到。
-  if(!CLAUDE_OPEN){
+  // 还没对所有人开放时，只有加过 --with-ai 的电脑看得到。
+  if(!OPEN.length){
     assert.equal((await request('assistant')).body.offered,false);assert.equal((await request('now')).body.offered,false);
-    assert.equal((await request('assistant/connect',{path:'/opt/claude',consent:true})).status,422);
+    assert.equal((await request('assistant/connect',{id:'codex',path:'/opt/codex',consent:true})).status,422);
     await writeFile(join(base,'db','claude-trial'),'');
   }
-  assert.equal((await request('assistant')).body.offered,true);
+  const choice=(await request('assistant')).body;assert.equal(choice.offered,true);assert.equal(choice.linked,null);assert.deepEqual(choice.tools.map(t=>[t.id,t.found.path]),[['claude','/opt/claude'],['codex','/opt/codex']]);
   // 没连接、没同意、没找过，都发不出去。
-  assert.equal((await request('now')).body.linked,false);
+  assert.equal((await request('now')).body.linked,null);
   assert.equal((await request('ask',{id:found.id,consent:true})).status,422);
-  assert.equal((await request('assistant/connect',{path:'/opt/claude'})).status,422);
-  assert.equal((await request('assistant/connect',{path:'/tmp/other',consent:true})).status,422);
-  assert.equal((await request('assistant/connect',{path:'/opt/claude',consent:true})).status,200);
-  assert.equal((await request('now')).body.linked,true);
+  assert.equal((await request('assistant/connect',{id:'codex',path:'/opt/codex'})).status,422);
+  for(const wrong of [{id:'codex',path:'/opt/claude'},{id:'other',path:'/opt/codex'},{path:'/opt/codex'}])assert.equal((await request('assistant/connect',{...wrong,consent:true})).status,422);
+  assert.equal((await request('assistant/connect',{id:'codex',path:'/opt/codex',consent:true})).status,200);
+  assert.deepEqual((await request('now')).body.linked,{id:'codex',label:'测试'});
+  assert.deepEqual((await request('assistant')).body.tools.map(t=>t.id),['codex'],'连上以后只说连着的那个');
   assert.equal((await request('ask',{id:found.id})).status,422);
   assert.equal(sent.length,0);
   reply=()=>({care:false,sentences:[{text:'你希望让用户自己选推理工具。',refs:[2]},{text:'没有依据的一句。',refs:[9]}]});

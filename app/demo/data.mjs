@@ -7,7 +7,7 @@ import { taste, mirror, journey, past } from '../server/views.mjs';
 import { recall } from '../server/recall.mjs';
 import { checkAnswer } from '../server/ask.mjs';
 import { answers } from './answers.mjs';
-import { CLAUDE_OPEN } from '../server/open.mjs';
+import { OPEN } from '../server/open.mjs';
 import { topicAttention } from './topic-data.mjs';
 
 const tz='Asia/Shanghai', time=(day,hour=10,minute=0)=>Date.parse(`2026-${day}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00+08:00`);
@@ -150,7 +150,7 @@ export function demoData(){
   try{
     fill(st);
     const rows=st.q("SELECT 'e:'||event AS key,at,source,body,file AS talk FROM events JOIN files ON file=key WHERE body<>'继续' UNION ALL SELECT 'n:'||id,at,'note',body,NULL FROM notes");
-    const out={now:Array.from({length:8},(_,skip)=>past(st,tz,skip,now)),rows:rows.map(r=>[r.key,r.at,r.source,r.body,r.talk]),answers:CLAUDE_OPEN?prepared(rows):{},taste:taste(st,tz),mirror:mirror(st,tz,now)};
+    const out={now:Array.from({length:8},(_,skip)=>past(st,tz,skip,now)),rows:rows.map(r=>[r.key,r.at,r.source,r.body,r.talk]),answers:OPEN.includes('claude')?prepared(rows):{},taste:taste(st,tz),mirror:mirror(st,tz,now)};
     for(const days of [7,30,90])out['attention?days='+days]=topicAttention(days);
     for(const unit of ['week','month','year']){
       let page=out['journey?unit='+unit]=journey(st,{unit,tz,now});

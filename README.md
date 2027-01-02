@@ -34,7 +34,7 @@
 需要 [Node.js](https://nodejs.org/) 24 或更新版本。在终端运行：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.4.0.tgz start --open
+npx --yes https://writetaste.com/releases/writetaste-1.5.0.tgz start --open
 ```
 
 浏览器会打开本机页面。选好要读取的来源，点“导入所选”。不想导入，也可以直接写随手记。
@@ -62,7 +62,7 @@ npx skills add https://writetaste.com -g
 页面闲置 15 分钟后，服务会自己停止。也可以手动停止：
 
 ```sh
-npx --yes https://writetaste.com/releases/writetaste-1.4.0.tgz stop
+npx --yes https://writetaste.com/releases/writetaste-1.5.0.tgz stop
 ```
 
 停止后删除 `~/.writetaste/`，导入的副本和随手记就都清除了。原始会话不受影响。

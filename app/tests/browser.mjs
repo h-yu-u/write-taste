@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { CLAUDE_OPEN } from '../server/open.mjs';
+import { OPEN } from '../server/open.mjs';
 import { seed } from './fixtures.mjs';
 const exec=promisify(execFile);
 
@@ -14,7 +14,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   const temp=await realpath(await mkdtemp(join(tmpdir(),'wt-browser-')));
   const home=join(temp,'home'), dir=join(temp,'db');
   await seed(home,3,2);
-  const env={...process.env,WRITETASTE_SOURCE_HOME:home,WRITETASTE_DATA_DIR:dir,WRITETASTE_CLAUDE_BIN:''};
+  const env={...process.env,WRITETASTE_SOURCE_HOME:home,WRITETASTE_DATA_DIR:dir,WRITETASTE_CLAUDE_BIN:'',WRITETASTE_CODEX_BIN:'',WRITETASTE_OPENCODE_BIN:''};
   const call=(...args)=>exec(process.execPath,['bin/writetaste.mjs',...args],{env,timeout:14_000,maxBuffer:4096});
   t.after(async()=>{await call('stop','--json').catch(()=>{});await rm(temp,{recursive:true,force:true});});
   const {stdout}=await call('start');const url=stdout.match(/http:\/\/127\.0\.0\.1:\d+\/now#ticket=[a-f0-9]+/)?.[0];assert.ok(url);
@@ -134,11 +134,11 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('heading',{name:/最近，你有好好关注自己吗/}).waitFor();
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 2 段会话/).waitFor();
-  // 让 Claude Code 回答还没开放：加过 --with-claude 才在设置里出现，服务不用重启。
+  // 让 AI 回答还没开放：加过 --with-ai 才在设置里出现，服务不用重启。
   await page.getByRole('link',{name:'设置',exact:true}).click();await page.getByRole('heading',{name:'导入会话'}).waitFor();
-  if(!CLAUDE_OPEN)assert.equal(await page.getByRole('heading',{name:'聊一聊'}).count(),0);
-  await call('start','--with-claude','--json');await page.reload();
-  await page.getByText('没有找到 Claude Code。安装并登录以后，再回到这里。').waitFor();
+  if(!OPEN.length)assert.equal(await page.getByRole('heading',{name:'聊一聊'}).count(),0);
+  await call('start','--with-ai','--json');await page.reload();
+  await page.getByText('没有找到 Claude Code、Codex、OpenCode。安装并登录其中一个以后，再回到这里。').waitFor();
   assert.deepEqual(errors,[]);
   const status=JSON.parse((await call('status','--json')).stdout);
   assert.deepEqual(Object.keys(status).sort(),['port','state','version']);

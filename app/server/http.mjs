@@ -9,7 +9,7 @@ import { openStore } from './store.mjs';
 import { inspectSources, clean } from './sources.mjs';
 import { jobs } from './jobs.mjs';
 import { LIMITS, urgent } from './ask.mjs';
-import { CLAUDE_OPEN } from './open.mjs';
+import { OPEN } from './open.mjs';
 import { around, ownWords, recall } from './recall.mjs';
 import { attention, taste, mirror, journey, past, sends } from './views.mjs';
 
@@ -22,10 +22,11 @@ const headers={
   'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY',
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 };
-export function createApp({dir,dist,sources,assistant=null,instance=token(),demo=false}){
-  const st=openStore(dir), js=jobs(st,sources,assistant), app=new Hono();
+export function createApp({dir,dist,sources,assistants=[],instance=token(),demo=false}){
+  const st=openStore(dir), js=jobs(st,sources,assistants), app=new Hono();
   // 已经连上的一直能用，也一直能断开。
-  const offered=()=>CLAUDE_OPEN||Boolean(js.linked())||existsSync(join(dir,'claude-trial'));
+  const offered=()=>{const all=existsSync(join(dir,'claude-trial')), now=js.linked()?.id;return assistants.filter(a=>all||OPEN.includes(a.id)||a.id===now);};
+  const brief=one=>one&&{id:one.id,label:one.label};
   const tickets=new Map(), sessions=new Map();let origin, onStop=()=>{}, last=Date.now();
   const issue=()=>{const t=token();const now=Date.now(); for(const [key,expires] of tickets)if(expires<now)tickets.delete(key);if(tickets.size>=64)tickets.delete(tickets.keys().next().value);tickets.set(t,now+60_000);return t;};
   app.use('*',async(c,next)=>{
@@ -99,7 +100,7 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     return new Response(stream,{headers:{...headers,'Content-Type':'text/event-stream','X-Accel-Buffering':'no'}});
   });
   app.post('/api/v1/jobs/:id/cancel',c=>c.json({ok:js.cancel(c.req.param('id'))}));
-  app.get('/api/v1/now',c=>c.json({past:past(st,tz(c),Math.max(0,Number(c.req.query('skip'))||0)),linked:Boolean(js.linked()),offered:offered()}));
+  app.get('/api/v1/now',c=>c.json({past:past(st,tz(c),Math.max(0,Number(c.req.query('skip'))||0)),linked:brief(js.linked()),offered:offered().length>0}));
   app.post('/api/v1/notes',async c=>{
     const b=await c.req.json().catch(()=>null), body=typeof b?.body==='string'?b.body.trim():'';
     if(!body||body.length>6000)return c.json({error:'invalid-note'},422);
@@ -138,15 +139,15 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
     return id?c.json({jobId:id},202):c.json({error:'runner-unavailable'},422);
   });
   app.get('/api/v1/assistant',async c=>{
-    if(!offered())return c.json({offered:false,linked:false,found:null,sends:sends(st)});
-    const path=js.linked(), found=await assistant?.find(path??undefined)??null;
-    return c.json({offered:true,linked:Boolean(path),found,sends:sends(st)});
+    const now=js.linked(), list=offered().filter(a=>!now||a.id===now.id);
+    const tools=await Promise.all(list.map(async a=>({id:a.id,label:a.label,found:await a.find(now?.path)??null})));
+    return c.json({offered:tools.length>0,linked:brief(now),tools,sends:sends(st)});
   });
   app.post('/api/v1/assistant/connect',async c=>{
     const b=await c.req.json().catch(()=>null);if(b?.consent!==true)return c.json({error:'consent-required'},422);
-    const found=offered()?await assistant?.find():null;
+    const one=offered().find(a=>a.id===b.id), found=await one?.find();
     if(!found?.ready||found.path!==b.path)return c.json({error:'runner-unavailable'},422);
-    js.connect(assistant.id,found.path);return c.json({ok:true});
+    js.connect(one.id,found.path);return c.json({ok:true});
   });
   app.post('/api/v1/assistant/disconnect',c=>{js.disconnect();return c.json({ok:true});});
   app.post('/api/v1/sends/clear',c=>{st.run('DELETE FROM sends');return c.json({ok:true});});

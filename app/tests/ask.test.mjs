@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmod,mkdir,mkdtemp,realpath,rm,writeFile } from 'node:fs/promises';
+import { chmod,mkdir,mkdtemp,readFile,realpath,rm,writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { around,excerpt,recall,timeIn,wordsIn } from '../server/recall.mjs';
 import { MARK,askInput,checkAnswer,checkWords,urgent } from '../server/ask.mjs';
 import { call,claudeRunner,environment,findClaude,flags } from '../server/claude.mjs';
+import { codexRunner,environment as cleanCodex,findCodex } from '../server/codex.mjs';
+import { findOpenCode,openCodeRunner } from '../server/opencode.mjs';
 import { openStore } from '../server/store.mjs';
 import { past } from '../server/views.mjs';
 import { parseFile } from '../server/sources.mjs';
@@ -105,6 +107,83 @@ test('调用 Claude Code：不带工具和个人设置，多出工具就停，�
   assert.equal(await run('slow',['sleep 5'],{timeout:150}),'runner-timeout');
   const stop=new AbortController();setTimeout(()=>stop.abort(),100);assert.equal(await run('stop',['sleep 5'],{signal:stop.signal}),'cancelled');
   await assert.rejects(claudeRunner({path:join(dir,'missing'),version:'1'}).run({system:'',input:'',schema:{}}),/runner-unavailable/);
+});
+
+test('调用 Codex：会动手的功能逐个关掉，用了工具就停，错误说得清',async t=>{
+  const dir=await realpath(await mkdtemp(join(tmpdir(),'wt-codex-')));t.after(()=>rm(dir,{recursive:true,force:true}));
+  // 假的 Codex：说得出版本和功能，运行时把收到的参数和说明存下来，再按 events 回答。
+  const fake=async(name,events,{version='0.180.0',features='shell_tool stable true\nhooks stable true\n新功能 stable true',tail=''}={})=>{
+    const path=join(dir,name);await writeFile(path,`#!/bin/sh
+case "$1" in --version) echo "codex-cli ${version}";exit;; features) printf '%s\n' "${features}";exit;; esac
+printf '%s\n' "$@" > "${path}.args"
+for a in "$@"; do case "$a" in */schema.json) cat "$a" > "${path}.schema"; cat "$(dirname "$a")/rules.md" > "${path}.rules";; esac; done
+cat > "${path}.input"
+cat <<'EOF'
+${events.map(e=>JSON.stringify(e)).join('\n')}
+EOF
+${tail}
+`);
+    await chmod(path,0o755);return path;
+  };
+  const say=text=>({type:'item.completed',item:{type:'agent_message',text}}), end={type:'turn.completed',usage:{input_tokens:5,output_tokens:2}}, good=say('{"care":false,"sentences":[]}');
+  const run=async path=>{try{return await codexRunner({path,version:'0.180.0'}).run({system:'说明',input:'问题',schema:{type:'object'}});}catch(e){return e.message;}};
+  const ok=await fake('ok',[{type:'thread.started'},{type:'item.completed',item:{type:'reasoning',text:'想'}},good,end]);
+  const result=await run(ok);assert.deepEqual([result.output,result.tokens],[{care:false,sentences:[]},[5,2]]);
+  const args=(await readFile(ok+'.args','utf8')).split('\n'), read=name=>readFile(ok+'.'+name,'utf8');
+  assert.deepEqual([await read('input'),await read('rules'),await read('schema')],['问题','说明','{"type":"object"}']);
+  for(const flag of ['--ephemeral','--ignore-user-config','--ignore-rules','--no-subagents','web_search="disabled"'])assert.ok(args.includes(flag),flag);
+  assert.equal(args[args.indexOf('--sandbox')+1],'read-only');
+  assert.deepEqual(args.filter((_,i)=>args[i-1]==='--disable'),['shell_tool','hooks'],'只关它认识的');
+  for(const type of ['tool_call','command_execution','file_change','mcp_tool_call','web_search'])assert.equal(await run(await fake('tool',[{type:'item.started',item:{type}},good,end])),'runner-unsafe',type);
+  assert.equal(await run(await fake('login',[],{tail:'echo "Error: Not logged in. Run codex login" >&2; exit 1'})),'runner-signed-out');
+  assert.equal(await run(await fake('limit',[{type:'error',message:'Reconnecting... 1/5'},{type:'turn.failed',error:{message:"You've hit your usage limit."}}])),'runner-limit');
+  assert.equal(await run(await fake('odd',[say('不知道'),end])),'runner-invalid-response');
+  const find=async(name,more)=>(await findCodex({override:await fake(name,[],more)})).ready;
+  assert.equal(await find('new'),true);assert.equal(await find('old',{version:'0.178.0'}),false);assert.equal(await find('changed',{features:'别的 stable true'}),false,'认不出关终端的开关，就不用');
+  const env=cleanCodex('/x/codex',{HOME:'/h',CODEX_HOME:'/c',CODEX_THREAD_ID:'t',OPENAI_API_KEY:'k',SECRET:'s'});
+  assert.deepEqual([env.HOME,env.CODEX_HOME,env.CODEX_THREAD_ID,env.OPENAI_API_KEY,env.SECRET],['/h','/c',undefined,undefined,undefined]);
+});
+
+test('调用 OpenCode：什么都不准用，MCP 关掉，会话不进它的历史',async t=>{
+  const dir=await realpath(await mkdtemp(join(tmpdir(),'wt-open-')));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const fake=async(name,events,tail='')=>{
+    const path=join(dir,name);await writeFile(path,`#!/bin/sh
+case "$1" in --version) echo 1.19.6;exit;; debug) echo '{"provider":{"x":{"options":{"apiKey":"k"}}},"mcp":{"mail":{"enabled":true}}}';exit;; esac
+printf '%s' "$OPENCODE_CONFIG_CONTENT" > "${path}.config"
+printf '%s' "$OPENCODE_DB" > "${path}.db"
+cat > "${path}.input"
+cat <<'EOF'
+${events.map(e=>JSON.stringify(e)).join('\n')}
+EOF
+${tail}
+`);
+    await chmod(path,0o755);return path;
+  };
+  const text=value=>({type:'text',part:{type:'text',text:value}}), end={type:'step_finish',part:{tokens:{input:7,output:3}}};
+  const run=async path=>{try{return await openCodeRunner({path,version:'1.19.6'}).run({system:'说明',input:'问题',schema:{type:'object'}});}catch(e){return e.message;}};
+  const ok=await fake('ok',[{type:'step_start',part:{}},text('好的：\n```json\n{"care":false,"sentences":[]}\n```'),end]), result=await run(ok);
+  assert.deepEqual([result.output,result.tokens],[{care:false,sentences:[]},[7,3]]);assert.equal(await readFile(ok+'.input','utf8'),'问题');
+  const config=JSON.parse(await readFile(ok+'.config','utf8'));
+  assert.deepEqual([config.share,config.agent.writetaste.permission,config.mcp,config.provider],['disabled',{'*':'deny'},{mail:{enabled:false}},undefined]);
+  assert.match(config.agent.writetaste.prompt,/^说明[^]*\{"type":"object"\}$/);assert.match(await readFile(ok+'.db','utf8'),/writetaste-run-/);
+  assert.equal(await run(await fake('tool',[{type:'tool_use',part:{tool:'bash'}},text('{}'),end])),'runner-unsafe');
+  assert.equal(await run(await fake('login',[{type:'error',error:{name:'APIError',data:{message:'Unauthorized',statusCode:401}}}])),'runner-signed-out');
+  assert.equal(await run(await fake('odd',[text('不知道'),end])),'runner-invalid-response');
+  assert.equal((await findOpenCode({override:ok})).ready,true);
+  // 2.x：用单独的服务，整类关掉插件；答完、答错都把会话删掉。
+  const two=async(name,events,version='2.5.1')=>{
+    const path=join(dir,name);await writeFile(path,`#!/bin/sh\ncase "$1" in --version) echo "opencode v${version}";exit;; session) printf '%s ' "$@" >> "${path}.deleted";exit;; esac\nprintf '%s ' "$@" > "${path}.args"\nprintf '%s' "$OPENCODE_CONFIG_CONTENT" > "${path}.config"\nprintf '%s' "$OPENCODE_DB" > "${path}.db"\ncat >/dev/null\ncat <<'EOF'\n${events.map(e=>JSON.stringify(e)).join('\n')}\nEOF\n`);
+    await chmod(path,0o755);return path;
+  };
+  const again=async path=>{try{return (await openCodeRunner({path,version:'2.5.1'}).run({system:'说明',input:'问题',schema:{type:'object'}})).output;}catch(e){return e.message;}};
+  for(const [events,expected] of [[[text('{"care":false,"sentences":[]}'),end],{care:false,sentences:[]}],[[{type:'tool_use',part:{}}],'runner-unsafe']]){
+    const path=await two('v2-'+events.length,events);assert.deepEqual(await again(path),expected);
+    const args=await readFile(path+'.args','utf8'), id=args.match(/--session (ses_\w+)/)[1];
+    assert.match(args,/^run --standalone .*--archived/);assert.equal(await readFile(path+'.deleted','utf8'),'session delete '+id+' --standalone ');assert.equal(await readFile(path+'.db','utf8'),'','登录在它的库里，不换库');
+    const {plugins,agents}=JSON.parse(await readFile(path+'.config','utf8'));
+    assert.deepEqual(agents.writetaste.permissions,[{action:'*',resource:'*',effect:'deny'}]);assert.equal(plugins[0],'-*');for(const off of ['-opencode.config.mcp','-opencode.tool.*'])assert.ok(plugins.includes(off));
+  }
+  assert.equal((await findOpenCode({override:await two('v2-old',[],'2.1.0')})).ready,false);assert.equal((await findOpenCode({override:await two('v2-new',[],'2.7.0')})).ready,true);
 });
 
 test('自己发给 AI 的内容就算被存下来，也不会当成你说的话再导入',async t=>{
