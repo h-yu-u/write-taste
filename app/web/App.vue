@@ -117,7 +117,7 @@ async function submit(){
 // 只在本机找，不发给 AI。words 是 AI 想的近义词。
 async function search(question,words){
   const next=await api('recall?tz='+tz,{question,words});
-  room.answer=null;room.problemText='';room.found={...next,extra:words??null};
+  room.answer=null;room.problemText='';room.found={...next,extra:words??null,all:false,opened:{}};
 }
 const searchAgain=words=>search(room.found.question,words??room.found.extra??undefined).catch(()=>{notice.value='没能再找一次，请重试。';});
 function goDay(day){visit('month',day);room.change('journey');}

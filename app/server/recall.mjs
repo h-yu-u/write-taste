@@ -112,3 +112,15 @@ export function recall(question,rows,{format,now=Date.now(),extra=[],limit=20,bu
   quotes.sort((a,b)=>b.at-a.at);
   return {from:time.from,to:time.to,words,by:words.length?'words':'open',quotes,chars:quotes.reduce((n,q)=>n+[...q.text].length,0)};
 }
+// 点开一句原话：同一段会话里前后各两句，和那天别的会话、手记。rows 同上，talk 是它所在的会话。
+export function around(key,rows,{format,near=2,limit=4}){
+  const row=rows.find(r=>r.key===key);if(!row)return null;
+  const squeeze=body=>body.replace(/\s+/g,''), seen=new Set([squeeze(row.body)]), day=format(row.at);
+  const fresh=r=>{const k=squeeze(r.body);if(seen.has(k))return false;seen.add(k);return true;};
+  const real=r=>size(r.body)>=4&&!/^[/<{[$#]/.test(r.body.trim()), line=r=>excerpt(r.body,[],120);
+  const talk=row.talk?rows.filter(r=>r.talk===row.talk&&r!==row&&real(r)).sort((a,b)=>a.at-b.at).filter(fresh):[];
+  // 别的会话只取开头像样的一句。
+  const others=new Map();
+  for(const r of rows.filter(r=>r!==row&&(!r.talk||r.talk!==row.talk)&&format(r.at)===day&&telling(r.body)).sort((a,b)=>a.at-b.at))if(!others.has(r.talk??r.key)&&fresh(r))others.set(r.talk??r.key,r);
+  return {text:excerpt(row.body,[],2000),before:talk.filter(r=>r.at<=row.at).slice(-near).map(line),after:talk.filter(r=>r.at>row.at).slice(0,near).map(line),others:[...others.values()].slice(0,limit).map(line)};
+}

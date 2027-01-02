@@ -50,7 +50,7 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('button',{name:'撤回'}).click();await page.getByText('已撤回。').waitFor();
   assert.equal(await page.getByRole('textbox',{name:'随手记'}).inputValue(),'测试手记：给自己留一点空白。');
   await page.getByRole('button',{name:'提交'}).click();await page.getByText('已保存在本机。',{exact:true}).waitFor();
-  // 聊一聊：在本机找原话，点一句去看那天；手记可以在这里删。没有 Claude Code 时不出现发送按钮。
+  // 聊一聊：在本机找原话，点一句在原地展开，不跳页；手记可以在这里删。没有 Claude Code 时不出现发送按钮。
   await page.reload();await page.getByRole('button',{name:'聊一聊'}).click();
   await page.getByRole('button',{name:'我最近总在想什么？'}).click();await page.getByText(/^最近三个月，你说过的 \d+ 句话$/).waitFor();
   await page.getByRole('textbox',{name:'聊一聊'}).fill('空白');await page.getByRole('button',{name:'提交'}).click();
@@ -58,9 +58,14 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   assert.equal(await page.getByRole('button',{name:'让 Claude Code 说说看'}).count(),0);
   for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
   await page.setViewportSize({width:390,height:844});
-  await page.locator('.quotes li button').first().click();await page.getByRole('heading',{name:'我的足迹',exact:true}).waitFor();
+  const line=page.locator('.quotes .line');await line.click();await page.locator('.around').getByText('那天还说过').waitFor();
+  assert.equal(await line.getAttribute('aria-expanded'),'true');assert.equal(new URL(page.url()).pathname,'/now');
+  for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+  await line.click();assert.equal(await page.locator('.around').count(),0);await line.click();
+  // 想看那一天再自己去；回来时还是刚才展开的样子。
+  await page.getByRole('button',{name:'去足迹看这一天'}).click();await page.getByRole('heading',{name:'我的足迹',exact:true}).waitFor();
   await page.getByRole('link',{name:'此刻',exact:true}).click();await page.getByText('找到你说过的 1 句话').waitFor();
-  await page.getByRole('button',{name:/^删除：/}).click();await page.getByRole('button',{name:/^确认删除：/}).click();
+  await page.getByRole('button',{name:'删除这条'}).click();await page.getByRole('button',{name:'确认删除，不能恢复'}).click();
   await page.getByText('没有找到相关的话。').waitFor();assert.equal(await page.getByText('测试手记：给自己留一点空白。').count(),0);
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 5 段会话/).waitFor();

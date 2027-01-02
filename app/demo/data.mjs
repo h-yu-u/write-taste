@@ -140,8 +140,8 @@ export function demoData(){
   const dir=mkdtempSync(join(tmpdir(),'wt-demo-')), st=openStore(dir);
   try{
     fill(st);
-    const rows=st.q("SELECT 'e:'||event AS key,at,source,body FROM events JOIN files ON file=key WHERE body<>'继续' UNION ALL SELECT 'n:'||id,at,'note',body FROM notes");
-    const out={now:Array.from({length:8},(_,skip)=>past(st,tz,skip,now)),rows:rows.map(r=>[r.key,r.at,r.source,r.body]),answers:CLAUDE_OPEN?prepared(rows):{},taste:taste(st,tz),mirror:mirror(st,tz,now)};
+    const rows=st.q("SELECT 'e:'||event AS key,at,source,body,file AS talk FROM events JOIN files ON file=key WHERE body<>'继续' UNION ALL SELECT 'n:'||id,at,'note',body,NULL FROM notes");
+    const out={now:Array.from({length:8},(_,skip)=>past(st,tz,skip,now)),rows:rows.map(r=>[r.key,r.at,r.source,r.body,r.talk]),answers:CLAUDE_OPEN?prepared(rows):{},taste:taste(st,tz),mirror:mirror(st,tz,now)};
     for(const days of [7,30,90])out['attention?days='+days]=topicAttention(days);
     for(const unit of ['week','month','year']){
       let page=out['journey?unit='+unit]=journey(st,{unit,tz,now});

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chmod,mkdir,mkdtemp,realpath,rm,writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { excerpt,recall,timeIn,wordsIn } from '../server/recall.mjs';
+import { around,excerpt,recall,timeIn,wordsIn } from '../server/recall.mjs';
 import { MARK,askInput,checkAnswer,checkWords,urgent } from '../server/ask.mjs';
 import { call,claudeRunner,environment,findClaude,flags } from '../server/claude.mjs';
 import { openStore } from '../server/store.mjs';
@@ -37,6 +37,15 @@ test('按词找原话：虚词不算，相同的话只列一次，问得很开�
   assert.ok(cut.includes('关键的那一句')&&[...cut].length<=312);
   const many=Array.from({length:60},(_,i)=>row(i,'奶奶说的第'+i+'句话'+'字'.repeat(290)));
   const capped=recall('奶奶',many,{format,now,limit:20,budget:3000});assert.ok(capped.chars<=3000&&capped.quotes.length<=10);
+});
+
+test('点开一句：同一段会话的前后两句、那天别的话，重复的和命令不算',()=>{
+  const at=n=>Date.parse('2026-12-20T10:00:00Z')+n*60000, row=(n,body,talk,source='claude')=>({key:'k'+n,at:at(n),source,body,talk});
+  const rows=[row(1,'先说第一件事情','a'),row(2,'再说第二件事情','a'),row(3,'然后是第三件事情','a'),row(4,'奶奶说少了一道菜','a'),row(5,'/clear','a'),row(6,'继续','a'),row(7,'那就补一页吧','a'),
+    row(8,'另一段会话的第一句话','b'),row(9,'另一段会话的第二句话','b'),row(10,'奶奶说少了一道菜','c'),row(11,'今天走路回家，风很舒服。',undefined,'note'),row(60*24,'第二天说的另外一句话','d')];
+  assert.deepEqual(around('k4',rows,{format}),{text:'奶奶说少了一道菜',before:['再说第二件事情','然后是第三件事情'],after:['那就补一页吧'],others:['另一段会话的第一句话','今天走路回家，风很舒服。']});
+  assert.deepEqual(around('k11',rows,{format}).others,['先说第一件事情','另一段会话的第一句话','奶奶说少了一道菜']);
+  assert.equal(around('没有',rows,{format}),null);
 });
 
 test('逐句核对：编号要真有，写出的日期要在依据里',()=>{

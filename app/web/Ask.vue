@@ -1,13 +1,13 @@
 <script setup>
 // 「聊一聊」下半部分：先列出本机找到的原话，点了才把写明的这几句发给 AI。
 import { ref, computed, nextTick, onUnmounted, watch } from 'vue';
-import { api, monitor, useRoom } from './state.js';
+import { api, monitor, tz, useRoom } from './state.js';
 const room=useRoom(), emit=defineEmits(['day','again']);
 const props=defineProps({linked:Boolean,offered:Boolean});
-const open=ref(false), erasing=ref(''), lit=ref([]), list=ref(null), waiting=ref('');
+const erasing=ref(''), lit=ref([]), list=ref(null), waiting=ref('');
 let stream=null, jobId=null, clock=0;
 const found=computed(()=>room.found), answer=computed(()=>room.answer);
-const FIRST=6, shown=computed(()=>open.value?found.value.quotes:found.value.quotes.slice(0,FIRST));
+const FIRST=6, shown=computed(()=>found.value.all?found.value.quotes:found.value.quotes.slice(0,FIRST));
 const names={claude:'Claude Code',codex:'Codex',note:'随手记'};
 // 十个月以内的日子不写年份，不会看错。
 const say=day=>{const [y,m,d]=day.split('-').map(Number);return (Date.now()-Date.parse(day)<300*86400000?'':y+' 年 ')+m+' 月 '+d+' 日';};
@@ -18,13 +18,20 @@ const title=computed(()=>{
 });
 const problems={'runner-signed-out':'Claude Code 还没有登录。在终端运行 claude 登录后再试。','runner-limit':'你的 Claude 额度暂时用完了，过一会儿再试。','runner-timeout':'等了两分钟还没有回答，先停下了。',
   'runner-unavailable':'没有找到之前连接的 Claude Code，到设置里重新连接。','runner-unsafe':'Claude Code 带上了不该有的工具，已经停下，什么也没有执行。','expired':'这几句话是早些时候找的，请重新问一次。'};
-watch(()=>found.value?.id,()=>{open.value=false;erasing.value='';lit.value=[];});
+watch(()=>found.value?.id,()=>{erasing.value='';lit.value=[];});
 // 一句话依据的几天，同一天只写一次。
 const days=refs=>[...new Set(refs.map(n=>found.value.quotes[n-1].day))].sort().map(day=>({day,refs:refs.filter(n=>found.value.quotes[n-1].day===day)}));
 async function point(refs){
-  if(refs.some(n=>n>FIRST))open.value=true;
+  if(refs.some(n=>n>FIRST))found.value.all=true;
   lit.value=refs;await nextTick();
   list.value?.querySelector('[data-ref="'+refs[0]+'"]')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+// 点一句话，在原地展开前后说的话。可以同时展开几句，别的行不会跳。
+async function unfold(q){
+  const {opened}=found.value;
+  if(opened[q.key]){delete opened[q.key];return;}
+  room.problemText='';
+  try{opened[q.key]=await api('around?tz='+tz+'&key='+encodeURIComponent(q.key));}catch{room.problemText='没能打开这句话，请重试。';}
 }
 async function send(kind){
   const id=found.value.id;
@@ -71,8 +78,15 @@ onUnmounted(()=>{stream?.close();clearTimeout(clock);});
       <p v-else-if="props.linked&&found.by==='words'&&!found.extra" class="reply"><button type="button" class="quiet link" @click="send('words')">让 Claude Code 想几个近义词再找</button><small class="muted">只发出这个问题</small></p>
     </template>
     <ol v-else ref="list" class="quotes">
-      <li v-for="q in shown" :key="q.key" :data-ref="q.ref" :class="{lit:lit.includes(q.ref)}"><button type="button" @click="emit('day',q.day)" :aria-label="'看 '+say(q.day)+'那天'"><small>{{say(q.day)}}<i>{{names[q.source]}}</i></small><span>{{q.text}}</span></button><button v-if="q.source==='note'" type="button" class="quiet remove" :aria-label="(erasing===q.key?'确认删除：':'删除：')+q.text.slice(0,20)" @click="erase(q.key)">{{erasing===q.key?'确认删除':'删除'}}</button></li>
+      <li v-for="q in shown" :key="q.key" :data-ref="q.ref" :class="{lit:lit.includes(q.ref)}">
+        <button type="button" class="line" :aria-expanded="Boolean(found.opened[q.key])" @click="unfold(q)"><small>{{say(q.day)}}<i>{{names[q.source]}}</i></small><span>{{found.opened[q.key]?.text??q.text}}</span><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8.5l4 4 4-4"/></svg></button>
+        <div v-if="found.opened[q.key]" class="around fade">
+          <template v-for="[label,lines] in [['这句之前',found.opened[q.key].before],['接着说',found.opened[q.key].after],['那天还说过',found.opened[q.key].others]]" :key="label"><div v-if="lines.length"><small>{{label}}</small><p v-for="(line,i) in lines" :key="i">{{line}}</p></div></template>
+          <p v-if="!['before','after','others'].some(k=>found.opened[q.key][k].length)" class="alone">那天只留下这一句。</p>
+          <p class="ends"><button type="button" class="quiet" @click="emit('day',q.day)">去足迹看这一天</button><button v-if="q.source==='note'" type="button" class="quiet remove" @click="erase(q.key)">{{erasing===q.key?'确认删除，不能恢复':'删除这条'}}</button></p>
+        </div>
+      </li>
     </ol>
-    <button v-if="found.quotes.length>shown.length" type="button" class="quiet" @click="open=true">再看 {{found.quotes.length-shown.length}} 句</button>
+    <button v-if="found.quotes.length>shown.length" type="button" class="quiet" @click="found.all=true">再看 {{found.quotes.length-shown.length}} 句</button>
   </section>
 </template>

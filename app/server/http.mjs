@@ -10,7 +10,7 @@ import { inspectSources, clean } from './sources.mjs';
 import { jobs } from './jobs.mjs';
 import { LIMITS, urgent } from './ask.mjs';
 import { CLAUDE_OPEN } from './open.mjs';
-import { ownWords, recall } from './recall.mjs';
+import { around, ownWords, recall } from './recall.mjs';
 import { attention, taste, mirror, journey, past, sends } from './views.mjs';
 
 const token=()=>randomBytes(32).toString('hex');
@@ -116,14 +116,15 @@ export function createApp({dir,dist,sources,assistant=null,instance=token(),demo
   // 在本机找原话。
   const fmt=new Map();
   const format=zone=>{if(!fmt.has(zone))fmt.set(zone,new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}));return at=>fmt.get(zone).format(at);};
+  // 手记在本机保存原文；列出来和交给 AI 的都是脱敏后的内容。
+  const said=()=>st.q("SELECT 'e:'||file||':'||event AS key,at,source,body,source||':'||session AS talk FROM events JOIN files ON file=key")
+    .concat(st.q("SELECT 'n:'||id AS key,at,'note' AS source,body FROM notes").map(n=>({...n,body:clean(ownWords(n.body))})).filter(n=>n.body));
+  app.get('/api/v1/around',c=>{const found=around(c.req.query('key'),said(),{format:format(tz(c))});return found?c.json(found):c.notFound();});
   app.post('/api/v1/recall',async c=>{
     const b=await c.req.json().catch(()=>null), question=clean(b?.question).replace(/\s+/g,' ').slice(0,LIMITS.question);
     if(!question)return c.json({error:'invalid-question'},422);
     const extra=Array.isArray(b.words)?b.words.filter(w=>typeof w==='string').map(w=>w.slice(0,12)).slice(0,8):[];
-    // 手记在本机保存原文；列出来和交给 AI 的都是脱敏后的内容。
-    const rows=st.q("SELECT 'e:'||file||':'||event AS key,at,source,body FROM events JOIN files ON file=key")
-      .concat(st.q("SELECT 'n:'||id AS key,at,'note' AS source,body FROM notes").map(n=>({...n,body:clean(ownWords(n.body))})).filter(n=>n.body));
-    const day=format(tz(c)), found=recall(question,rows,{format:day,extra,limit:LIMITS.quotes,budget:LIMITS.chars}), id=randomUUID();
+    const day=format(tz(c)), found=recall(question,said(),{format:day,extra,limit:LIMITS.quotes,budget:LIMITS.chars}), id=randomUUID();
     shown.set(id,{question,quotes:found.quotes,when:{today:day(Date.now()),from:found.from,to:found.to}});for(const old of [...shown.keys()].slice(0,-20))shown.delete(old);
     return c.json({id,question,urgent:urgent(question),...found,chars:found.chars+[...question].length,quotes:found.quotes.map((q,i)=>({...q,ref:i+1}))});
   });

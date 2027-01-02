@@ -290,6 +290,9 @@ test('连接之后才发：只发写明的几句，回答不落库，断开就�
   assert.deepEqual(found.quotes.map(q=>[q.ref,q.source]),[[1,'note'],[2,'claude']]);
   assert.match(found.quotes[0].text,/密码是 \[凭证\]，联系 \[邮箱\] 或 \[号码\]/);
   assert.equal(found.chars,[...'推理工具'+found.quotes.map(q=>q.text).join('')].length);
+  // 点开手记，看到的也是脱敏后的全文。
+  const unfolded=(await request('around?key='+encodeURIComponent(found.quotes[0].key))).body;
+  assert.match(unfolded.text,/\[凭证\]/);assert.doesNotMatch(JSON.stringify(unfolded),/hunter2abc|me@example/);assert.equal(unfolded.others.length,1);
   // 还没对所有人开放时，只有加过 --with-claude 的电脑看得到。
   if(!CLAUDE_OPEN){
     assert.equal((await request('assistant')).body.offered,false);assert.equal((await request('now')).body.offered,false);
