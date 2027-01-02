@@ -66,6 +66,8 @@ export function excerpt(body,words,size=300){
   const start=at===Infinity?0:Math.max(0,Math.min([...low.slice(0,at)].length-60,chars.length-size));
   return (start?'……':'')+chars.slice(start,start+size).join('')+(start+size<chars.length?'……':'');
 }
+// 回答镜子等问题时写的手记，第一行是问题，不是自己说的话。
+export const ownWords=body=>body.replace(/^「[^」\n]*」\n/,'');
 const size=body=>body.match(/[\p{L}\p{N}]/gu)?.length??0;
 // 像在说一件事的话：不太短，也不是命令、路径或贴进来的内容。
 export const telling=body=>{const line=body.trim();return size(line)>=7&&line.length<=400&&!/^[/<{[$#]/.test(line)&&/\p{Script=Han}{3}|[a-z]+ [a-z]+ [a-z]+/iu.test(line);};
@@ -74,7 +76,7 @@ export const telling=body=>{const line=body.trim();return size(line)>=7&&line.le
 export function recall(question,rows,{format,now=Date.now(),extra=[],limit=20,budget=6000,open=90}={}){
   const today=format(now), time=timeIn(question,today), asked=wordsIn(time.rest);
   // 说了时间，剩下的只有“忙”“去”这种单字，就看那段时间的全部。
-  const words=[...new Set([...time.from&&asked.every(w=>[...w].length===1)?[]:asked,...extra.flatMap(wordsIn)])];
+  const words=[...new Set([...time.from&&asked.every(w=>[...w].length===1)?[]:asked,...extra.map(w=>w.normalize('NFKC').toLowerCase().trim()).filter(w=>[...w].length>1)])];
   const inside=row=>{const day=format(row.at);return day>=time.from&&day<=time.to;};
   const pool=time.from?rows.filter(inside):rows;
   const seen=new Set(), unique=list=>list.filter(({body})=>{const k=body.replace(/\s+/g,'');if(seen.has(k))return false;seen.add(k);return true;});
@@ -85,7 +87,9 @@ export function recall(question,rows,{format,now=Date.now(),extra=[],limit=20,bu
     const weight=words.map((w,i)=>counts[i]?(Math.log(1+pool.length/counts[i])+.1)*(/^[不没得]/.test(w)?.35:1):0);
     const scored=pool.map((row,i)=>{let score=0;const hit=[];words.forEach((w,k)=>{if(weight[k]&&has(low[i],w)){score+=weight[k];hit.push(w);}});return {...row,score,hit};}).filter(r=>r.score);
     const best=scored.reduce((n,r)=>Math.max(n,r.score),0);
-    picked=unique(scored.filter(r=>r.score>=best*.45).sort((a,b)=>b.score-a.score||b.at-a.at)).slice(0,limit);
+    // 找到的太少时，把只提到最关键那几个词的也带上，排在后面。
+    const near=scored.filter(r=>r.score>=best*.45), key=Math.max(...weight)*.8, close=r=>words.some((w,i)=>weight[i]>=key&&r.hit.includes(w));
+    picked=unique((near.length<6?scored.filter(r=>near.includes(r)||close(r)):near).sort((a,b)=>b.score-a.score||b.at-a.at)).slice(0,limit);
     used=words.filter((w,i)=>counts[i]&&picked.some(r=>r.hit.includes(w)));
   }else{
     // 问得很开：从一段时间里均匀地取，随手记优先，每天最多两句。

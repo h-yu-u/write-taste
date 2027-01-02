@@ -67,3 +67,16 @@ h1,h2,p{margin:0}h1,.top nav,.lead,.river-name,.river-note,.pick.plain{font-fami
   .garden.by-week .stones{height:min(64vw,300px);margin-top:12px}.garden.by-year .stones{height:min(96vw,420px);margin-top:12px}
   .garden.garden .step{grid-area:3/1;max-width:none;margin:14px var(--side) 30px}.garden-foot{grid-area:4/1;padding-bottom:26px}
 }
+/* 聊一聊：先是原话，回答写在原话上面。 */
+.note small i{font-style:normal;color:var(--muted);margin-left:9px}.past-more{display:flex;gap:14px}.tries{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.tries .muted{margin:0}
+.found{padding:22px 3px 0}.found h2{font-size:1.3rem;color:var(--ink);font-weight:600;overflow-wrap:anywhere}.found .count{margin:20px 0 2px;padding-bottom:9px;border-bottom:1px solid var(--line)}.found .reply{margin:13px 0 0;min-height:40px}.reply small{margin:0 0 0 12px;font-size:.85rem}.reply .quiet{margin-left:10px}.link{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--rail)}.reply .link{margin-left:0}
+.said{font-size:1.09rem;line-height:1.8;color:var(--ink);margin:0 0 9px;overflow-wrap:anywhere}.basis{display:flex;flex-wrap:wrap;gap:0 14px}.from{border:0;background:none;padding:3px 0;font-size:.82rem;color:var(--note);white-space:nowrap}.from:hover{text-decoration:underline;text-underline-offset:4px}.by{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:12px;font-size:.85rem}.by .quiet.quiet{margin-left:0}.care{margin-top:14px;padding:14px 17px;border-radius:10px;background:var(--soft);color:var(--ink);line-height:1.8}.care a{text-decoration:underline;text-underline-offset:4px}
+.quotes{list-style:none;margin:0;padding:0}.quotes li{border-bottom:1px solid var(--line);transition:background-color .3s}.quotes li.lit{background:var(--soft)}.quotes button{display:grid;grid-template-columns:8.2em 1fr;gap:16px;width:100%;padding:13px 5px;border:0;background:none;text-align:left}.quotes button:hover span{color:var(--note)}.quotes small{color:var(--muted);font-size:.84rem;line-height:1.75}.quotes i{display:block;font-style:normal;font-size:.78rem;opacity:.85}.quotes span{overflow-wrap:anywhere;color:var(--text);transition:color .18s}
+.link-card{margin-top:54px}.link-card h2{font-size:1.4rem;color:var(--ink);font-weight:600}.linked{margin-top:14px;padding:13px 4px;border-block:1px solid var(--line)}.linked p{min-width:0}.linked small{display:block;margin:2px 0 0;font-size:.8rem;overflow-wrap:anywhere}.linked .quiet,.linked .primary{flex:none}.sends{margin-top:18px;font-size:.9rem}.sends summary{cursor:pointer}.sends ul{list-style:none;margin:8px 0;padding:0}.sends li{border-bottom:1px solid var(--line);padding:9px 4px}.sends li summary span{overflow-wrap:anywhere}.sends li small{display:block;margin:2px 0 0;font-size:.8rem}.sends li p{margin:7px 0 0;color:var(--muted);overflow-wrap:anywhere}.sends code,.link-card code{font-family:ui-monospace,Menlo,monospace;font-size:.84em;overflow-wrap:anywhere}
+@media(max-width:560px){.quotes button{grid-template-columns:1fr;gap:2px}.quotes i{display:inline;margin-left:9px}.reply small{display:block;margin:9px 0 0}}
+
+/* 焦点沿手记卡片的圆角外沿；旧浏览器仍保留输入框原有提示。 */
+@supports selector(.editor:has(> textarea:focus)){
+  .editor:has(> textarea:focus){border-color:var(--mark)}
+  .editor > textarea:focus{outline:none}
+}

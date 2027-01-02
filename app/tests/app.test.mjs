@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createApp } from '../server/http.mjs';
 import { makeSources,clean,parseFile,inspectSources } from '../server/sources.mjs';
-import { validateAnalysis,validateAnswer,batchesFor } from '../server/reflection.mjs';
+import { validateAnalysis,batchesFor } from '../server/reflection.mjs';
 import { smooth,layout } from '../web/river.js';
 import { mirror,observations,taste,journey,attention } from '../server/views.mjs';
 import { nearest,periodKey } from '../server/periods.mjs';
@@ -32,11 +32,11 @@ test('统计闭环：120 个合成会话；重复归零；追加不增加会话�
   const get=async path=>{const r=await req('/api/v1/'+path,{headers:{Cookie:cookie}});assert.equal(r.status,200);return r.json();};
   const post=(path,body,headers={})=>req('/api/v1/'+path,{method:'POST',headers:{...opts,Cookie:cookie,...headers},body:JSON.stringify(body)});
   assert.equal((await post('notes',{body:'not saved'},{Origin:'https://outside.test'})).status,403);
-  assert.equal((await post('chat',{question:'你好',consent:true})).status,422);
+  assert.equal((await post('ask',{id:'没有这一次',consent:true})).status,409);
   assert.equal((await post('analysis',{})).status,422);
   assert.deepEqual((await get('capabilities')).sources.map(s=>s.count),[72,48]);
   const imports=async (ids,revision,key,extra={})=>{
-    const r=await post('imports',{sourceIds:ids,runnerId:null,revision,key,confirmRemove:true,...extra});
+    const r=await post('imports',{sourceIds:ids,revision,key,confirmRemove:true,...extra});
     assert.equal(r.status,202);return (await r.json()).jobId;
   };
   const repeat=async id=>{
@@ -66,7 +66,7 @@ test('统计闭环：120 个合成会话；重复归零；追加不增加会话�
   assert.equal((await post('notes',{body:'这是手写记录。'})).status,201);
   await repeat(await imports(['codex'],4,'test-import-005'));
   const rest=await get('attention');assert.deepEqual([rest.mode,rest.coverage],['source',[0,48]]);
-  assert.equal((await get('now')).note.body,'这是手写记录。');
+  assert.equal(svc.st.row('SELECT body FROM notes').body,'这是手写记录。');assert.equal((await get('now')).past,null);
   assert.match(await req('/api/v1/sessions').then(r=>r.text()),/locked/);
   assert.match(svc.st.row("SELECT COUNT(*) AS n FROM events WHERE body LIKE '%助手%' OR body LIKE '%测试注入%'").n.toString(),/^0$/);
 });
@@ -93,7 +93,6 @@ test('分析只接受同批逐字证据，事件要求实际发生与日期',()=
   assert.equal(validateAnalysis({items:[{...base,kind:'event',at:'2026-02-30'}]},events).length,0);
   const said=(body,at='2026-12-25')=>validateAnalysis({items:[{...base,kind:'event',at,refs:[{id:'E1',quote:body}]}]},[{id:'E1',at:Date.parse('2026-12-25'),body}]).length;
   assert.deepEqual([said('报告终于写完了'),said('报告终于写完了','2026-12-24'),said('打算明天把报告写完'),said('报告怎么写')],[1,0,0,0]);
-  assert.equal(validateAnswer({answer:'你就是这种人',items:[]},events),'已有记录不足，无法判断。');
   assert.ok(batchesFor(Array.from({length:20},(_,i)=>({event:String(i),at:0,body:'文'.repeat(3800)}))).every(b=>JSON.stringify(b).length<=8000));
 });
 
@@ -260,18 +259,13 @@ test('注意力说出主题变化并标到真实日期；颜色不随范围和�
   assert.equal(few.marker,null);assert.equal(few.observation,'近 30 天，记录了 2 段会话。');
 });
 
-test('显式授权后，分析任务经执行器合同落库；授权撤回清理答案及派生结果',async t=>{
+test('连接之后才发：只发写明的几句，回答不落库，断开就清掉',async t=>{
   const base=await realpath(await mkdtemp(join(tmpdir(),'wt-runner-'))), home=join(base,'home');
   await seed(home,2,0);
-  let calls=0;const sent=[];
-  const runner={id:'claude',label:'测试执行器',version:'fixture-1',async run(input){
-    calls++;sent.push(JSON.stringify(input));
-    const refs=[{id:input.events.find(e=>e.body.includes('让用户自己选择推理工具')).id,quote:'让用户自己选择推理工具'}];
-    return {items:[{kind:'preference',label:'自主选择',scope:'产品设计',text:'你把推理工具的选择留给用户。',stance:'for',refs},
-       {kind:'topic',label:'产品设计',scope:'产品设计',text:'关于产品的决定',stance:'neutral',refs}],
-    answer:'这些记录里，你希望让用户自行选择推理工具。'};
-  }};
-  const svc=createApp({sources:makeSources(home),dir:join(base,'db'),dist:'dist',runners:[runner]}),origin='http://127.0.0.1:48993';
+  const sent=[];let reply, present=true;
+  const assistant={id:'claude',find:async path=>present&&(!path||path==='/opt/claude')?{path:'/opt/claude',version:'9.9.9',ready:true}:null,
+    runner:found=>({id:'claude',label:'测试',version:found.version,async run(request){sent.push(request.input);return {output:reply(request)};}})};
+  const svc=createApp({sources:makeSources(home),dir:join(base,'db'),dist:'dist',assistant}),origin='http://127.0.0.1:48993';
   svc.bind(origin);
   t.after(async()=>{await svc.close();await rm(base,{recursive:true,force:true});});
   let cookie='';
@@ -283,31 +277,55 @@ test('显式授权后，分析任务经执行器合同落库；授权撤回清�
   }
   async function done(result){
     assert.equal(result.status,202);
-    const id=result.body.jobId;
-    for(let i=0;i<300;i++){const state=await request('jobs/'+id);if(state.body.status==='done')return state.body;await new Promise(r=>setTimeout(r,10));}
+    for(let i=0;i<300;i++){const state=await request('jobs/'+result.body.jobId);if(['done','failed'].includes(state.body.status))return state.body;await new Promise(r=>setTimeout(r,10));}
     throw Error('fixture was not completed');
   }
   await request('session',{ticket:svc.issue()});
-  const config={sourceIds:['claude'],runnerId:'claude',revision:0,key:'runner-import-001'};
-  assert.equal((await request('imports',config)).status,422);
-  await done(await request('imports',{...config,consent:true}));
-  assert.equal((await request('analysis',{})).status,422);
-  assert.equal(calls,0);
-  await done(await request('analysis',{consent:true}));assert.equal(calls,2);
-  assert.equal((await request('taste')).body[0].weight,2);
-  await done(await request('analysis',{consent:true}));assert.equal(calls,2);
-  assert.equal((await request('chat',{question:'推理工具'})).status,422);
-  // 手记在本机保留原文，发给推理工具的只有脱敏后的内容。
+  await done(await request('imports',{sourceIds:['claude'],revision:0,key:'runner-import-001'}));
+  // 手记在本机保留原文，列出来和发出去的都去掉了密码、邮箱和号码。
   const secret='推理工具的密码是 hunter2abc，联系 me@example.com 或 13800138000，password：qwerty99';
-  assert.equal((await request('notes',{body:secret})).status,201);
-  assert.equal((await request('now')).body.note.body,secret);
-  const chat=await done(await request('chat',{question:'推理工具',consent:true}));
-  assert.match(chat.result.answer,/自行选择/);
-  assert.match(sent.at(-1),/推理工具的密码是 \[凭证\]，联系 \[邮箱\] 或 \[号码\]/);
-  assert.doesNotMatch(sent.at(-1),/hunter2abc|me@example|13800138000|qwerty99/);
-  await done(await request('imports',{sourceIds:[],runnerId:null,revision:1,key:'runner-import-002',allowEmpty:true,confirmRemove:true}));
-  assert.equal((await request('jobs/'+chat.id)).body.result,null);
-  assert.deepEqual((await request('taste')).body,[]);
+  const note=(await request('notes',{body:secret})).body.id;
+  const found=(await request('recall',{question:'推理工具'})).body;
+  assert.deepEqual(found.quotes.map(q=>[q.ref,q.source]),[[1,'note'],[2,'claude']]);
+  assert.match(found.quotes[0].text,/密码是 \[凭证\]，联系 \[邮箱\] 或 \[号码\]/);
+  assert.equal(found.chars,[...'推理工具'+found.quotes.map(q=>q.text).join('')].length);
+  // 没连接、没同意、没找过，都发不出去。
+  assert.equal((await request('now')).body.linked,false);
+  assert.equal((await request('ask',{id:found.id,consent:true})).status,422);
+  assert.equal((await request('assistant/connect',{path:'/opt/claude'})).status,422);
+  assert.equal((await request('assistant/connect',{path:'/tmp/other',consent:true})).status,422);
+  assert.equal((await request('assistant/connect',{path:'/opt/claude',consent:true})).status,200);
+  assert.equal((await request('now')).body.linked,true);
+  assert.equal((await request('ask',{id:found.id})).status,422);
+  assert.equal(sent.length,0);
+  reply=()=>({care:false,sentences:[{text:'你希望让用户自己选推理工具。',refs:[2]},{text:'没有依据的一句。',refs:[9]}]});
+  const answer=await done(await request('ask',{id:found.id,consent:true}));
+  assert.deepEqual(answer.result,{care:false,sentences:[{text:'你希望让用户自己选推理工具。',refs:[2]}]});
+  assert.doesNotMatch(sent[0],/hunter2abc|me@example|13800138000|qwerty99/);
+  assert.deepEqual(JSON.parse(sent[0].split('\n').slice(1).join('\n')).原话.map(q=>q.内容),found.quotes.map(q=>q.text));
+  assert.equal(svc.st.row('SELECT result FROM jobs WHERE id=?',answer.id).result,null);
+  // 找近义词只发问题。
+  reply=()=>({words:['自由','选择']});
+  const none=(await request('recall',{question:'薛定谔'})).body;assert.equal(none.quotes.length,0);
+  assert.equal((await request('ask',{id:none.id,consent:true})).status,409);
+  assert.deepEqual((await done(await request('words',{id:none.id,consent:true}))).result,{words:['自由','选择']});
+  assert.deepEqual(JSON.parse(sent[1].split('\n').slice(1).join('\n')),{问题:'薛定谔'});
+  assert.equal((await request('recall',{question:'薛定谔',words:['选择']})).body.quotes[0].source,'claude');
+  // 说到伤害自己，不发。
+  const care=(await request('recall',{question:'推理工具，我不想活了'})).body;
+  assert.equal(care.urgent,true);assert.equal((await request('ask',{id:care.id,consent:true})).status,409);assert.equal(sent.length,2);
+  // 发送记录对得上原话；手记删了就只剩数量。
+  let log=(await request('assistant')).body.sends;
+  assert.deepEqual(log.map(s=>[s.kind,s.count,s.status,s.tool]),[['words',0,'done','测试 9.9.9'],['ask',2,'done','测试 9.9.9']]);
+  assert.equal(log[1].lines.length,2);assert.doesNotMatch(log[1].lines.join(),/hunter2abc/);
+  await request('notes/'+note+'/delete',{});assert.equal((await request('assistant')).body.sends[1].lines.length,1);
+  // 连着的那份不见了，不改用别的。
+  present=false;const gone=await done(await request('ask',{id:found.id,consent:true}));
+  assert.deepEqual([gone.status,gone.error],['failed','runner-unavailable']);assert.equal(sent.length,2);present=true;
+  await request('assistant/disconnect',{});
+  assert.equal((await request('jobs/'+answer.id)).body.result,null);
+  assert.equal((await request('ask',{id:found.id,consent:true})).status,422);
+  await request('sends/clear',{});assert.deepEqual((await request('assistant')).body.sends,[]);
 });
 
 test('河流厚度按平滑后的会话数成比例；缺失的日子断开，不当成零',()=>{

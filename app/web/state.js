@@ -8,7 +8,9 @@ export async function api(path,body){
   return r.json();
 }
 export const useRoom=defineStore('room',()=>{
-  const page=ref('now'), mode=ref('note'), draft=ref(''), held=ref(''), context=ref(''), asked=ref(''), pairs=ref([]), locked=ref(false);
+  const page=ref('now'), mode=ref('note'), draft=ref(''), asked=ref(''), locked=ref(false);
+  // 聊一聊：找到的原话、AI 的回答、正在等哪一种。换页面再回来还在。
+  const found=ref(null), answer=ref(null), asking=ref(''), problemText=ref('');
   const ready=ref(false), settings=ref({ready:false,revision:0,sourceIds:[],runner:null}), problem=ref(''), demo=ref(false);
   function change(target,replace=false){
     page.value=target; const url='/'+target;
@@ -18,17 +20,9 @@ export const useRoom=defineStore('room',()=>{
     const requested=location.pathname.slice(1);
     change(requested==='settings'||pages.some(([id])=>id===requested)?requested:'now',true);
   }
-  function ask(question,observation=''){
-    // 没有推理工具时，问题留给自己回答：写成随手记，不丢掉正在写的内容。
-    if(!settings.value.runner){setMode('note');asked.value=question.slice(0,120);change('now');return;}
-    if(draft.value.trim()&&!held.value)held.value=draft.value;
-    context.value=observation;draft.value=question;mode.value='chat';change('now');
-  }
-  function setMode(value){
-    if(value==='note'&&held.value){draft.value=held.value;held.value='';}
-    if(value==='note')context.value='';
-    mode.value=value;
-  }
+  // 镜子和「过去的我」里的问题留给自己回答：写成随手记，不丢掉正在写的内容。
+  function ask(question){mode.value='note';asked.value=question.slice(0,120);change('now');}
+  function setMode(value){mode.value=value;}
   async function boot(){
     try{
       const ticket=new URLSearchParams(location.hash.slice(1)).get('ticket');
@@ -44,7 +38,7 @@ export const useRoom=defineStore('room',()=>{
       else problem.value='没有连上本机服务。请重启 WriteTaste 后再试。';
     }finally{ready.value=true;}
   }
-  return {page,mode,draft,held,context,asked,pairs,locked,ready,settings,problem,demo,change,applyPath,ask,setMode,boot};
+  return {page,mode,draft,asked,found,answer,asking,problemText,locked,ready,settings,problem,demo,change,applyPath,ask,setMode,boot};
 });
 export async function monitor(id,onStep,onLink=()=>{}){
   let stream;

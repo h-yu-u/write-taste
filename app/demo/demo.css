@@ -44,12 +44,6 @@ html{overflow:hidden}
 .garden .when{padding-right:0}
 .garden .turn{display:none}
 
-/* 焦点沿手记卡片的圆角外沿；旧浏览器仍保留输入框原有提示。 */
-@supports selector(.editor:has(> textarea:focus)){
-  .screen.now .editor:has(> textarea:focus){border-color:var(--mark)}
-  .screen.now .editor > textarea:focus{outline:none}
-}
-
 /* 窄屏用短图注，不缩字号，也不牺牲放大文字后的自然换行。 */
 .taste .taste-caption-small{display:none}
 @media(max-width:680px){

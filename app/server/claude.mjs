@@ -1,7 +1,7 @@
 // 调用用户自己电脑上的 Claude Code：用用户自己的登录，不读也不存登录信息。
 // 只让它看一段文字、按格式回几句话；个人指令、钩子、插件、MCP 和所有会动手的工具都不带。
 import { spawn, execFile } from 'node:child_process';
-import { access, constants, mkdtemp, readdir, realpath, rm, stat } from 'node:fs/promises';
+import { access, constants, mkdtemp, readFile, readdir, realpath, rm, stat } from 'node:fs/promises';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { homedir, tmpdir, userInfo } from 'node:os';
 
@@ -28,21 +28,25 @@ async function trusted(path){
   }catch{return false;}
 }
 const versionOf=path=>new Promise(ok=>execFile(path,['--version'],{timeout:8000,env:environment(path),cwd:tmpdir()},(e,out)=>ok(e?null:out.match(/\d+\.\d+\.\d+/)?.[0]??null)));
+// npm 12 起默认不跑安装脚本，装完只剩一个占位文件。认出来，好告诉用户怎么补装。
+const broken=async path=>{try{const info=await stat(await realpath(path));return info.isFile()&&info.size<4096&&/native binary not installed/.test(await readFile(path,'utf8'));}catch{return false;}};
 // 找到的路径和版本会在设置里给用户看，点了「连接」才会用。
 export async function findClaude({home=homedir(),path=process.env.PATH??'',override=process.env.WRITETASTE_CLAUDE_BIN}={}){
   if(!['darwin','linux'].includes(process.platform))return null;
   const nvm=join(home,'.nvm/versions/node'), nodes=(await readdir(nvm).catch(()=>[])).sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));
   const places=override!==undefined?[override]:[join(home,'.local/bin/claude'),join(home,'.claude/local/claude'),'/opt/homebrew/bin/claude','/usr/local/bin/claude',
     ...path.split(delimiter).filter(isAbsolute).map(p=>join(p,'claude')),...nodes.map(v=>join(nvm,v,'bin/claude')),join(home,'.volta/bin/claude'),join(home,'.bun/bin/claude')];
-  let old=null;
+  let old=null, hollow=null;
   for(const place of new Set(places)){
-    if(!isAbsolute(place)||!await trusted(place))continue;
+    if(!isAbsolute(place))continue;
+    if(!hollow&&await broken(place)){hollow={path:place,version:null,ready:false,broken:true};continue;}
+    if(!await trusted(place))continue;
     const version=await versionOf(place);
     if(!version)continue;
     if(newer(version,MINIMUM))return {path:place,version,ready:true};
     old??={path:place,version,ready:false};
   }
-  return old;
+  return old??hollow;
 }
 export const flags=(system,schema)=>['-p','--output-format','stream-json','--verbose','--no-session-persistence','--restricted','--setting-sources','','--strict-mcp-config',
   '--mcp-config','{"mcpServers":{}}','--tools','','--disallowedTools','mcp__*','--disable-slash-commands','--settings','{"disableAllHooks":true,"enabledPlugins":{}}',

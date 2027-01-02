@@ -4,11 +4,11 @@ import { randomBytes } from 'node:crypto';
 import { access, chmod, mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server/http.mjs';
 import { makeSources } from '../server/sources.mjs';
-import { claudeRunner } from '../server/reflection.mjs';
+import { claudeRunner, findClaude } from '../server/claude.mjs';
 
 if(Number(process.versions.node.split('.')[0])<24){console.error('WriteTaste 需要 Node.js 24 或更新版本。');process.exit(1);}
 const root=dirname(dirname(fileURLToPath(import.meta.url))), dist=join(root,'dist');
@@ -75,17 +75,8 @@ async function acquire(){
   }
   throw Error('本机服务正在启动，请稍后重试。');
 }
-function runners(){
-  // Neither live credentials nor agent defaults are used in development or CI.
-  // A release can opt in a tested CLI build explicitly; no PATH-based discovery for execution.
-  const binary=process.env.WRITETASTE_VERIFIED_CLAUDE_BIN, version=process.env.WRITETASTE_VERIFIED_CLAUDE_VERSION;
-  if(!binary?.startsWith('/')||!version||!['darwin','linux'].includes(process.platform))return [];
-  try{
-    const found=execFileSync(binary,['--version'],{timeout:2500,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim().split(/\s+/)[0];
-    if(found===version)return [claudeRunner(binary,version)];
-  }catch{}
-  return [];
-}
+// 只找不连。用户在设置里看过路径、点了「连接」才会调用。
+const assistant={id:'claude',find:path=>findClaude(path?{override:path}:{}),runner:claudeRunner};
 async function startService() {
   if(!await acquire())return;
   const instance=randomBytes(32).toString('hex');
@@ -98,7 +89,7 @@ async function startService() {
     await rm(lockPath,{force:true});
   };
   try {
-    service=createApp({dir,dist,sources:makeSources(process.env.WRITETASTE_SOURCE_HOME||homedir()),runners:runners(),instance});
+    service=createApp({dir,dist,sources:makeSources(process.env.WRITETASTE_SOURCE_HOME||homedir()),assistant,instance});
     await new Promise((ok,fail)=>{server=serve({fetch:service.app.fetch,hostname:'127.0.0.1',port:0},ok);server.once('error',fail);});
     const {port}=server.address(), s={port,instance,version};
     let closing=false;const stop=()=>{if(closing)return;closing=true;void close();};
