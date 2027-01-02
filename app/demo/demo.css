@@ -30,6 +30,12 @@ html{overflow:hidden}
 .screen.attention .river-note{font-size:clamp(12px,1.4vw,23px)}
 .screen.attention .river-name{text-shadow:0 1px 2px #172719,0 0 5px #172719a6;letter-spacing:.045em}
 @media(max-width:499px){
+  /* 标题占一整行，日期范围放到下一行，标题就不会断成三行。 */
+  .screen.attention .row{flex-wrap:wrap;row-gap:0}
+  .screen.attention h1{flex:1 0 100%;font-size:min(5.6vw,1.65rem)}
+  .screen.attention .pick{margin-left:-15px}
+  .screen.attention .pick-button{font-size:1rem}
+  .screen.attention .pick ul{left:0;right:auto}
   .screen.attention .river-note{right:7px!important;left:auto!important}
   .screen.attention .river-name{letter-spacing:.015em}
 }

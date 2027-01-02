@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>怎么回看 Claude Code 和 Codex 的聊天记录：存在哪里、能留多久</title>
+  <meta name="description" content="Claude Code 的聊天记录默认只留 30 天。这里说明 Claude Code 和 Codex 的会话存在哪个文件夹、怎样恢复和导出，以及怎样留得更久、放在一起回看。">
+  <link rel="canonical" href="https://writetaste.com/chat-history">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WriteTaste 写作品味">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="怎么回看 Claude Code 和 Codex 的聊天记录：存在哪里、能留多久">
+  <meta property="og:description" content="Claude Code 的聊天记录默认只留 30 天。这里说明 Claude Code 和 Codex 的会话存在哪个文件夹、怎样恢复和导出，以及怎样留得更久、放在一起回看。">
+  <meta property="og:url" content="https://writetaste.com/chat-history">
+  <meta property="og:image" content="https://writetaste.com/assets/brand/writetaste-share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="写作品味，把注意力还给自己。一片秋叶落在湖面，泛起涟漪。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcf8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141c17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <link rel="stylesheet" href="/site.css">
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/now","/attention","/taste","/mirror","/journey","/why","/start","/chat-history","/privacy"]},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><picture><source srcset="/assets/brand/writetaste-logo-night.svg" media="(prefers-color-scheme: dark)"><img src="/assets/brand/writetaste-logo.svg" width="2160" height="385" alt="WriteTaste"></picture><span>写作品味</span></a>
+    <nav id="menu" popover aria-label="主导航"><div class="tabs"><a href="/now">此刻</a><a href="/attention">注意力</a><a href="/taste">品味</a><a href="/mirror">镜子</a><a href="/journey">足迹</a><a class="origin" href="/why">初心</a></div></nav>
+    <a class="github" href="https://github.com/h-yu-u/write-taste" aria-label="GitHub 仓库" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg></a>
+    <button class="menu" type="button" popovertarget="menu" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+  </header>
+  <main class="page">
+    <h1>怎么回看 Claude Code 和 Codex 的聊天记录</h1>
+    <p>Claude Code 和 Codex 会把每段会话存在你自己的电脑上。这一页说明它们存在哪里、怎样接着聊、能留多久，以及怎样把很多段放在一起回看。</p>
+    <h2>Claude Code 默认只留 30 天</h2>
+    <p>会话文件超过 30 天，Claude Code 会自动删除。想留得更久，在 <code>~/.claude/settings.json</code> 里加上 <code>cleanupPeriodDays</code>。例如保留一年：</p>
+    <pre><code>{
+  "cleanupPeriodDays": 365
+}</code></pre>
+    <p>文件里已经有别的设置时，只加这一项，不要覆盖整个文件。已经删掉的会话，改了设置也不会回来。</p>
+    <p>在 Claude 桌面应用的 Code 标签页里聊的会话是例外，默认一直保留。</p>
+    <h2>Claude Code 的聊天记录</h2>
+    <h3>存在哪里</h3>
+    <p>在 <code>~/.claude/projects/</code> 里，每个项目一个文件夹，每段会话一个 <code>.jsonl</code> 文件。Windows 上是 <code>%USERPROFILE%\.claude\projects\</code>。</p>
+    <h3>接着以前的会话聊</h3>
+    <p>打开当前文件夹里最近的一段：</p>
+    <pre><code>claude --continue</code></pre>
+    <p>从列表里挑一段：</p>
+    <pre><code>claude --resume</code></pre>
+    <p>在列表里直接打字可以搜索，按 <code>Ctrl+A</code> 可以看到这台电脑上所有项目的会话。</p>
+    <h3>导出一段对话</h3>
+    <p><code>.jsonl</code> 是给程序读的，直接打开很难看懂。在会话里输入 <code>/export</code>，可以复制整段对话，或者存成文本文件。</p>
+    <h2>Codex 的聊天记录</h2>
+    <p>在 <code>~/.codex/sessions/</code> 里，按年、月、日分文件夹。归档过的会话在 <code>~/.codex/archived_sessions/</code>。</p>
+    <p>从列表里挑一段接着聊，或者直接打开当前文件夹里最近的一段：</p>
+    <pre><code>codex resume
+codex resume --last</code></pre>
+    <h2>把很多段放在一起回看</h2>
+    <p>上面的办法一次只能看一段。想知道这一个月都聊了什么、反复在意什么，可以用写作品味。它读取这台电脑上的 Claude Code 和 Codex 会话，整理成几页：</p>
+    <ul>
+      <li><a href="/attention">注意力</a>：这些天都在聊什么，哪个话题慢慢变多。</li>
+      <li><a href="/taste">品味</a>：你反复提过的要求，附上原话和日期。</li>
+      <li><a href="/mirror">镜子</a>：最近一个月的一条观察，例如有几晚聊到了深夜。</li>
+      <li><a href="/journey">足迹</a>：按周、月、年回看，点开能看到当时说过的话。</li>
+    </ul>
+    <p>它只保留你发出的消息，不保留 AI 的回答，也不改动原始文件。副本存在你自己的电脑上，原始会话以后被清理了，导入过的还在。</p>
+    <p><a href="/start">安装和启动写作品味</a></p>
+    <h2>常见问题</h2>
+    <h3>写作品味会上传我的聊天记录吗？</h3>
+    <p>不会。会话和随手记都留在你的电脑上，可以看<a href="/privacy">隐私说明</a>。你和 Claude Code、Codex 聊天时，内容仍会发给它们各自的服务商处理。</p>
+    <h3>网页版的 ChatGPT 或 Claude 能导入吗？</h3>
+    <p>目前不能，只支持这台电脑上的 Claude Code 和 Codex 会话。</p>
+    <h2>资料来源</h2>
+    <p>以上做法依据 Claude Code 官方文档的<a href="https://code.claude.com/docs/en/sessions">会话管理</a>和<a href="https://code.claude.com/docs/en/claude-directory">数据保留</a>，以及 Codex 官方文档的<a href="https://learn.chatgpt.com/docs/developer-commands?surface=cli">命令说明</a>和<a href="https://learn.chatgpt.com/docs/reference/troubleshooting">文件位置</a>。查看日期是 2027 年 1 月 2 日，以后可能会变。</p>
+  </main>
+  <footer class="foot">
+    <div class="foot-brand">
+      <a href="/"><picture><source srcset="/assets/brand/writetaste-logo-night.svg" media="(prefers-color-scheme: dark)"><img src="/assets/brand/writetaste-logo.svg" width="2160" height="385" alt="WriteTaste" loading="lazy"></picture></a>
+      <p>把注意力，还给自己。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div><h2>产品</h2><ul><li><a href="/now">此刻</a></li><li><a href="/attention">注意力</a></li><li><a href="/taste">品味</a></li><li><a href="/mirror">镜子</a></li><li><a href="/journey">足迹</a></li></ul></div>
+      <div><h2>帮助</h2><ul><li><a href="/why">初心</a></li><li><a href="/start">使用说明</a></li><li><a href="/chat-history">回看聊天记录</a></li><li><a href="/privacy">隐私说明</a></li><li><a href="https://github.com/h-yu-u/write-taste/issues">反馈问题</a></li></ul></div>
+      <div><h2>开源</h2><ul><li><a href="https://github.com/h-yu-u/write-taste">源代码</a></li><li><a href="https://github.com/h-yu-u/write-taste/blob/main/CONTRIBUTING.md">参与贡献</a></li><li><a href="https://github.com/h-yu-u/write-taste/blob/main/LICENSE">MIT 许可</a></li></ul></div>
+    </nav>
+    <p class="foot-end"><span>© 2026 WriteTaste 写作品味</span></p>
+  </footer>
+</body>
+</html>

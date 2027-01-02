@@ -61,6 +61,11 @@ test('each showcase page opens its own view, marks itself in the menu and says t
     assert(html.includes(`src="/demo/#${id}"`), id);
     assert.deepEqual([...html.matchAll(/href="\/(\w+)" aria-current="page"/g)].map(x => x[1]), [id]);
     assert(html.includes('示例数据，人物和内容都是虚构的'), id);
+    // 示例窗口不进搜索结果，这一页能被搜到的字全在下面的说明里。
+    const intro = html.match(/<div class="intro">([\s\S]*?)<\/main>/)[1];
+    assert.match(intro, /<h1>.+<\/h1>/, id);
+    assert(intro.replace(/<[^>]+>|\s/g, '').length > 100, id);
+    assert(intro.includes('href="/start"'), id);
   }
 });
 test('the demo window stays out of search results and its font covers what it shows', () => {
