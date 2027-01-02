@@ -13,7 +13,9 @@ const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);
 // 服务常由 Claude Code 里的 Skill 启动，会话自己的变量不能带进去；只留登录、代理和系统需要的。
 const keep=/^(?:HOME|USER|LOGNAME|SHELL|LANG|LC_\w+|TMPDIR|TZ|(?:HTTPS?|ALL|NO)_PROXY|NODE_EXTRA_CA_CERTS|SSL_CERT_(?:FILE|DIR)|ANTHROPIC_\w+|AWS_\w+|GOOGLE_\w+|CLOUD_ML_REGION|CLAUDE_CONFIG_DIR|CLAUDE_CODE_USE_\w+|CLAUDE_CODE_OAUTH_TOKEN)$/i;
 export function environment(binary,from=process.env){
-  const env=Object.fromEntries(Object.entries(from).filter(([k])=>keep.test(k)));
+  // 在 Claude 的会话里启动时，ANTHROPIC_ 开头的变量属于那个会话，不借用；只用这台电脑上保存的登录。
+  const inside=Boolean(from.CLAUDECODE||from.CLAUDE_CODE_ENTRYPOINT), lent=/^(?:ANTHROPIC_|CLAUDE_CODE_OAUTH_TOKEN$)/i;
+  const env=Object.fromEntries(Object.entries(from).filter(([k])=>keep.test(k)&&!(inside&&lent.test(k))));
   return {...env,PATH:[dirname(binary),dirname(process.execPath),'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin','/usr/sbin','/sbin'].join(delimiter),
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:'1'};
 }
