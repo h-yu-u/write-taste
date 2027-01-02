@@ -7,7 +7,7 @@ import { taste, mirror, journey } from '../server/views.mjs';
 import { topicAttention } from './topic-data.mjs';
 
 const tz='Asia/Shanghai', time=(day,hour=10,minute=0)=>Date.parse(`2026-${day}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00+08:00`);
-const now=time('12-27',20);
+export const now=time('12-27',20);
 
 // 这个人在业余时间做一个叫“小满”的家庭菜谱本。每行：日期、时刻、那天聊得最多的一段里说的第一句话。
 const story=`
@@ -104,7 +104,7 @@ const notes=[
   ['12-26',21,'今天走路回家，风很舒服。']
 ];
 
-function fill(st){
+export function fill(st){
   let n=0;
   const say=(at,source,lines)=>{
     const id='s'+n++;
