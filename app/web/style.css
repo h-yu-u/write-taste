@@ -80,3 +80,4 @@ h1,h2,p{margin:0}h1,.top nav,.lead,.river-name,.river-note,.pick.plain{font-fami
   .editor:has(> textarea:focus){border-color:var(--mark)}
   .editor > textarea:focus{outline:none}
 }
+@media(max-width:360px){.now-card h1{font-size:6.5vw}}

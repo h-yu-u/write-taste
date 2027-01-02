@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { CLAUDE_OPEN } from '../server/open.mjs';
 import { seed } from './fixtures.mjs';
 const exec=promisify(execFile);
 
@@ -123,6 +124,11 @@ test('通过实际 CLI 检查首次导入、页面刷新、手记和移动端',a
   await page.getByRole('heading',{name:/最近，你有好好关注自己吗/}).waitFor();
   await page.getByRole('link',{name:'注意力',exact:true}).click();
   await page.getByText(/记录了 2 段会话/).waitFor();
+  // 让 Claude Code 回答还没开放：加过 --with-claude 才在设置里出现，服务不用重启。
+  await page.getByRole('link',{name:'设置',exact:true}).click();await page.getByRole('heading',{name:'导入会话'}).waitFor();
+  if(!CLAUDE_OPEN)assert.equal(await page.getByRole('heading',{name:'聊一聊'}).count(),0);
+  await call('start','--with-claude','--json');await page.reload();
+  await page.getByText('没有找到 Claude Code。安装并登录以后，再回到这里。').waitFor();
   assert.deepEqual(errors,[]);
   const status=JSON.parse((await call('status','--json')).stdout);
   assert.deepEqual(Object.keys(status).sort(),['port','state','version']);
