@@ -170,6 +170,20 @@ ${tail}
   assert.equal(await run(await fake('login',[{type:'error',error:{name:'APIError',data:{message:'Unauthorized',statusCode:401}}}])),'runner-signed-out');
   assert.equal(await run(await fake('odd',[text('不知道'),end])),'runner-invalid-response');
   assert.equal((await findOpenCode({override:ok})).ready,true);
+  // 2.x：用单独的服务，整类关掉插件；答完、答错都把会话删掉。
+  const two=async(name,events,version='2.5.1')=>{
+    const path=join(dir,name);await writeFile(path,`#!/bin/sh\ncase "$1" in --version) echo "opencode v${version}";exit;; session) printf '%s ' "$@" >> "${path}.deleted";exit;; esac\nprintf '%s ' "$@" > "${path}.args"\nprintf '%s' "$OPENCODE_CONFIG_CONTENT" > "${path}.config"\nprintf '%s' "$OPENCODE_DB" > "${path}.db"\ncat >/dev/null\ncat <<'EOF'\n${events.map(e=>JSON.stringify(e)).join('\n')}\nEOF\n`);
+    await chmod(path,0o755);return path;
+  };
+  const again=async path=>{try{return (await openCodeRunner({path,version:'2.5.1'}).run({system:'说明',input:'问题',schema:{type:'object'}})).output;}catch(e){return e.message;}};
+  for(const [events,expected] of [[[text('{"care":false,"sentences":[]}'),end],{care:false,sentences:[]}],[[{type:'tool_use',part:{}}],'runner-unsafe']]){
+    const path=await two('v2-'+events.length,events);assert.deepEqual(await again(path),expected);
+    const args=await readFile(path+'.args','utf8'), id=args.match(/--session (ses_\w+)/)[1];
+    assert.match(args,/^run --standalone .*--archived/);assert.equal(await readFile(path+'.deleted','utf8'),'session delete '+id+' --standalone ');assert.equal(await readFile(path+'.db','utf8'),'','登录在它的库里，不换库');
+    const {plugins,agents}=JSON.parse(await readFile(path+'.config','utf8'));
+    assert.deepEqual(agents.writetaste.permissions,[{action:'*',resource:'*',effect:'deny'}]);assert.equal(plugins[0],'-*');for(const off of ['-opencode.config.mcp','-opencode.tool.*'])assert.ok(plugins.includes(off));
+  }
+  assert.equal((await findOpenCode({override:await two('v2-old',[],'2.1.0')})).ready,false);assert.equal((await findOpenCode({override:await two('v2-new',[],'2.7.0')})).ready,true);
 });
 
 test('自己发给 AI 的内容就算被存下来，也不会当成你说的话再导入',async t=>{
