@@ -59,26 +59,14 @@
       <li><b>足迹：</b>按周、月或年回看哪些日子聊过、写过什么，先放当时说过的一句话，再列那天还聊了什么和随手记。默认看最近一个月。</li>
       <li><b>随手记：</b>写下此刻的想法，只存在本机，也可以删除。</li>
       <li><b>聊一聊：</b>问过去的自己一个问题，在本机找出你说过的原话，附上日期。能认出“上个月”“去年夏天”这类时间。按字去找，换个说法可能找不到。</li>
-      <li><b>让 Claude Code 说说看（试用）：</b>连接你自己的 Claude Code 以后，可以让它根据找到的原话回答。怎么连接见下面。</li>
     </ul>
-    <h2>怎样连接 Claude Code</h2>
-    <p>不连接也能用，上面其他功能都不需要 AI。想让“聊一聊”回答问题，再做这几步：</p>
-    <ol>
-      <li>在电脑上装好 <a href="https://code.claude.com/docs/en/setup">Claude Code</a> 2.1.248 或更新版本，在终端运行 <code>claude</code> 登录。</li>
-      <li>打开写作品味的“设置”，在“聊一聊”里看清找到的是哪一个，勾选同意，点“连接”。</li>
-      <li>回到“此刻”，切到“聊一聊”，问一个问题，再点“让 Claude Code 说说看”。</li>
-    </ol>
-    <p>每次点之前，按钮旁边会写明要发出去几句、多少字。它用的是你自己的 Claude 账号和额度，一般等几秒。回答里的每句话都附着依据的日期，点一下就能看到原话，没有依据的句子不会显示。回答不会保存。</p>
     <h2>还没有开放什么</h2>
-    <p>从会话里提炼偏好和经历，目前没有开放。聊一聊只能连接 Claude Code，还不能用 Codex 或其他 AI 来回答。</p>
+    <p>从会话里提炼偏好和经历，以及让 AI 根据找到的原话回答，目前没有开放。</p>
     <h2>常见问题</h2>
     <h3>网页版的 ChatGPT 或 Claude 能帮我启动吗？</h3>
     <p>不能。它们不能在你的电脑上运行命令，也读不到本机会话。请用 Claude Code 这类装在电脑上的助手，或者自己在终端运行。</p>
     <h3>提示需要 Node.js 24 怎么办？</h3>
     <p>说明当前用的 Node.js 版本太低。用 nvm 的话，先运行 <code>nvm install 24</code>，再运行 <code>nvm use 24</code>，然后重新启动。也可以从 <a href="https://nodejs.org/">Node.js 官网</a>安装新版本。</p>
-    <h3>设置里说 Claude Code 没有装完整，怎么办？</h3>
-    <p>用 npm 12 安装时，默认不会下载主程序。在终端运行下面这条命令补装，再运行 <code>claude</code> 登录：</p>
-    <pre><code>npm i -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code</code></pre>
     <h3>怎样停止和卸载？</h3>
     <pre><code>npx --yes https://writetaste.com/releases/writetaste-1.4.0.tgz stop</code></pre>
     <p>停止后，删除个人文件夹里的 <code>.writetaste</code>，导入的副本和随手记就都清除了。原始会话不受影响。</p>
